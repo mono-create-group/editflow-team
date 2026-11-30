@@ -625,6 +625,22 @@ globalThis.MonoEditingIntake = {mount: function mount(mountOptions={}) {
     }catch{state.comms=null;}
     const card=$('comms-card');if(card&&state.view==='detail'&&state.order?.id===id&&state.comms)card.innerHTML=commsCard(state.order);
   }
+  // 請求書のファイル名（2026-11-30 会長）：請求書_日付_宛先_発行元。PDFは「印刷・PDFで保存」で作られ、ブラウザはページのタイトルを
+  // ファイル名にするので、印刷の間だけタイトルをこの名前にする。日付は発行日（JST）の YYYYMMDD、宛先はお客様名（御中なし）、
+  // 発行元は発行者の屋号（「（屋号：mono.create」の mono.create）。屋号が無ければ発行者の1行目。
+  function invoiceFileName(inv){
+    const p=inv?.payload||{};
+    const clean=(text,fallback)=>{const t=String(text??'').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g,'').replace(/\s+/g,'').slice(0,40);return t||fallback;};
+    const date=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(p.issuedAt||inv?.issuedAt)).replace(/-/g,'');}catch{return '';}})();
+    const first=String(p.issuerText||'').split(/\r?\n/)[0]||'',brand=/屋号[：:]\s*([^）)]+)/.exec(first)?.[1]||first;
+    return ['請求書',clean(date,'日付なし'),clean(p.customerName,'お客様'),clean(brand,'mono.create')].join('_');
+  }
+  function printInvoice(){
+    const previous=document.title;document.title=invoiceFileName(state.comms?.invoice);
+    const restore=()=>{document.title=previous;};
+    globalThis.addEventListener?.('afterprint',restore,{once:true});
+    globalThis.print?.();
+  }
   function invoiceSheet(inv){
     const p=inv.payload;
     return `<div class="toolbar no-print"><div><p class="eyebrow id">請求書番号 ${esc(inv.number)}</p><h1>請求書</h1></div><div class="actions">${button('印刷・PDFで保存','invoice-print',true)}${button('案件に戻る','invoice-back')}</div></div><section class="panel invoice-sheet"><p class="invoice-to"><strong>${esc(p.customerName)}</strong> 御中</p>${dl([['請求書番号',p.number],['発行日',jstDate(p.issuedAt)],['件名',p.subject],['受付番号',p.receipt]])}<table class="invoice-table"><thead><tr><th>品目</th><th class="num">単価（税込）</th><th class="num">数量</th><th class="num">金額（税込）</th></tr></thead><tbody>${p.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${money(i.unitYen)}</td><td class="num">${i.count}本</td><td class="num">${money(i.amountYen)}</td></tr>`).join('')}${p.discountYen?`<tr><td colspan="3">割引${p.discountReason?'（'+esc(p.discountReason)+'）':''}</td><td class="num">−${money(p.discountYen)}</td></tr>`:''}${p.trialYen?`<tr><td colspan="3">トライアル価格（最初の1本）</td><td class="num">−${money(p.trialYen)}</td></tr>`:''}${p.packYen?`<tr><td colspan="3">回数券パック（${esc(p.packCount)}本）</td><td class="num">−${money(p.packYen)}</td></tr>`:''}<tr class="total"><td colspan="3"><strong>ご請求金額（税込）</strong></td><td class="num"><strong>${money(p.totalYen)}</strong></td></tr></tbody></table>${state.order?.payment?.verified?.method==='card'?dl([['お支払い方法',`クレジットカード（${state.order.payment.verified.receivedDate}お支払い済み）`],['発行者',p.issuerText||''],...(p.registrationNumber?[['登録番号',p.registrationNumber]]:[])]):`${dl([['お支払い期日',p.paymentDueDate],['お振込先',p.bankText||'個別にご案内します'],['発行者',p.issuerText||''],...(p.registrationNumber?[['登録番号',p.registrationNumber]]:[])])}<p class="hint">振込手数料はお客様のご負担でお願いいたします。</p>`}</section>`;
@@ -1347,7 +1363,7 @@ globalThis.MonoEditingIntake = {mount: function mount(mountOptions={}) {
       else if(action==='reconcile-apply'){await applyReconcile(Number(target.dataset.index));}
       else if(action==='invoice-issue'){const id=state.order.id,r=await api(`/api/orders/${encodeURIComponent(id)}/invoice`,{method:'POST',body:'{}'});await loadComms(id);notice(r.created?`請求書 ${r.invoice.number} を発行しました。${r.notice?.status==='accepted'?'お客様のLINEにも知らせました。':'お客様へのLINE通知は送れませんでした（'+(r.notice?.detail||'設定を確認してください')+'）。'}`:'この見積もりの請求書は発行済みです。',r.created&&r.notice?.status!=='accepted');}
       else if(action==='invoice-view'){if(state.comms?.invoice){state.view='invoice';$('content').innerHTML=invoiceSheet(state.comms.invoice);heading();}}
-      else if(action==='invoice-print'){globalThis.print?.();}
+      else if(action==='invoice-print'){printInvoice();}
       else if(action==='card-checkout'){const o=state.order;const data=await api(`/api/orders/${encodeURIComponent(o.id)}/card-checkout`,{method:'POST',body:'{}'});if(data.paid){await loadOrder(o.id);heading();notice(cardResultText('paid'),false,o.id);}else if(typeof data.url==='string'&&data.url.startsWith('https://checkout.stripe.com/')){notice('カード決済の画面（Stripe）へ移動します。');globalThis.location.href=data.url;}else throw Error('カード決済の画面を開けませんでした。時間をおいてお試しいただくか、銀行振込をご利用ください。');}
       else if(action==='card-refresh'){const o=state.order;const data=await api(`/api/orders/${encodeURIComponent(o.id)}/card-confirm`,{method:'POST',body:JSON.stringify({sessionId:target.dataset.session})});await loadOrder(o.id);heading();notice(cardResultText(data.status),data.status==='mismatch',o.id);}
       else if(action==='invoice-back'){await loadOrder(state.order.id);heading();}
