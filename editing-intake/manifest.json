@@ -1,9 +1,9 @@
 {
   "source": "chatwork/lp/editing-intake-app/public",
   "sha256": {
-    "app.js": "98168bd972cf7b6d1546b5022d1ccfce52b4a8c5ee6492a9e6c2a4970c0ed963",
+    "app.js": "651c0a2998e0581e6dcc4b24374de8ae8b437e7b3e9fbe88e7465217a2d5091d",
     "app.css": "0503c5b62db0b121de7f64ee68700def60c0e199d1f957d6080fbdf2691c7770",
-    "app.html": "d208273ba585f5bf70a306adcb2c46fa2cf14bd715c86ee8c3c7b5542c323d66",
+    "app.html": "0372d1d35fd3dea6d7d6bac34d133296effc3327722f798b38e4d963112c95fa",
     "assets/rpg-hero-v6.png": "cea660e244468c3b3a96a25627c96a5b07e0f1891d83479df7186fe04467776c",
     "assets/rpg-decor-v7.png": "c2b90c4d86a339b210999c6eedfbaef2d7df097386bc86fde417225e480b9bd0",
     "assets/rpg-prices-v7.png": "a6099545c36b0c6a3b2fdc93109ace4d82306d8005f9cd02e76a1d649b8e11b1",
