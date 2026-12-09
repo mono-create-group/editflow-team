@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261209-01"></script>
+<script src="./editing-intake-integration.js?v=20261209-02"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -10937,16 +10937,41 @@ let SNS_SCOPE='all';      // 'all' | 'chair'（担当が会長の企画だけ）
 let SNS_MONTH='';         // 'YYYY-MM'（空なら今月）
 let SNS_QUERY='';
 try{SNS_SCOPE=localStorage.getItem('ef_sns_scope')==='chair'?'chair':'all';}catch(_){}
+// 会長 2026-12-09「アカウントを切り替えられるようにして」：企画の「アカウント」ごとに予定・一覧を切り替えて見る。
+const SNS_NO_ACCOUNT='__none__';   // アカウントが空の企画だけを見る時の値
+let SNS_ACCOUNT='';                // ''＝すべて | アカウント名 | SNS_NO_ACCOUNT
+try{SNS_ACCOUNT=String(localStorage.getItem('ef_sns_account')||'');}catch(_){}
 function _snsCanEdit(){return _isOwner()||myRoles().includes('SNSマーケター');}
 function _snsValidDate(v){return/^\d{4}-\d{2}-\d{2}$/.test(String(v||''));}
 function _snsSafeUrl(v){const u=String(v||'').trim();return/^https?:\/\//i.test(u)?u:'';}
 function _snsPlans(){return(S.snsPlans||[]).filter(p=>p&&!p.deleted);}
 function _snsTitle(p){return p.no?`No.${p.no} ${p.title||'企画名未設定'}`:(p.title||'企画名未設定');}
 function _snsMd(date){return _snsValidDate(date)?date.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/'):'';}
-// 担当の絞り込みと検索を通した企画。日付の列を渡すと、その日付つきの行にして日付順に並べる。
+// 企画に入っているアカウント名の一覧（件数つき・五十音順）と、アカウントが空の企画の数。
+function _snsAccounts(){
+  const plans=_snsPlans(),count=new Map();
+  plans.forEach(p=>{const a=String(p.account||'').trim();if(a)count.set(a,(count.get(a)||0)+1);});
+  return{list:[...count.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ja')),none:plans.filter(p=>!String(p.account||'').trim()).length,total:plans.length};
+}
+// いま実際に効いているアカウントの選択。選んだアカウントの企画が無くなっていたら「すべて」に戻す（空の画面に取り残さない）。
+function _snsAccountNow(){
+  const a=SNS_ACCOUNT;if(!a)return'';
+  const info=_snsAccounts();
+  if(a===SNS_NO_ACCOUNT)return info.none?a:'';
+  return info.list.some(([name])=>name===a)?a:'';
+}
+function _snsAccountBarHtml(){
+  const info=_snsAccounts();if(!info.list.length)return'';
+  const now=_snsAccountNow();
+  const chip=(value,label,n)=>`<button type="button" class="btn btn-sm ${now===value?'btn-p':'btn-g'}" aria-pressed="${now===value}" onclick="${esc(`setSnsAccount(${JSON.stringify(value)})`)}">${esc(label)} <small>${n}</small></button>`;
+  return`<div class="case-schedule-toggle sns-account-bar" role="group" aria-label="表示するアカウント"><span>アカウント</span>${chip('','すべて',info.total)}${info.list.map(([name,n])=>chip(name,name,n)).join('')}${info.none?chip(SNS_NO_ACCOUNT,'未設定',info.none):''}</div>`;
+}
+// アカウント・担当の絞り込みと検索を通した企画。日付の列を渡すと、その日付つきの行にして日付順に並べる。
 function _snsFiltered(){
-  const q=String(SNS_QUERY||'').trim().toLowerCase();
+  const q=String(SNS_QUERY||'').trim().toLowerCase(),acc=_snsAccountNow();
   let rows=_snsPlans();
+  if(acc===SNS_NO_ACCOUNT)rows=rows.filter(p=>!String(p.account||'').trim());
+  else if(acc)rows=rows.filter(p=>String(p.account||'').trim()===acc);
   if(SNS_SCOPE==='chair')rows=rows.filter(p=>p.owner==='会長');
   if(q)rows=rows.filter(p=>[p.title,p.account,p.platform,p.format,p.phase,p.status,p.owner,p.notes,p.no?`no.${p.no}`:''].join(' ').toLowerCase().includes(q));
   return rows;
@@ -10964,6 +10989,11 @@ function setSnsBasis(i){const n=Number(i);SNS_BASIS=n>=0&&n<SNS_DATE_FIELDS.leng
 function setSnsScope(scope){
   SNS_SCOPE=scope==='chair'?'chair':'all';
   try{localStorage.setItem('ef_sns_scope',SNS_SCOPE)}catch(_){}
+  render();
+}
+function setSnsAccount(name){
+  SNS_ACCOUNT=String(name||'');
+  try{localStorage.setItem('ef_sns_account',SNS_ACCOUNT)}catch(_){}
   render();
 }
 function setSnsQuery(v){SNS_QUERY=String(v||'');render();}
@@ -11007,7 +11037,7 @@ function rSnsBoard(){
   </div>`;
   const nav=`<nav class="ref-global-tabs" aria-label="SNS管理表ページ"><div class="ref-primary-tabs">${tabs.map(([k,l])=>`<button type="button" aria-label="${l}" title="${l}" ${SNS_TAB===k?'aria-current="page"':''} onclick="setSnsTab('${k}')">${_videoReferenceTabIcon(k==='calendar'?'manage-calendar':'manage-list')}<span class="ref-tab-label" aria-hidden="true">${l}</span></button>`).join('')}</div></nav>`;
   const add=_snsCanEdit()?'<button class="btn btn-p" onclick="snsOpenModal()">＋ 企画追加</button>':'';
-  return`<div id="sns-workspace" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="SNS管理表">${topbar}${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>共通資料 › SNS管理表</small><h2>${headingLabel} <span style="font-size:13px;color:var(--t2)">${total}件</span></h2></div><div class="ref-renderer-actions">${add}</div></div><section class="ref-renderer-content">${SNS_TAB==='list'?_snsListHtml():_snsCalendarHtml()}</section></main></section></div>`;
+  return`<div id="sns-workspace" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="SNS管理表">${topbar}${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>共通資料 › SNS管理表</small><h2>${headingLabel} <span style="font-size:13px;color:var(--t2)">${total}件</span></h2></div><div class="ref-renderer-actions">${add}</div></div><section class="ref-renderer-content">${_snsAccountBarHtml()}${SNS_TAB==='list'?_snsListHtml():_snsCalendarHtml()}</section></main></section></div>`;
 }
 // ドラッグして日付へ落とす：表示中の日付（表示基準）の列だけを動かす。他の項目は書き換えない。
 function _snsDragStart(e){
@@ -11034,6 +11064,8 @@ function snsOpenModal(id){
   const p=id?(S.snsPlans||[]).find(x=>x&&x.id===id&&!x.deleted):null;
   if(id&&!p)return toast('企画が見つかりません','err');
   const accounts=[...new Set(_snsPlans().map(x=>x.account).filter(Boolean))].sort();
+  // 新しい企画は、見ているアカウントを最初から入れておく（「すべて」「未設定」の時は空）
+  const shownAcc=_snsAccountNow(),defaultAccount=p?(p.account||''):(shownAcc&&shownAcc!==SNS_NO_ACCOUNT?shownAcc:'');
   const dateInput=(key,label)=>`<div class="fg"><div class="fl">${label}</div><input type="date" id="sns-${key}" value="${esc(_snsValidDate(p?.[key])?p[key]:'')}"></div>`;
   openModalLg(`<div class="mhdr"><div class="mtitle">${p?`企画を編集（No.${esc(p.no||'')}）`:'企画を追加'}</div><button class="mclose" onclick="closeModal()">✕</button></div>
 <input type="hidden" id="sns-id" value="${esc(p?.id||'')}">
@@ -11043,7 +11075,7 @@ function snsOpenModal(id){
   <div class="fg"><div class="fl">プラットフォーム</div><select id="sns-platform">${_snsOptions(SNS_PLATFORMS,p?.platform||'YouTube')}</select></div>
 </div>
 <div class="frow">
-  <div class="fg"><div class="fl">アカウント</div><input id="sns-account" value="${esc(p?.account||'')}" placeholder="例: MonoPods" list="sns-acc-list"><datalist id="sns-acc-list">${accounts.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
+  <div class="fg"><div class="fl">アカウント</div><input id="sns-account" value="${esc(defaultAccount)}" placeholder="例: MonoPods" list="sns-acc-list"><datalist id="sns-acc-list">${accounts.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
   <div class="fg"><div class="fl">担当</div><select id="sns-owner">${_snsOptions(SNS_OWNERS,p?.owner||'未定')}</select></div>
 </div>
 <div class="frow">
@@ -11079,7 +11111,11 @@ function snsSavePlan(){
     const no=1+S.snsPlans.reduce((max,x)=>Math.max(max,Number(x&&x.no)||0),0);
     S.snsPlans.push({id:uid(),no,createdAt:today(),...data,updatedAt:now,updatedBy:by});
   }
-  save();closeModal();render();toast('企画を保存しました');
+  save();closeModal();
+  // 表示中のアカウントと違うアカウントで保存すると、その企画が画面から消えて見える。その時は「すべて」に切り替える。
+  const shownAcc=_snsAccountNow(),accHidden=!!shownAcc&&(shownAcc===SNS_NO_ACCOUNT?!!data.account:data.account!==shownAcc);
+  if(accHidden){SNS_ACCOUNT='';try{localStorage.setItem('ef_sns_account','')}catch(_){}}
+  render();toast(accHidden?'企画を保存しました（別のアカウントなので「すべて」に切り替えました）':'企画を保存しました');
 }
 function snsDeletePlan(id){
   if(!_snsCanEdit())return toast('権限がありません','err');
@@ -19959,7 +19995,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261209-01';
+const APP_VERSION='20261209-02';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20038,11 +20074,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261209-01"></script>
+<script src="./direct-messages.js?v=20261209-02"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261209-01"></script>
-<script src="./sales-video-leads.js?v=20261209-01"></script>
+<script src="./manager-features.js?v=20261209-02"></script>
+<script src="./sales-video-leads.js?v=20261209-02"></script>
 </body>
 </html>

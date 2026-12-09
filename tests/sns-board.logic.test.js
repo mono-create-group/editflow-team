@@ -23,7 +23,7 @@ const blockEnd=html.indexOf('// ===ドキュメント管理（チーム共有）
 assert.ok(blockStart>0&&blockEnd>blockStart,'SNS管理表 block must sit before the document section');
 const block=html.slice(blockStart,blockEnd);
 
-function makeContext({owner=true,roles=[],plans=[],jobs=[{id:'j1',title:'案件',clientDraftDate:'2026-12-03'}],today='2026-12-09'}={}){
+function makeContext({owner=true,roles=[],plans=[],jobs=[{id:'j1',title:'案件',clientDraftDate:'2026-12-03'}],today='2026-12-09',storage={}}={}){
   const calls=[],form={};
   const context={
     S:{snsPlans:plans,jobs,teamPosts:[]},
@@ -37,7 +37,7 @@ function makeContext({owner=true,roles=[],plans=[],jobs=[{id:'j1',title:'案件'
     confirm:()=>context.confirmAnswer,confirmAnswer:true,
     _videoReferenceTabIcon:key=>`<svg data-icon="${key}"></svg>`,
     document:{getElementById:id=>(id in form?{value:form[id]}:null)},
-    localStorage:{getItem:()=>null,setItem:()=>{}},
+    localStorage:{getItem:key=>(key in storage?storage[key]:null),setItem:(key,value)=>{storage[key]=String(value);}},
     console,
   };
   vm.createContext(context);
@@ -213,4 +213,104 @@ test('編集代行の「予定」本体（rProjCalendar・ドラッグ処理）�
   const code=block.replace(/^\s*\/\/.*$/gm,'');
   assert.doesNotMatch(code,/S\.jobs/,'SNS管理表のコードは案件台帳を読まない・書かない');
   assert.doesNotMatch(code,/teamPosts/,'投稿管理のデータにも触れない');
+});
+
+// ─── アカウントの切り替え（会長 2026-12-09「アカウントを切り替えられるようにして」） ───
+const accountPlans=()=>[
+  plan({id:'a1',no:1,title:'モノ1',account:'MonoPods',owner:'会長',postDate:'2026-12-14'}),
+  plan({id:'a2',no:2,title:'モノ2',account:'MonoPods',owner:'AI',postDate:'2026-12-15'}),
+  plan({id:'b1',no:3,title:'サブ1',account:'サブ垢',owner:'会長',postDate:'2026-12-16'}),
+  plan({id:'n1',no:4,title:'名無し1',account:'',owner:'会長',postDate:'2026-12-17'}),
+  plan({id:'d1',no:5,title:'消した',account:'消えた垢',owner:'会長',deleted:true,postDate:'2026-12-18'}),
+];
+
+test('アカウントの切り替え：件数つきの切り替えが予定にも一覧にも出て、選んだアカウントの企画だけが並ぶ',()=>{
+  const{run}=makeContext({plans:accountPlans()});
+  const bar=run('_snsAccountBarHtml()');
+  assert.match(bar,/aria-label="表示するアカウント"/);
+  assert.match(bar,/aria-pressed="true"[^>]*>すべて <small>4<\/small>/,'既定は「すべて」で、削除済みは数えない');
+  assert.match(bar,/>MonoPods <small>2<\/small>/);
+  assert.match(bar,/>サブ垢 <small>1<\/small>/);
+  assert.match(bar,/>未設定 <small>1<\/small>/);
+  assert.doesNotMatch(bar,/消えた垢/,'削除した企画だけのアカウントは出さない');
+  // 画面全体（予定・一覧のどちらでも）に切り替えが入っている
+  assert.match(run('rSnsBoard()'),/sns-account-bar/);
+  run("setSnsTab('list')");
+  assert.match(run('rSnsBoard()'),/sns-account-bar/);
+  // MonoPods を選ぶ
+  run("setSnsAccount('MonoPods')");
+  assert.equal(run('_snsFiltered().length'),2);
+  const list=run('_snsListHtml()');
+  assert.match(list,/モノ1/);assert.match(list,/モノ2/);
+  assert.doesNotMatch(list,/サブ1|名無し1/);
+  run("setSnsTab('calendar')");
+  const calendar=run('_snsCalendarHtml()');
+  assert.match(calendar,/モノ1/);assert.doesNotMatch(calendar,/サブ1|名無し1/);
+  assert.match(run('rSnsBoard()'),/<h2>予定カレンダー <span[^>]*>2件<\/span>/,'見出しの件数も絞った後の数');
+  assert.match(run('_snsAccountBarHtml()'),/aria-pressed="true"[^>]*>MonoPods <small>2<\/small>/);
+  // アカウント未設定だけを見る
+  run("setSnsAccount('__none__')");
+  assert.equal(run('JSON.stringify(_snsFiltered().map(p=>p.id))'),'["n1"]');
+  // 「すべて」に戻す
+  run("setSnsAccount('')");
+  assert.equal(run('_snsFiltered().length'),4);
+});
+
+test('アカウントの切り替えは担当・検索と一緒に効き、記憶され、無くなったアカウントでは空の画面に取り残されない',()=>{
+  const storage={};
+  const first=makeContext({plans:accountPlans(),storage});
+  first.run("setSnsAccount('MonoPods');setSnsScope('chair')");
+  assert.equal(first.run('JSON.stringify(_snsFiltered().map(p=>p.id))'),'["a1"]','アカウント AND 担当');
+  first.run("setSnsScope('all');setSnsQuery('モノ2')");
+  assert.equal(first.run('JSON.stringify(_snsFiltered().map(p=>p.id))'),'["a2"]','アカウント AND 検索');
+  assert.equal(storage.ef_sns_account,'MonoPods','選んだアカウントを端末に覚える');
+  // 開き直しても同じアカウント
+  const second=makeContext({plans:accountPlans(),storage});
+  assert.equal(second.run('SNS_ACCOUNT'),'MonoPods');
+  assert.equal(second.run('_snsFiltered().length'),2);
+  // 覚えていたアカウントの企画が無い（消した・名前を直した）時は「すべて」として扱う
+  const gone=makeContext({plans:accountPlans(),storage:{ef_sns_account:'消えた垢'}});
+  assert.equal(gone.run('_snsAccountNow()'),'');
+  assert.equal(gone.run('_snsFiltered().length'),4);
+  const noneGone=makeContext({plans:accountPlans().filter(p=>p.account),storage:{ef_sns_account:'__none__'}});
+  assert.equal(noneGone.run('_snsAccountNow()'),'','未設定の企画が無くなったら「すべて」');
+  // アカウントを持つ企画が1件も無ければ切り替えは出さない
+  const empty=makeContext({plans:[plan({account:''})]});
+  assert.equal(empty.run('_snsAccountBarHtml()'),'');
+});
+
+test('アカウントの切り替え：新しい企画は見ているアカウントが最初から入り、別のアカウントで保存したら「すべて」に切り替わる',()=>{
+  const{run,context,form,calls}=makeContext({plans:accountPlans()});
+  run("setSnsAccount('MonoPods')");
+  run('snsOpenModal()');
+  assert.match(context.modalHtml,/id="sns-account" value="MonoPods"/,'見ているアカウントが既定');
+  run("setSnsAccount('__none__')");run('snsOpenModal()');
+  assert.match(context.modalHtml,/id="sns-account" value=""/,'未設定を見ている時は空');
+  run("setSnsAccount('MonoPods')");run("snsOpenModal('b1')");
+  assert.match(context.modalHtml,/id="sns-account" value="サブ垢"/,'編集では企画自身のアカウント');
+  // 同じアカウントで保存：選択は変わらない
+  const base={'sns-id':'','sns-title':'新規','sns-format':'ショート','sns-platform':'YouTube','sns-account':'MonoPods','sns-phase':'企画','sns-status':'未着手','sns-owner':'未定','sns-shootDate':'','sns-editDue':'','sns-thumbDue':'','sns-postDate':'','sns-refUrl':'','sns-postUrl':'','sns-notes':''};
+  Object.assign(form,base);run('snsSavePlan()');
+  assert.equal(run('SNS_ACCOUNT'),'MonoPods');
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='企画を保存しました'));
+  // 別のアカウントで保存：画面から消えないよう「すべて」へ
+  Object.assign(form,base,{'sns-title':'別垢の企画','sns-account':'サブ垢'});run('snsSavePlan()');
+  assert.equal(run('SNS_ACCOUNT'),'');
+  assert.ok(calls.some(c=>c[0]==='toast'&&/「すべて」に切り替えました/.test(c[1])));
+  assert.match(run('_snsListHtml()'),/別垢の企画/);
+});
+
+test('アカウントの切り替え：アカウント名に記号や引用符があっても、画面が壊れず文字として出る',()=>{
+  const evil='A"><img src=x onerror=alert(1)>\'';
+  const{run}=makeContext({plans:[plan({id:'e1',title:'企画',account:evil}),plan({id:'e2',no:2,title:'もう1つ',account:'MonoPods'})]});
+  const bar=run('_snsAccountBarHtml()');
+  assert.doesNotMatch(bar,/<img/);
+  assert.match(bar,/&lt;img/);
+  // 記号入りの名前のボタンも、開始タグの中に本物の引用符が属性の数ぶん（type・class・aria-pressed・onclick の4つ×2）しか無い＝属性の外に出ていない
+  const tag=bar.match(/<button[^>]*setSnsAccount\(&quot;A[^>]*>/);
+  assert.ok(tag,'記号入りのアカウントのボタンがある');
+  assert.equal((tag[0].match(/"/g)||[]).length,8,'属性の引用符が壊れていない');
+  assert.doesNotMatch(tag[0].slice(1),/</,'開始タグの中に生の < が無い');
+  run(`setSnsAccount(${JSON.stringify(evil)})`);
+  assert.equal(run('_snsFiltered().length'),1,'記号入りの名前でも正しく絞れる');
 });
