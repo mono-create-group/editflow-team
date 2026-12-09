@@ -343,3 +343,111 @@ test('担当の切り替えは予定にも一覧にも1つだけ出て、一覧�
   assert.equal(count(bare('rSnsBoard()')),1);
   assert.equal(bare('_snsAccountBarHtml()'),'');
 });
+
+// ─── 種別（ショート／長尺）を色とラベルで見分ける（会長 2026-12-09「画面上でショートと長尺の企画なのかが一瞬でわかるようにしたい」） ───
+test('種別の印：ショート＝ピンク・長尺＝青のラベルと色が、予定のカード・日付未設定・一覧の3か所に付く',()=>{
+  const plans=[
+    plan({id:'s1',no:1,title:'ショートの企画',format:'ショート',postDate:'2026-12-14'}),
+    plan({id:'l1',no:2,title:'長尺の企画',format:'長尺',postDate:'2026-12-15'}),
+    plan({id:'o1',no:3,title:'その他の種別',format:'その他',postDate:'2026-12-16'}),
+    plan({id:'su',no:4,title:'日付なしショート',format:'ショート',postDate:''}),
+    plan({id:'lu',no:5,title:'日付なし長尺',format:'長尺',postDate:''}),
+  ];
+  const{run}=makeContext({plans});
+  const calendar=run('_snsCalendarHtml()');
+  // 予定のカード
+  assert.match(calendar,/class="case-calendar-item sns-fmt-card-short [^"]*"[^>]*>(?:(?!<\/button>).)*<em class="sns-fmt sns-fmt-short">ショート<\/em><b>ショートの企画<\/b>/s);
+  assert.match(calendar,/class="case-calendar-item sns-fmt-card-long [^"]*"[^>]*>(?:(?!<\/button>).)*<em class="sns-fmt sns-fmt-long">長尺<\/em><b>長尺の企画<\/b>/s);
+  // 印を付けた種別は、小さい灰色の行には繰り返さない。印が無い種別（その他）は従来どおり行に出す
+  assert.match(calendar,/<b>ショートの企画<\/b><span>YouTube ・ 会長<\/span>/);
+  assert.match(calendar,/<b>その他の種別<\/b><span>その他 ・ YouTube ・ 会長<\/span>/);
+  assert.doesNotMatch(calendar,/<b>その他の種別<\/b>[\s\S]{0,40}sns-fmt-/,'その他には印を付けない');
+  assert.doesNotMatch((calendar.match(/<button type="button" class="case-calendar-item [^"]*"[^>]*>(?:(?!<\/button>).)*その他の種別/s)||[''])[0],/sns-fmt-card/);
+  // 日付未設定の欄
+  assert.match(calendar,/<button type="button" class="sns-fmt-card-short"[^>]*><em class="sns-fmt sns-fmt-short">ショート<\/em><b>日付なしショート<\/b>/);
+  assert.match(calendar,/<button type="button" class="sns-fmt-card-long"[^>]*><em class="sns-fmt sns-fmt-long">長尺<\/em><b>日付なし長尺<\/b>/);
+  // 一覧
+  run("setSnsTab('list')");
+  const list=run('_snsListHtml()');
+  assert.match(list,/<tr class="sns-row-short" [^>]*>[\s\S]*?<em class="sns-fmt sns-fmt-short">ショート<\/em>/);
+  assert.match(list,/<tr class="sns-row-long" [^>]*>[\s\S]*?<em class="sns-fmt sns-fmt-long">長尺<\/em>/);
+  assert.match(list,/<tr class="" [^>]*>[\s\S]*?<td>その他<\/td>/,'印の無い種別は文字のまま');
+});
+
+test('種別の印：期限切れの赤が優先でも印は残り、CSS に色と上書きの規則がある。種別の文字は必ずエスケープされる',()=>{
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.sns-fmt-short\{[^}]*#fce7f3[^}]*\}/);
+  assert.match(css,/\.sns-fmt-long\{[^}]*#dbeafe[^}]*\}/);
+  assert.match(css,/\.case-calendar-item\.sns-fmt-card-short\{[^}]*border-left-color:#ec4899/);
+  assert.match(css,/\.case-calendar-item\.sns-fmt-card-long\{[^}]*border-left-color:#2563eb/);
+  assert.match(css,/\.case-calendar-item\.sns-fmt-card-short\.overdue,\.case-calendar-item\.sns-fmt-card-long\.overdue\{[^}]*var\(--app-danger\)/,'期限切れは赤が勝つ（上書き規則がある）');
+  assert.match(css,/tr\.sns-row-short td:first-child\{box-shadow:inset 4px 0 0 #ec4899\}/);
+  assert.match(css,/tr\.sns-row-long td:first-child\{box-shadow:inset 4px 0 0 #2563eb\}/);
+  const{run}=makeContext({plans:[plan({id:'late',format:'長尺',status:'進行中',postDate:'2026-12-01'}),plan({id:'x',no:2,title:'変な種別',format:'<script>alert(1)</script>',postDate:'2026-12-14'})]});
+  const calendar=run('_snsCalendarHtml()');
+  assert.match(calendar,/class="case-calendar-item sns-fmt-card-long\s+overdue"[^>]*>(?:(?!<\/button>).)*sns-fmt-long">長尺/s,'期限切れでも長尺の印が付く');
+  assert.doesNotMatch(calendar,/<script>/);
+  assert.match(calendar,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+});
+
+// ─── 企画の複製（会長 2026-12-09「企画複製もできるようにしたい」） ───
+test('企画の複製：編集画面の「複製」で、中身をコピーした新規の追加画面が開き、保存するまで何も作らず元も変えない',()=>{
+  const original=plan({id:'src',no:7,title:'極寒ラーメン選手権',format:'長尺',platform:'TikTok',account:'MonoPods',owner:'会長',phase:'投稿',status:'完了',shootDate:'2026-12-10',editDue:'2026-12-12',thumbDue:'2026-12-12',postDate:'2026-12-14',refUrl:'https://example.com/ref',postUrl:'https://example.com/posted',notes:'毎回ちがうカップ麺'});
+  const{run,context,form,calls}=makeContext({plans:[original]});
+  const snapshot=JSON.stringify(context.S.snsPlans);
+  // 編集画面には「複製」がある。新規の画面には無い
+  run("snsOpenModal('src')");
+  assert.match(context.modalHtml,/onclick="snsDuplicatePlan\(&quot;src&quot;\)"[^>]*>複製<\/button>/);
+  run('snsOpenModal()');
+  assert.doesNotMatch(context.modalHtml,/複製<\/button>/);
+  // 複製
+  calls.length=0;
+  run("snsDuplicatePlan('src')");
+  const html=context.modalHtml;
+  assert.ok(calls.some(c=>c[0]==='closeModal'),'編集画面は閉じる');
+  assert.equal(calls.filter(c=>c[0]==='save').length,0,'保存するまで何も作らない');
+  assert.equal(JSON.stringify(context.S.snsPlans),snapshot,'元の企画は変わらず、新しい企画もまだ無い');
+  assert.match(html,/企画を複製して追加/);
+  assert.match(html,/id="sns-id" value=""/,'新しい企画として保存される（編集対象のIDを持たない）');
+  assert.match(html,/id="sns-title" value="極寒ラーメン選手権（コピー）"/);
+  assert.match(html,/<option value="長尺" selected>/);assert.match(html,/<option value="TikTok" selected>/);
+  assert.match(html,/id="sns-account" value="MonoPods"/);
+  assert.match(html,/<select id="sns-owner">[^]*?<option value="会長" selected>/);
+  assert.match(html,/<select id="sns-phase">[^]*?<option value="企画" selected>/,'工程は最初に戻す');
+  assert.match(html,/<select id="sns-status">[^]*?<option value="未着手" selected>/,'状態は最初に戻す');
+  for(const key of['shootDate','editDue','thumbDue','postDate'])assert.match(html,new RegExp(`id="sns-${key}" value=""`),`${key} はコピーしない`);
+  assert.match(html,/id="sns-postUrl" value=""/,'投稿URL（元の投稿のリンク）はコピーしない');
+  assert.match(html,/id="sns-refUrl" value="https:\/\/example\.com\/ref"/);
+  assert.match(html,/毎回ちがうカップ麺<\/textarea>/);
+  assert.doesNotMatch(html,/>削除<\/button>|>複製<\/button>/,'複製の画面には削除も複製も無い');
+  // 保存すると新しい番号で別の企画になる
+  Object.assign(form,{'sns-id':'','sns-title':'極寒ラーメン選手権（コピー）','sns-format':'長尺','sns-platform':'TikTok','sns-account':'MonoPods','sns-phase':'企画','sns-status':'未着手','sns-owner':'会長','sns-shootDate':'','sns-editDue':'','sns-thumbDue':'','sns-postDate':'','sns-refUrl':'https://example.com/ref','sns-postUrl':'','sns-notes':'毎回ちがうカップ麺'});
+  run('snsSavePlan()');
+  assert.equal(context.S.snsPlans.length,2);
+  const copy=context.S.snsPlans[1];
+  assert.equal(copy.no,8,'新しい番号');assert.notEqual(copy.id,'src');
+  assert.equal(copy.title,'極寒ラーメン選手権（コピー）');
+  assert.equal(copy.postUrl,'');assert.equal(copy.postDate,'');
+  assert.equal(JSON.stringify(context.S.snsPlans[0]),JSON.stringify(JSON.parse(snapshot)[0]),'元の企画は1文字も変わらない');
+});
+
+test('企画の複製：コピーのコピーでも「（コピー）」は重ならず、権限・見つからない・記号入りの名前も安全',()=>{
+  const{run,context,calls}=makeContext({plans:[plan({id:'c1',title:'企画A（コピー）'}),plan({id:'del',no:2,title:'消した',deleted:true}),plan({id:'ev',no:3,title:'"><img src=x onerror=alert(1)>'})]});
+  run("snsDuplicatePlan('c1')");
+  assert.match(context.modalHtml,/id="sns-title" value="企画A（コピー）"/,'重ねない');
+  assert.doesNotMatch(context.modalHtml,/（コピー）（コピー）/);
+  run("snsDuplicatePlan('ev')");
+  assert.doesNotMatch(context.modalHtml,/<img/);
+  assert.match(context.modalHtml,/id="sns-title" value="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;（コピー）"/);
+  // 無い企画・削除済みの企画
+  context.modalHtml='';calls.length=0;
+  run("snsDuplicatePlan('nothing');snsDuplicatePlan('del')");
+  assert.equal(context.modalHtml,'');
+  assert.equal(calls.filter(c=>c[0]==='toast'&&c[1]==='企画が見つかりません').length,2);
+  // 権限が無い人は複製できない
+  const denied=makeContext({owner:false,roles:[],plans:[plan({id:'p9'})]});
+  denied.run("snsDuplicatePlan('p9')");
+  assert.equal(denied.context.modalHtml,undefined);
+  assert.ok(denied.calls.some(c=>c[0]==='toast'&&c[1]==='権限がありません'));
+  assert.equal(denied.calls.filter(c=>c[0]==='closeModal').length,0);
+});
