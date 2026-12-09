@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261209-03"></script>
+<script src="./editing-intake-integration.js?v=20261209-04"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -8033,7 +8033,7 @@ const GUIDE_PAGE_DEFS={
   inquiries:{purpose:'フォームなどから届いたお問い合わせの対応状況を管理します。',steps:['新着内容と連絡先を確認し、優先度と担当者を決めます。','返信・日程調整を行ったら対応状況を更新します。','商談へ進む場合は商談管理へ引き継ぎ、対応完了を記録します。'],access:'オーナー、営業'},
   crm:{purpose:'契約後を含むクライアントの基本情報、連絡先、対応履歴を管理します。',steps:['クライアント名・担当者・連絡先を確認または登録します。','打ち合わせや連絡の要点を履歴へ残します。','案件・請求・次回対応に必要な情報を関連ページへ反映します。'],access:'オーナー、営業、SNSマーケター'},
   bizboard:{purpose:'事業ごとの目標、実績、重要指標をオーナーが確認するページです。',steps:['対象月・事業を選び、目標値と実績値を確認します。','差がある項目の原因と次の行動を記録します。','週次・月次の判断に使い、確定値だけを更新します。'],access:'オーナーのみ'},
-  snsboard:{purpose:'SNSで出す企画を、撮影・編集・サムネ・投稿の日付と進み具合ごとにカレンダーと一覧で管理します。',steps:['「＋ 企画追加」で企画名・種別・アカウント・各日付を登録します。','「予定」で表示基準（投稿日・撮影日・編集納期・サムネ納期）を選び、企画を日付へドラッグして日付を変えます。','工程と状態を更新し、投稿したら投稿URLを記録します。'],access:'オーナー、SNSマーケター'},
+  snsboard:{purpose:'SNSで出す企画を、撮影・編集・サムネ・投稿の日付と進み具合ごとにカレンダーと一覧で管理します。',steps:['「＋ 企画追加」で企画名・種別・アカウント・各日付を登録します。','「予定」で表示基準（投稿日・撮影日・編集納期・サムネ納期）を選び、企画を日付へドラッグして日付を変えます。','似た企画は、企画を開いて「複製」を押すと、中身をコピーした新しい企画の追加画面が開きます（保存するまで何も作りません）。','工程と状態を更新し、投稿したら投稿URLを記録します。種別は色で分かります（ショート＝ピンク・長尺＝青）。'],access:'オーナー、SNSマーケター'},
   posts:{purpose:'SNS投稿の予定、原稿、確認状況、公開結果を管理します。',steps:['媒体、投稿日、担当者、原稿を登録します。','確認・修正・承認の状態を更新します。','公開後にURLと結果を記録し、週次・月次で振り返ります。'],access:'オーナー、営業、SNSマーケター'},
   docs:{purpose:'社内で使う資料やリンクを、分類して共有するページです。',steps:['資料名・分類・URL・説明を登録します。','リンクを開いて最新版であることを確認します。','更新時は古い案内を残さず、利用者へ変更内容を知らせます。'],access:'オーナー、許可された社内担当者'},
   minutes:{purpose:'会議の決定事項、担当者、期限、次回対応を残します。',steps:['会議日、参加者、議題を登録します。','決定事項と担当者・期限を明確に記録します。','次回までに完了状況を更新し、未完了だけを引き継ぎます。'],access:'オーナー、AIコンサルタント、営業、SNSマーケター'},
@@ -10945,6 +10945,10 @@ function _snsCanEdit(){return _isOwner()||myRoles().includes('SNSマーケター
 function _snsValidDate(v){return/^\d{4}-\d{2}-\d{2}$/.test(String(v||''));}
 function _snsSafeUrl(v){const u=String(v||'').trim();return/^https?:\/\//i.test(u)?u:'';}
 function _snsPlans(){return(S.snsPlans||[]).filter(p=>p&&!p.deleted);}
+// 会長 2026-12-09「画面上でショートと長尺の企画なのかが一瞬でわかるようにしたい」：種別を色とラベルの印で見せる。
+// ショート＝ピンク・長尺＝青。どちらでもない値（直接入れた別の種別）には印を付けない。
+function _snsFmtKey(f){return f==='ショート'?'short':f==='長尺'?'long':'';}
+function _snsFmtPill(f){const k=_snsFmtKey(f);return k?`<em class="sns-fmt sns-fmt-${k}">${esc(f)}</em>`:'';}
 function _snsTitle(p){return p.no?`No.${p.no} ${p.title||'企画名未設定'}`:(p.title||'企画名未設定');}
 function _snsMd(date){return _snsValidDate(date)?date.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/'):'';}
 // 企画に入っているアカウント名の一覧（件数つき・五十音順）と、アカウントが空の企画の数。
@@ -11014,19 +11018,19 @@ function _snsCalendarHtml(){
     <span>表示基準</span>
     ${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===basis?'btn-p':'btn-g'}" aria-pressed="${i===basis}" onclick="setSnsBasis(${i})">${esc(f[1])}</button>`).join('')}
   </div><div class="case-schedule-description">${esc(fieldLbl)}を月ごとに表示します。完了した企画も日付に残ります。企画をドラッグして日付に落とすと${esc(fieldLbl)}を変更できます（PC操作）。${SNS_SCOPE==='chair'?' 担当が会長の企画だけを表示しています。':''}</div>`;
-  const item=r=>{const p=r.p,late=p.status!=='完了'&&r.date<td;return`<div><button type="button" class="case-calendar-item ${late?'overdue':''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}" title="${esc(_snsTitle(p))}" draggable="true" data-sns-id="${esc(p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)"><b>${esc(p.title||'企画名未設定')}</b><span>${esc([p.format,p.platform,p.owner].filter(Boolean).join(' ・ '))}</span><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.phase?`${p.phase}・${p.status||'未着手'}`:(p.status||'未着手'))}</i></button></div>`;};
+  const item=r=>{const p=r.p,late=p.status!=='完了'&&r.date<td;return`<div><button type="button" class="case-calendar-item ${_snsFmtKey(p.format)?`sns-fmt-card-${_snsFmtKey(p.format)}`:''} ${late?'overdue':''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}" title="${esc(_snsTitle(p))}" draggable="true" data-sns-id="${esc(p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)">${_snsFmtPill(p.format)}<b>${esc(p.title||'企画名未設定')}</b><span>${esc([_snsFmtKey(p.format)?'':p.format,p.platform,p.owner].filter(Boolean).join(' ・ '))}</span><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.phase?`${p.phase}・${p.status||'未着手'}`:(p.status||'未着手'))}</i></button></div>`;};
   const calendar=`<div class="case-calendar-scroll"><div class="case-calendar" role="grid" aria-label="${year}年${monthNumber}月 ${esc(fieldLbl)}カレンダー">
     ${['日','月','火','水','木','金','土'].map((label,index)=>`<div class="case-calendar-weekday ${index===0?'sun':index===6?'sat':''}" role="columnheader">${label}</div>`).join('')}
     ${cells.map(date=>date?`<section class="case-calendar-day ${date===td?'today':''}" role="gridcell" data-calendar-date="${date}" ondragover="_caseCalendarDragOver(event)" ondragleave="_caseCalendarDragLeave(event)" ondrop="_snsDrop(event,'${date}')"><div class="case-calendar-date"><b>${Number(date.slice(-2))}</b>${date===td?'<span>本日</span>':''}</div><div class="case-calendar-items">${(byDate.get(date)||[]).map(item).join('')}</div></section>`:'<div class="case-calendar-day empty-day" aria-hidden="true"></div>').join('')}
   </div></div>`;
-  const unset=undated.length?`<section class="case-calendar-unset"><div class="case-calendar-unset-head"><b>日付未設定</b><span>${undated.length}件</span></div><div class="case-calendar-unset-list">${undated.map(r=>`<button type="button" onclick="${esc(`snsOpenModal(${JSON.stringify(r.p.id)})`)}" draggable="true" data-sns-id="${esc(r.p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)"><b>${esc(r.p.title||'企画名未設定')}</b><span>${esc([r.p.format,r.p.owner].filter(Boolean).join(' ・ '))}</span></button>`).join('')}</div></section>`:'';
+  const unset=undated.length?`<section class="case-calendar-unset"><div class="case-calendar-unset-head"><b>日付未設定</b><span>${undated.length}件</span></div><div class="case-calendar-unset-list">${undated.map(r=>`<button type="button" class="${_snsFmtKey(r.p.format)?`sns-fmt-card-${_snsFmtKey(r.p.format)}`:''}" onclick="${esc(`snsOpenModal(${JSON.stringify(r.p.id)})`)}" draggable="true" data-sns-id="${esc(r.p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)">${_snsFmtPill(r.p.format)}<b>${esc(r.p.title||'企画名未設定')}</b><span>${esc([_snsFmtKey(r.p.format)?'':r.p.format,r.p.owner].filter(Boolean).join(' ・ '))}</span></button>`).join('')}</div></section>`:'';
   return`${toggle}<div class="case-calendar-toolbar"><button type="button" class="btn btn-g btn-sm" onclick="snsShiftMonth(-1)">← 前月</button><div><b>${year}年${monthNumber}月</b><span>${monthCount}件</span></div><button type="button" class="btn btn-g btn-sm" onclick="snsToday()">今月</button><button type="button" class="btn btn-g btn-sm" onclick="snsShiftMonth(1)">次月 →</button></div>${calendar}${unset}`;
 }
 function _snsListHtml(){
   const rows=_snsFiltered().sort((a,b)=>(a.status==='完了'?1:0)-(b.status==='完了'?1:0)||(a.postDate||'9999-12-31').localeCompare(b.postDate||'9999-12-31')||(Number(a.no)||0)-(Number(b.no)||0));
   if(!rows.length)return`<div class="app-state"><strong>企画がまだありません</strong><p>${_snsCanEdit()?'右上の「＋ 企画追加」から、最初の企画を登録できます。':'登録された企画はまだありません。'}</p></div>`;
   const link=(url,label)=>{const u=_snsSafeUrl(url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="margin-left:6px;font-size:11px" onclick="event.stopPropagation()">${label}</a>`:'';};
-  return`<div class="card case-priority-scroll"><table class="priority-table sns-table"><thead><tr><th>No.</th><th>企画名</th><th>種別</th><th>工程</th><th>状態</th><th>撮影日</th><th>編集納期</th><th>サムネ納期</th><th>投稿日</th><th>担当</th></tr></thead><tbody>${rows.map(p=>`<tr onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}"><td class="case-priority-rank">${esc(p.no||'')}</td><td class="sns-title-cell"><b>${esc(p.title||'企画名未設定')}</b>${p.account?`<span style="display:block;font-size:11px">${esc([p.platform,p.account].filter(Boolean).join(' ・ '))}</span>`:''}${link(p.refUrl,'参考')}${link(p.postUrl,'投稿')}</td><td>${esc(p.format||'')}</td><td>${esc(p.phase||'')}</td><td><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.status||'未着手')}</i></td><td>${esc(_snsMd(p.shootDate))}</td><td>${esc(_snsMd(p.editDue))}</td><td>${esc(_snsMd(p.thumbDue))}</td><td>${esc(_snsMd(p.postDate))}</td><td>${esc(p.owner||'')}</td></tr>`).join('')}</tbody></table></div>`;
+  return`<div class="card case-priority-scroll"><table class="priority-table sns-table"><thead><tr><th>No.</th><th>企画名</th><th>種別</th><th>工程</th><th>状態</th><th>撮影日</th><th>編集納期</th><th>サムネ納期</th><th>投稿日</th><th>担当</th></tr></thead><tbody>${rows.map(p=>`<tr class="${_snsFmtKey(p.format)?`sns-row-${_snsFmtKey(p.format)}`:''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}"><td class="case-priority-rank">${esc(p.no||'')}</td><td class="sns-title-cell"><b>${esc(p.title||'企画名未設定')}</b>${p.account?`<span style="display:block;font-size:11px">${esc([p.platform,p.account].filter(Boolean).join(' ・ '))}</span>`:''}${link(p.refUrl,'参考')}${link(p.postUrl,'投稿')}</td><td>${_snsFmtPill(p.format)||esc(p.format||'')}</td><td>${esc(p.phase||'')}</td><td><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.status||'未着手')}</i></td><td>${esc(_snsMd(p.shootDate))}</td><td>${esc(_snsMd(p.editDue))}</td><td>${esc(_snsMd(p.thumbDue))}</td><td>${esc(_snsMd(p.postDate))}</td><td>${esc(p.owner||'')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function rSnsBoard(){
   if(!['calendar','list'].includes(SNS_TAB))SNS_TAB='calendar';
@@ -11060,35 +11064,48 @@ function snsSetDate(id,field,date){
   p[field]=date;p.updatedAt=Date.now();p.updatedBy=_myEmail();
   save();render();toast(`${def[1]}を${date}に変更しました`);
 }
-function snsOpenModal(id){
+// id＝編集する企画 / draft＝新しい企画の下書き（複製の時に元の企画の中身を入れて開く）。どちらも無ければ空の新規。
+function snsOpenModal(id,draft){
   if(!_snsCanEdit())return toast('権限がありません','err');
   const p=id?(S.snsPlans||[]).find(x=>x&&x.id===id&&!x.deleted):null;
   if(id&&!p)return toast('企画が見つかりません','err');
+  const d=p||(draft&&typeof draft==='object'?draft:null);
   const accounts=[...new Set(_snsPlans().map(x=>x.account).filter(Boolean))].sort();
-  // 新しい企画は、見ているアカウントを最初から入れておく（「すべて」「未設定」の時は空）
-  const shownAcc=_snsAccountNow(),defaultAccount=p?(p.account||''):(shownAcc&&shownAcc!==SNS_NO_ACCOUNT?shownAcc:'');
-  const dateInput=(key,label)=>`<div class="fg"><div class="fl">${label}</div><input type="date" id="sns-${key}" value="${esc(_snsValidDate(p?.[key])?p[key]:'')}"></div>`;
-  openModalLg(`<div class="mhdr"><div class="mtitle">${p?`企画を編集（No.${esc(p.no||'')}）`:'企画を追加'}</div><button class="mclose" onclick="closeModal()">✕</button></div>
+  // 新しい企画は、見ているアカウントを最初から入れておく（「すべて」「未設定」の時は空）。複製は元の企画のアカウント
+  const shownAcc=_snsAccountNow(),defaultAccount=d?(d.account||''):(shownAcc&&shownAcc!==SNS_NO_ACCOUNT?shownAcc:'');
+  const dateInput=(key,label)=>`<div class="fg"><div class="fl">${label}</div><input type="date" id="sns-${key}" value="${esc(_snsValidDate(d?.[key])?d[key]:'')}"></div>`;
+  openModalLg(`<div class="mhdr"><div class="mtitle">${p?`企画を編集（No.${esc(p.no||'')}）`:(d?'企画を複製して追加':'企画を追加')}</div><button class="mclose" onclick="closeModal()">✕</button></div>
 <input type="hidden" id="sns-id" value="${esc(p?.id||'')}">
-<div class="fg"><div class="fl">企画名（必須）</div><input id="sns-title" value="${esc(p?.title||'')}" placeholder="例: 極寒ラーメン選手権"></div>
+<div class="fg"><div class="fl">企画名（必須）</div><input id="sns-title" value="${esc(d?.title||'')}" placeholder="例: 極寒ラーメン選手権"></div>
 <div class="frow">
-  <div class="fg"><div class="fl">種別</div><select id="sns-format">${_snsOptions(SNS_FORMATS,p?.format||'ショート')}</select></div>
-  <div class="fg"><div class="fl">プラットフォーム</div><select id="sns-platform">${_snsOptions(SNS_PLATFORMS,p?.platform||'YouTube')}</select></div>
+  <div class="fg"><div class="fl">種別</div><select id="sns-format">${_snsOptions(SNS_FORMATS,d?.format||'ショート')}</select></div>
+  <div class="fg"><div class="fl">プラットフォーム</div><select id="sns-platform">${_snsOptions(SNS_PLATFORMS,d?.platform||'YouTube')}</select></div>
 </div>
 <div class="frow">
   <div class="fg"><div class="fl">アカウント</div><input id="sns-account" value="${esc(defaultAccount)}" placeholder="例: MonoPods" list="sns-acc-list"><datalist id="sns-acc-list">${accounts.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
-  <div class="fg"><div class="fl">担当</div><select id="sns-owner">${_snsOptions(SNS_OWNERS,p?.owner||'未定')}</select></div>
+  <div class="fg"><div class="fl">担当</div><select id="sns-owner">${_snsOptions(SNS_OWNERS,d?.owner||'未定')}</select></div>
 </div>
 <div class="frow">
-  <div class="fg"><div class="fl">工程</div><select id="sns-phase">${_snsOptions(SNS_PHASES,p?.phase||SNS_PHASES[0])}</select></div>
-  <div class="fg"><div class="fl">状態</div><select id="sns-status">${_snsOptions(SNS_STATUSES,p?.status||SNS_STATUSES[0])}</select></div>
+  <div class="fg"><div class="fl">工程</div><select id="sns-phase">${_snsOptions(SNS_PHASES,d?.phase||SNS_PHASES[0])}</select></div>
+  <div class="fg"><div class="fl">状態</div><select id="sns-status">${_snsOptions(SNS_STATUSES,d?.status||SNS_STATUSES[0])}</select></div>
 </div>
 <div class="frow">${dateInput('shootDate','撮影日')}${dateInput('editDue','編集納期')}</div>
 <div class="frow">${dateInput('thumbDue','サムネ納期')}${dateInput('postDate','投稿日')}</div>
-<div class="fg"><div class="fl">参考動画（URL）</div><input id="sns-refUrl" value="${esc(p?.refUrl||'')}" placeholder="https://..."></div>
-<div class="fg"><div class="fl">投稿URL（投稿後）</div><input id="sns-postUrl" value="${esc(p?.postUrl||'')}" placeholder="https://..."></div>
-<div class="fg"><div class="fl">メモ</div><textarea id="sns-notes" rows="3">${esc(p?.notes||'')}</textarea></div>
-<div class="mfooter"><button class="btn btn-g" onclick="closeModal()">キャンセル</button>${p?`<button class="btn btn-red" onclick="${esc(`snsDeletePlan(${JSON.stringify(p.id)})`)}">削除</button>`:''}<button class="btn btn-p" onclick="snsSavePlan()">${p?'変更を保存':'保存'}</button></div>`);
+<div class="fg"><div class="fl">参考動画（URL）</div><input id="sns-refUrl" value="${esc(d?.refUrl||'')}" placeholder="https://..."></div>
+<div class="fg"><div class="fl">投稿URL（投稿後）</div><input id="sns-postUrl" value="${esc(d?.postUrl||'')}" placeholder="https://..."></div>
+<div class="fg"><div class="fl">メモ</div><textarea id="sns-notes" rows="3">${esc(d?.notes||'')}</textarea></div>
+<div class="mfooter"><button class="btn btn-g" onclick="closeModal()">キャンセル</button>${p?`<button class="btn btn-g" onclick="${esc(`snsDuplicatePlan(${JSON.stringify(p.id)})`)}" title="この企画の中身をコピーして、新しい企画として追加する画面を開きます">複製</button><button class="btn btn-red" onclick="${esc(`snsDeletePlan(${JSON.stringify(p.id)})`)}">削除</button>`:''}<button class="btn btn-p" onclick="snsSavePlan()">${p?'変更を保存':'保存'}</button></div>`);
+}
+// 企画の複製：元の企画の中身をコピーした「新しい企画の追加画面」を開く。「保存」を押すまで何も作らない（元の企画は変えない）。
+// コピーするのは 企画名（末尾に「（コピー）」）・種別・プラットフォーム・アカウント・担当・参考動画・メモ。
+// コピーしない物＝日付4つ・投稿URL（元の企画の投稿のリンク）・企画番号（保存時に新しい番号）。工程と状態は最初（企画・未着手）に戻す。
+function snsDuplicatePlan(id){
+  if(!_snsCanEdit())return toast('権限がありません','err');
+  const p=(S.snsPlans||[]).find(x=>x&&x.id===id&&!x.deleted);
+  if(!p)return toast('企画が見つかりません','err');
+  const base=String(p.title||'企画名未設定').replace(/（コピー）$/,'');
+  closeModal();
+  snsOpenModal('',{title:`${base}（コピー）`,format:p.format,platform:p.platform,account:p.account,owner:p.owner,refUrl:p.refUrl,notes:p.notes,phase:SNS_PHASES[0],status:SNS_STATUSES[0]});
 }
 function snsSavePlan(){
   if(!_snsCanEdit())return toast('権限がありません','err');
@@ -19996,7 +20013,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261209-03';
+const APP_VERSION='20261209-04';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20075,11 +20092,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261209-03"></script>
+<script src="./direct-messages.js?v=20261209-04"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261209-03"></script>
-<script src="./sales-video-leads.js?v=20261209-03"></script>
+<script src="./manager-features.js?v=20261209-04"></script>
+<script src="./sales-video-leads.js?v=20261209-04"></script>
 </body>
 </html>
