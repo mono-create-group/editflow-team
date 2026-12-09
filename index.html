@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261209-02"></script>
+<script src="./editing-intake-integration.js?v=20261209-03"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -10964,7 +10964,12 @@ function _snsAccountBarHtml(){
   const info=_snsAccounts();if(!info.list.length)return'';
   const now=_snsAccountNow();
   const chip=(value,label,n)=>`<button type="button" class="btn btn-sm ${now===value?'btn-p':'btn-g'}" aria-pressed="${now===value}" onclick="${esc(`setSnsAccount(${JSON.stringify(value)})`)}">${esc(label)} <small>${n}</small></button>`;
-  return`<div class="case-schedule-toggle sns-account-bar" role="group" aria-label="表示するアカウント"><span>アカウント</span>${chip('','すべて',info.total)}${info.list.map(([name,n])=>chip(name,name,n)).join('')}${info.none?chip(SNS_NO_ACCOUNT,'未設定',info.none):''}</div>`;
+  return`<div class="case-schedule-toggle sns-account-bar sns-filter-bar" role="group" aria-label="表示するアカウント"><span>アカウント</span>${chip('','すべて',info.total)}${info.list.map(([name,n])=>chip(name,name,n)).join('')}${info.none?chip(SNS_NO_ACCOUNT,'未設定',info.none):''}</div>`;
+}
+// 担当の切り替え：絞り込みは予定にも一覧にも効くので、どちらの画面でも見える位置（アカウントの下）に出す。
+function _snsScopeBarHtml(){
+  const chip=(value,label)=>`<button type="button" class="btn btn-sm ${SNS_SCOPE===value?'btn-p':'btn-g'}" aria-pressed="${SNS_SCOPE===value}" onclick="setSnsScope('${value}')">${label}</button>`;
+  return`<div class="case-schedule-toggle sns-scope-bar sns-filter-bar" role="group" aria-label="表示する担当"><span>担当</span>${chip('all','すべて')}${chip('chair','会長のみ')}</div>`;
 }
 // アカウント・担当の絞り込みと検索を通した企画。日付の列を渡すと、その日付つきの行にして日付順に並べる。
 function _snsFiltered(){
@@ -11008,10 +11013,6 @@ function _snsCalendarHtml(){
   const toggle=`<div class="case-schedule-toggle" role="group" aria-label="表示する日付">
     <span>表示基準</span>
     ${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===basis?'btn-p':'btn-g'}" aria-pressed="${i===basis}" onclick="setSnsBasis(${i})">${esc(f[1])}</button>`).join('')}
-  </div><div class="case-schedule-toggle" role="group" aria-label="表示する担当">
-    <span>担当</span>
-    <button type="button" class="btn btn-sm ${SNS_SCOPE==='all'?'btn-p':'btn-g'}" aria-pressed="${SNS_SCOPE==='all'}" onclick="setSnsScope('all')">すべて</button>
-    <button type="button" class="btn btn-sm ${SNS_SCOPE==='chair'?'btn-p':'btn-g'}" aria-pressed="${SNS_SCOPE==='chair'}" onclick="setSnsScope('chair')">会長のみ</button>
   </div><div class="case-schedule-description">${esc(fieldLbl)}を月ごとに表示します。完了した企画も日付に残ります。企画をドラッグして日付に落とすと${esc(fieldLbl)}を変更できます（PC操作）。${SNS_SCOPE==='chair'?' 担当が会長の企画だけを表示しています。':''}</div>`;
   const item=r=>{const p=r.p,late=p.status!=='完了'&&r.date<td;return`<div><button type="button" class="case-calendar-item ${late?'overdue':''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}" title="${esc(_snsTitle(p))}" draggable="true" data-sns-id="${esc(p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)"><b>${esc(p.title||'企画名未設定')}</b><span>${esc([p.format,p.platform,p.owner].filter(Boolean).join(' ・ '))}</span><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.phase?`${p.phase}・${p.status||'未着手'}`:(p.status||'未着手'))}</i></button></div>`;};
   const calendar=`<div class="case-calendar-scroll"><div class="case-calendar" role="grid" aria-label="${year}年${monthNumber}月 ${esc(fieldLbl)}カレンダー">
@@ -11037,7 +11038,7 @@ function rSnsBoard(){
   </div>`;
   const nav=`<nav class="ref-global-tabs" aria-label="SNS管理表ページ"><div class="ref-primary-tabs">${tabs.map(([k,l])=>`<button type="button" aria-label="${l}" title="${l}" ${SNS_TAB===k?'aria-current="page"':''} onclick="setSnsTab('${k}')">${_videoReferenceTabIcon(k==='calendar'?'manage-calendar':'manage-list')}<span class="ref-tab-label" aria-hidden="true">${l}</span></button>`).join('')}</div></nav>`;
   const add=_snsCanEdit()?'<button class="btn btn-p" onclick="snsOpenModal()">＋ 企画追加</button>':'';
-  return`<div id="sns-workspace" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="SNS管理表">${topbar}${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>共通資料 › SNS管理表</small><h2>${headingLabel} <span style="font-size:13px;color:var(--t2)">${total}件</span></h2></div><div class="ref-renderer-actions">${add}</div></div><section class="ref-renderer-content">${_snsAccountBarHtml()}${SNS_TAB==='list'?_snsListHtml():_snsCalendarHtml()}</section></main></section></div>`;
+  return`<div id="sns-workspace" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="SNS管理表">${topbar}${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>共通資料 › SNS管理表</small><h2>${headingLabel} <span style="font-size:13px;color:var(--t2)">${total}件</span></h2></div><div class="ref-renderer-actions">${add}</div></div><section class="ref-renderer-content">${_snsAccountBarHtml()}${_snsScopeBarHtml()}${SNS_TAB==='list'?_snsListHtml():_snsCalendarHtml()}</section></main></section></div>`;
 }
 // ドラッグして日付へ落とす：表示中の日付（表示基準）の列だけを動かす。他の項目は書き換えない。
 function _snsDragStart(e){
@@ -19995,7 +19996,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261209-02';
+const APP_VERSION='20261209-03';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20074,11 +20075,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261209-02"></script>
+<script src="./direct-messages.js?v=20261209-03"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261209-02"></script>
-<script src="./sales-video-leads.js?v=20261209-02"></script>
+<script src="./manager-features.js?v=20261209-03"></script>
+<script src="./sales-video-leads.js?v=20261209-03"></script>
 </body>
 </html>

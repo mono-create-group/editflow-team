@@ -120,4 +120,4 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 .case-revision-action{margin:4px 4px 0 0;white-space:nowrap}
 /* SNS管理表（一覧）：短い列は折り返さず、企画名だけ折り返す。表は枠の中で横にスクロールできる */
 .priority-table.sns-table{min-width:1000px}.priority-table.sns-table th,.priority-table.sns-table td{white-space:nowrap}.priority-table.sns-table td.sns-title-cell{min-width:240px;white-space:normal}
-.sns-account-bar+.case-priority-scroll{margin-top:12px}
+.sns-filter-bar+.case-priority-scroll{margin-top:12px}
