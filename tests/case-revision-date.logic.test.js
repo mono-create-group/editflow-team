@@ -196,7 +196,7 @@ test('修正日の入力モーダル：現在値の表示・保存・消去が�
 });
 
 test('カレンダー：修正日の表示では未設定の案件から直接入力でき、初稿の表示には修正日の印が出る',()=>{
-  const calendar=functionSource('rProjCalendar');
+  const calendar=functionSource('_caseCalendarPane');
   assert.match(calendar,/field==='revisionDate'\?`openRevisionDateModal\(\$\{JSON\.stringify\(ref\)\}\)`:_caseScheduleOpenAction\(row\)/);
   assert.match(calendar,/\$\{_caseRevisionButton\(ref\)\}/);
   assert.match(calendar,/field!=='revisionDate'\?_caseRevisionChip\(row\):''/);

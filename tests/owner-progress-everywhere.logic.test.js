@@ -106,7 +106,7 @@ test('ordinary board save handler survives HTML parsing and passes both target I
   let args;vm.runInNewContext(attr(save,'onclick'),{saveLegacyProgressFromBoard:(...v)=>args=v});assert.deepEqual(args,['p"1','']);
 });
 test('all management entry surfaces have owner progress actions or the shared inline editor',()=>{
-  const routes={openJobModal:'ownerLinkedStatusField',mkSubRow:'_ownerPortalInlineHtml',openPortalJobModal:'_ownerPortalInlineHtml',_legacySubcasePortalDetailStatus:'_ownerPortalInlineHtml',openVideoLegacyDetailModalSource:'ownerStatusField',_videoCard:'_ownerProgressButton',rJobItem:'_ownerStatusBadge',rProjCalendar:'_ownerProgressButton',rProjPriority:'_ownerStatusBadge',rProjProfit:'_ownerProgressButton'};
+  const routes={openJobModal:'ownerLinkedStatusField',mkSubRow:'_ownerPortalInlineHtml',openPortalJobModal:'_ownerPortalInlineHtml',_legacySubcasePortalDetailStatus:'_ownerPortalInlineHtml',openVideoLegacyDetailModalSource:'ownerStatusField',_videoCard:'_ownerProgressButton',rJobItem:'_ownerStatusBadge',_caseCalendarPane:'_ownerProgressButton',rProjPriority:'_ownerStatusBadge',rProjProfit:'_ownerProgressButton'};
   for(const [fn,marker] of Object.entries(routes))assert.ok(extract(fn).includes(marker),fn);
   assert.doesNotMatch(source,/進捗を変更できる場所はここだけです/);
   assert.doesNotMatch(source,/onclick="(?:advanceLegacyPortalSubcaseWorkflow|saveLegacyProgressFromBoard)\(\$\{JSON\.stringify/);
