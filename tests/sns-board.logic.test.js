@@ -796,3 +796,108 @@ test('編集日：日付の部品（正規化・曜日・連続の日付）と C
   assert.match(css,/\.cal-compare \.case-calendar-items\{grid-template-columns:minmax\(0,1fr\)\}/,'半分の幅でも、札の幅で日付の枠が広がらない');
   assert.match(html,/編集日は、その日に編集する日です（複数追加できます）。編集納期は、その日までに終える日です。/,'使い方ガイドに書いてある');
 });
+
+// ─── 編集日を Option（Windows は Alt）+ドラッグでコピー（会長 2026-12-09「編集日は、カレンダー上で複製できるようにする。複製というのは企画を複製するのではなく、編集日は複数日程を入れる必要があるので、option+ドラッグ&ドロップで編集日のみ複製できるようにしたい」） ───
+const copyEv=(raw,{alt=false,dropEffect}={})=>`{preventDefault(){},altKey:${alt},currentTarget:{classList:{remove(){}}},dataTransfer:{getData:()=>'${raw}'${dropEffect?`,dropEffect:'${dropEffect}'`:''}}}`;
+const norm=v=>JSON.parse(JSON.stringify(v));
+
+test('編集日コピー：ドラッグ開始はコピーも許し、編集日の枠の上で Option を押している間だけ「コピー」の見た目と動きになる',()=>{
+  const{run}=makeContext({plans:[plan({id:'p1',editDays:['2026-12-11']})]});
+  assert.equal(run(`globalThis.__dt={setData(){},effectAllowed:''};_snsDragStart({currentTarget:{dataset:{snsId:'p1',snsFrom:'2026-12-11'},classList:{add(){}}},dataTransfer:globalThis.__dt});globalThis.__dt.effectAllowed`),'copyMove');
+  run(`globalThis.__cls=new Set();globalThis.__over=(field,alt)=>{const dt={dropEffect:''};let prevented=false;_snsDragOver({dataTransfer:dt,altKey:alt,preventDefault(){prevented=true},currentTarget:{classList:{add:c=>globalThis.__cls.add(c),toggle:(c,on)=>on?globalThis.__cls.add(c):globalThis.__cls.delete(c)}}},field);return{effect:dt.dropEffect,prevented,cls:[...globalThis.__cls].sort()}}`);
+  const over=(field,alt)=>norm(run(`__over('${field}',${alt})`));
+  assert.deepEqual(over('editDays',true),{effect:'copy',prevented:true,cls:['drag-copy','drag-over']},'編集日の枠＋Option＝コピー');
+  assert.deepEqual(over('editDays',false),{effect:'move',prevented:true,cls:['drag-over']},'Option を離したら、同じ枠でも移動の見た目に戻る');
+  assert.deepEqual(over('postDate',true),{effect:'move',prevented:true,cls:['drag-over']},'編集日以外の枠では Option を押してもコピーにならない');
+  assert.deepEqual(over('editDue',true),{effect:'move',prevented:true,cls:['drag-over']});
+  assert.doesNotThrow(()=>run('_snsDragOver({preventDefault(){throw new Error("呼ばれない")}},"editDays")'),'ドラッグの荷物が無い（外部のドラッグ）時は何もしない');
+});
+
+test('編集日コピー：Option を押して落とすと、元の日を残したまま、落とした日にも編集日が入る（企画は増えない）',()=>{
+  const{run,context,calls}=makeContext({plans:[plan({id:'p1',title:'山岡家',shootDate:'2026-12-10',editDue:'2026-12-20',postDate:'2026-12-25',editDays:['2026-12-11','2026-12-12']})]});
+  const days=()=>norm(context.S.snsPlans[0].editDays);
+  const drop=(raw,date,field,opt)=>run(`_snsDrop(${copyEv(raw,opt)},'${date}','${field}')`);
+  const toasts=()=>calls.filter(c=>c[0]==='toast').map(c=>c.slice(1));
+  const saves=()=>calls.filter(c=>c[0]==='save').length;
+  const beforeUpdated=context.S.snsPlans[0].updatedAt;
+  // 12/11 のカードを Option で 12/15 へ → 12/11 も 12/12 も残り、12/15 が増える
+  drop('sns:p1@2026-12-11','2026-12-15','editDays',{alt:true});
+  assert.deepEqual(days(),['2026-12-11','2026-12-12','2026-12-15']);
+  assert.equal(toasts().at(-1)[0],'編集日 12/11 を 12/15 にもコピーしました（12/11 も残しています）');
+  assert.equal(saves(),1);
+  assert.equal(context.S.snsPlans.length,1,'企画は複製しない');assert.equal(context.S.snsPlans[0].id,'p1');
+  const p=context.S.snsPlans[0];
+  assert.deepEqual([p.title,p.shootDate,p.editDue,p.postDate,p.status],['山岡家','2026-12-10','2026-12-20','2026-12-25','進行中'],'編集日以外の項目には触れない');
+  assert.ok(p.updatedAt>=beforeUpdated&&p.updatedBy,'更新者・更新時刻は付く（チームの同期のため）');
+  // コピーしたものをさらにコピー → 続けて増やせる
+  drop('sns:p1@2026-12-15','2026-12-16','editDays',{alt:true});
+  assert.deepEqual(days(),['2026-12-11','2026-12-12','2026-12-15','2026-12-16']);
+  // すでに編集日の日に Option で落としても増えない・保存しない・知らせる
+  calls.length=0;
+  drop('sns:p1@2026-12-11','2026-12-12','editDays',{alt:true});
+  assert.deepEqual(days(),['2026-12-11','2026-12-12','2026-12-15','2026-12-16']);
+  assert.deepEqual(toasts().at(-1),['12/12は、すでに編集日です','warn']);
+  // 同じ日に Option で落とした時も同じ（移動の時は何も起きないが、コピーは理由を伝える）
+  drop('sns:p1@2026-12-11','2026-12-11','editDays',{alt:true});
+  assert.deepEqual(toasts().at(-1),['12/11は、すでに編集日です','warn']);
+  assert.equal(saves(),0);
+  // Option なしなら今までどおり「移す」
+  drop('sns:p1@2026-12-16','2026-12-18','editDays',{});
+  assert.deepEqual(days(),['2026-12-11','2026-12-12','2026-12-15','2026-12-18'],'Option が無ければ移動（12/16 が 12/18 に移る）');
+  assert.match(toasts().at(-1)[0],/編集日 12\/16 を 2026-12-18 に移しました/);
+});
+
+test('編集日コピー：「日付未設定」や別の基準の枠から Option で落としても足されるだけ。編集日以外の日付では Option は効かない。権限が無い人は動かせない',()=>{
+  const{run,context,calls}=makeContext({plans:[plan({id:'p1',postDate:'2026-12-25',editDays:['2026-12-11']})]});
+  const days=()=>norm(context.S.snsPlans[0].editDays);
+  const drop=(raw,date,field,opt)=>run(`_snsDrop(${copyEv(raw,opt)},'${date}','${field}')`);
+  // 日付未設定のカード（どの日からかを持たない）を Option で落とす＝足す
+  drop('sns:p1','2026-12-14','editDays',{alt:true});
+  assert.deepEqual(days(),['2026-12-11','2026-12-14']);
+  assert.match(calls.filter(c=>c[0]==='toast').at(-1)[1],/編集日に 2026-12-14 を追加しました/);
+  // ブラウザが「コピー」と判断しただけ（altKey は取れない環境）でもコピー
+  drop('sns:p1@2026-12-11','2026-12-17','editDays',{alt:false,dropEffect:'copy'});
+  assert.deepEqual(days(),['2026-12-11','2026-12-14','2026-12-17'],'dropEffect が copy ならコピー');
+  // 投稿日の枠に Option で落とす＝今までどおり投稿日だけ変わる（編集日はコピーも移動もしない）
+  drop('sns:p1@2026-12-11','2026-12-27','postDate',{alt:true});
+  assert.equal(context.S.snsPlans[0].postDate,'2026-12-27');assert.deepEqual(days(),['2026-12-11','2026-12-14','2026-12-17']);
+  // 編集納期でも同じ
+  drop('sns:p1@2026-12-11','2026-12-19','editDue',{alt:true});
+  assert.equal(context.S.snsPlans[0].editDue,'2026-12-19');assert.deepEqual(days(),['2026-12-11','2026-12-14','2026-12-17']);
+  // 権限が無い人は動かせない
+  const denied=makeContext({owner:false,roles:[],plans:[plan({id:'p1',editDays:['2026-12-11']})]});
+  denied.run(`_snsDrop(${copyEv('sns:p1@2026-12-11',{alt:true})},'2026-12-15','editDays')`);
+  assert.deepEqual(norm(denied.context.S.snsPlans[0].editDays),['2026-12-11']);
+  // 直接呼んでも、無い企画・変な日付は何もしない
+  calls.length=0;
+  run("snsMoveEditDay('nothing','2026-12-11','2026-12-15',true)");
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='企画が見つかりません'));
+  run("snsMoveEditDay('p1','2026-12-11','not-a-date',true)");
+  assert.deepEqual(days(),['2026-12-11','2026-12-14','2026-12-17']);
+});
+
+test('編集日コピー：枠は専用の dragover を持ち、左右比較でも編集日の枠だけコピーできる。説明・ガイド・CSS にも書いてある',()=>{
+  const{run}=makeContext({plans:[plan({id:'p1',editDays:['2026-12-11']})]});
+  run('setSnsBasis(2)');
+  const one=run('_snsCalendarHtml()');
+  assert.match(one,/data-calendar-date="2026-12-11" ondragover="_snsDragOver\(event,'editDays'\)" ondragleave="_caseCalendarDragLeave\(event\)" ondrop="_snsDrop\(event,'2026-12-11','editDays'\)"/);
+  assert.match(one,/Option（Windows は Alt）を押しながらドラッグして落とすと、元の日を残したまま、その日にも編集日をコピーできます/);
+  run('setSnsBasis(0)');
+  const post=run('_snsCalendarHtml()');
+  assert.match(post,/ondragover="_snsDragOver\(event,'postDate'\)"/);assert.doesNotMatch(post,/Option/,'編集日以外の基準では Option の説明は出さない');
+  // 左右比較：左＝編集日・右＝編集納期
+  run('setSnsCompare(true)');
+  run(`setSnsCompareBasis('a',${run("SNS_DATE_FIELDS.findIndex(f=>f[0]==='editDays')")})`);run(`setSnsCompareBasis('b',${run("SNS_DATE_FIELDS.findIndex(f=>f[0]==='editDue')")})`);
+  const cmp=run('_snsCalendarHtml()');
+  const[left,right]=panes(cmp);
+  assert.match(left,/ondragover="_snsDragOver\(event,'editDays'\)"/);assert.match(right,/ondragover="_snsDragOver\(event,'editDue'\)"/);
+  assert.match(cmp,/編集日は、Option（Windows は Alt）を押しながらドラッグして落とすと、元の日を残したままコピーできます/);
+  // 編集日が入っていない組み合わせ（投稿日｜撮影日）では説明を出さない
+  run(`setSnsCompareBasis('a',0)`);run(`setSnsCompareBasis('b',1)`);
+  assert.doesNotMatch(run('_snsCalendarHtml()'),/Option/);
+  assert.match(html,/予定の画面では、編集日のカードを Option（Windows は Alt）を押しながら別の日にドラッグすると、元の日を残したまま編集日をコピーできます/,'使い方ガイド');
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.case-calendar-day\.drag-over\.drag-copy\{[^}]*#16a34a/);assert.match(css,/\.case-calendar-day\.drag-over\.drag-copy::after\{content:'＋ コピー'/);
+  // 編集代行の案件カレンダーは今までどおり（SNS専用の dragover に変えていない）
+  assert.match(html,/ondragover="_caseCalendarDragOver\(event\)"/);
+});
