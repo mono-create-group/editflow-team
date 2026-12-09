@@ -314,3 +314,32 @@ test('アカウントの切り替え：アカウント名に記号や引用符�
   run(`setSnsAccount(${JSON.stringify(evil)})`);
   assert.equal(run('_snsFiltered().length'),1,'記号入りの名前でも正しく絞れる');
 });
+
+// ─── 担当の切り替えは予定にも一覧にも出す（一覧で担当が絞られていることが見えないのを直す） ───
+test('担当の切り替えは予定にも一覧にも1つだけ出て、一覧でも「会長のみ」で絞れて、今どちらかが分かる',()=>{
+  const{run}=makeContext({plans:[plan({id:'c1',no:1,title:'会長の企画',owner:'会長'}),plan({id:'c2',no:2,title:'AIの企画',owner:'AI',postDate:'2026-12-15'})]});
+  const count=html=>(html.match(/aria-label="表示する担当"/g)||[]).length;
+  // 予定
+  const calendar=run('rSnsBoard()');
+  assert.equal(count(calendar),1,'予定に担当の切り替えは1つ');
+  assert.match(calendar,/<span>担当<\/span><button[^>]*aria-pressed="true"[^>]*onclick="setSnsScope\('all'\)">すべて<\/button>/);
+  assert.doesNotMatch(run('_snsCalendarHtml()'),/表示する担当/,'予定の本体には持たない（共通の位置に1つだけ）');
+  // 一覧
+  run("setSnsTab('list')");
+  let list=run('rSnsBoard()');
+  assert.equal(count(list),1,'一覧にも担当の切り替えがある');
+  assert.match(list,/会長の企画/);assert.match(list,/AIの企画/);
+  run("setSnsScope('chair')");
+  list=run('rSnsBoard()');
+  assert.match(list,/aria-pressed="true"[^>]*onclick="setSnsScope\('chair'\)">会長のみ<\/button>/,'一覧でも「会長のみ」が選ばれていると見える');
+  assert.match(list,/会長の企画/);assert.doesNotMatch(list,/AIの企画/);
+  assert.match(list,/<h2>企画一覧 <span[^>]*>1件<\/span>/);
+  // 予定でも同じ状態
+  run("setSnsTab('calendar')");
+  assert.match(run('rSnsBoard()'),/aria-pressed="true"[^>]*onclick="setSnsScope\('chair'\)">会長のみ<\/button>/);
+  assert.match(run('rSnsBoard()'),/担当が会長の企画だけを表示しています/);
+  // アカウントが1件も無くても担当の切り替えは出る
+  const{run:bare}=makeContext({plans:[plan({account:''})]});
+  assert.equal(count(bare('rSnsBoard()')),1);
+  assert.equal(bare('_snsAccountBarHtml()'),'');
+});
