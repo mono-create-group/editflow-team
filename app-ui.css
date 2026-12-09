@@ -169,3 +169,6 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 .cal-compare .case-calendar-item .sns-dayno{max-width:100%;padding:0 4px;overflow:hidden;font-size:8px;text-overflow:ellipsis}
 .cal-compare .case-calendar-items{grid-template-columns:minmax(0,1fr)}
 .cal-compare .case-calendar-day{overflow:hidden}
+/* SNS管理表：編集日を Option+ドラッグでコピーする時の見た目（緑の枠と「＋ コピー」） */
+.case-calendar-day.drag-over.drag-copy{position:relative;background:#ecfdf3;box-shadow:inset 0 0 0 2px #16a34a}
+.case-calendar-day.drag-over.drag-copy::after{content:'＋ コピー';position:absolute;right:6px;bottom:6px;padding:1px 8px;border-radius:100px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;line-height:1.6;pointer-events:none}
