@@ -118,3 +118,5 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 }
 .case-calendar-item .case-calendar-revision{justify-self:start;margin-top:2px;padding:1px 6px;border:1px solid #fdba74;border-radius:100px;background:#fff7ed;color:#9a3412;font-size:8.5px;font-style:normal;font-weight:700}
 .case-revision-action{margin:4px 4px 0 0;white-space:nowrap}
+/* SNS管理表（一覧）：短い列は折り返さず、企画名だけ折り返す。表は枠の中で横にスクロールできる */
+.priority-table.sns-table{min-width:1000px}.priority-table.sns-table th,.priority-table.sns-table td{white-space:nowrap}.priority-table.sns-table td.sns-title-cell{min-width:240px;white-space:normal}
