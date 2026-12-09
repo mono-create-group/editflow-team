@@ -24,7 +24,7 @@ assert.ok(blockStart>0&&blockEnd>blockStart,'SNS管理表 block must sit before 
 const block=html.slice(blockStart,blockEnd);
 
 function makeContext({owner=true,roles=[],plans=[],jobs=[{id:'j1',title:'案件',clientDraftDate:'2026-12-03'}],today='2026-12-09',storage={}}={}){
-  const calls=[],form={};
+  const calls=[],form={},els={};
   const context={
     S:{snsPlans:plans,jobs,teamPosts:[]},
     FB_USER:{email:'owner@example.com',displayName:'中村'},
@@ -36,7 +36,12 @@ function makeContext({owner=true,roles=[],plans=[],jobs=[{id:'j1',title:'案件'
     openModalLg:markup=>{context.modalHtml=markup;calls.push(['modal']);},
     confirm:()=>context.confirmAnswer,confirmAnswer:true,
     _videoReferenceTabIcon:key=>`<svg data-icon="${key}"></svg>`,
-    document:{getElementById:id=>(id in form?{value:form[id]}:null)},
+    // 入力欄は、form の同じ項目に読み書きできる（編集画面の中で値を書き換える処理を試せるように、同じ要素を返す）
+    document:{getElementById:id=>{
+      if(!(id in form))return null;
+      if(!els[id]){const el={};Object.defineProperty(el,'value',{get:()=>form[id],set:v=>{form[id]=v;}});els[id]=el;}
+      return els[id];
+    }},
     localStorage:{getItem:key=>(key in storage?storage[key]:null),setItem:(key,value)=>{storage[key]=String(value);}},
     console,
   };
@@ -498,45 +503,53 @@ test('左右比較：同じ月を別々の基準で2つ並べ、同じ企画が�
 
 test('左右比較：月の移動は左右いっしょ。枠ごとの基準ボタンで切り替え、同じ基準を2つ並べない',()=>{
   const{run,context}=makeContext({plans:[plan()]});
+  const idx=key=>run(`SNS_DATE_FIELDS.findIndex(f=>f[0]==='${key}')`);
+  const pair=()=>JSON.parse(JSON.stringify(run('_snsComparePair()')));
   run('setSnsCompare(true)');
-  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[1,0],'既定は 撮影日｜投稿日');
+  assert.deepEqual(pair(),[idx('shootDate'),idx('postDate')],'既定は 撮影日｜投稿日');
   run('snsShiftMonth(1)');
   const out=run('_snsCalendarHtml()');
   assert.match(out,/2027年1月/);assert.doesNotMatch(out,/2026年12月/);
   assert.equal((out.match(/2027年1月/g)||[]).length,3);
   // 右を「サムネ納期」に
-  run("setSnsCompareBasis('b',3)");
-  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[1,3]);
+  run(`setSnsCompareBasis('b',${idx('thumbDue')})`);
+  assert.deepEqual(pair(),[idx('shootDate'),idx('thumbDue')]);
   assert.match(panes(run('_snsCalendarHtml()'))[1],/aria-label="右：サムネ納期カレンダー"/);
   // 左を、右と同じ「サムネ納期」にすると、右が左の元の基準（撮影日）に入れ替わる
-  run("setSnsCompareBasis('a',3)");
-  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[3,1]);
+  run(`setSnsCompareBasis('a',${idx('thumbDue')})`);
+  assert.deepEqual(pair(),[idx('thumbDue'),idx('shootDate')]);
   // 範囲外・壊れた値でも、必ず別々の2つに直る
-  run('SNS_COMPARE_PAIR=[2,2]');assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[2,3]);
-  run('SNS_COMPARE_PAIR=[9,-4]');const p=JSON.parse(JSON.stringify(run('_snsComparePair()')));assert.notEqual(p[0],p[1]);
+  run('SNS_COMPARE_PAIR=[2,2]');{const p=pair();assert.notEqual(p[0],p[1]);}
+  run('SNS_COMPARE_PAIR=[9,-4]');{const p=pair();assert.notEqual(p[0],p[1]);}
   run('SNS_COMPARE_PAIR="x"');assert.equal(run('_snsComparePair()').length,2);
   // 基準ボタンは選択中が btn-p・aria-pressed
   run('SNS_COMPARE_PAIR=[1,0]');
   const[left]=panes(run('_snsCalendarHtml()'));
-  assert.match(left,/aria-pressed="true" onclick="setSnsCompareBasis\('a',1\)">撮影日/);
-  assert.match(left,/aria-pressed="false" onclick="setSnsCompareBasis\('a',0\)">投稿日/);
+  assert.match(left,new RegExp(`aria-pressed="true" onclick="setSnsCompareBasis\\('a',${idx('shootDate')}\\)">撮影日`));
+  assert.match(left,new RegExp(`aria-pressed="false" onclick="setSnsCompareBasis\\('a',${idx('postDate')}\\)">投稿日`));
   assert.ok(context.S.snsPlans.length===1,'見え方を変えても企画のデータは変わらない');
 });
 
-test('左右比較：見方は記憶され、保存値が壊れていても落ちず、データには書かない',()=>{
+test('左右比較：見方は記憶され、保存値が壊れていても落ちず、データには書かない。旧い（添字の）保存値も読める',()=>{
   const storage={};
   const first=makeContext({plans:[plan()],storage});
-  first.run('setSnsCompare(true)');first.run("setSnsCompareBasis('a',2)");
-  assert.deepEqual(JSON.parse(storage.ef_sns_compare),{on:true,pair:[2,0]});
+  const idx=key=>first.run(`SNS_DATE_FIELDS.findIndex(f=>f[0]==='${key}')`);
+  first.run('setSnsCompare(true)');first.run(`setSnsCompareBasis('a',${idx('editDue')})`);
+  assert.deepEqual(JSON.parse(storage.ef_sns_compare),{on:true,pair:['editDue','postDate']},'保存は列名（基準が増えても添字がずれない）');
   assert.equal(first.calls.filter(c=>c[0]==='save').length,0,'見方の切り替えは企画のデータを保存しない（localStorage だけ）');
   const again=makeContext({plans:[plan()],storage});
   assert.equal(again.run('SNS_COMPARE'),true);
-  assert.deepEqual(JSON.parse(JSON.stringify(again.run('_snsComparePair()'))),[2,0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(again.run('_snsComparePair()'))),[idx('editDue'),idx('postDate')]);
   assert.match(again.run('_snsCalendarHtml()'),/aria-label="左：編集納期カレンダー"/);
-  for(const bad of['not json','{"on":true,"pair":"x"}','{"on":"yes","pair":[1]}','null','[1,2]']){
+  // 版 20261209-05 までは添字で保存していた（0=投稿日・1=撮影日・2=編集納期・3=サムネ納期）。基準が増えても同じ基準として読む
+  const legacy=makeContext({plans:[plan()],storage:{ef_sns_compare:'{"on":true,"pair":[2,3]}'}});
+  assert.deepEqual(JSON.parse(JSON.stringify(legacy.run('_snsComparePair()'))),[idx('editDue'),idx('thumbDue')],'旧い保存値の 2・3 は 編集納期・サムネ納期');
+  assert.match(legacy.run('_snsCalendarHtml()'),/aria-label="左：編集納期カレンダー"[\s\S]*aria-label="右：サムネ納期カレンダー"/);
+  for(const bad of['not json','{"on":true,"pair":"x"}','{"on":"yes","pair":[1]}','null','[1,2]','{"on":true,"pair":["nothing","ここにない"]}']){
     const broken=makeContext({plans:[plan()],storage:{ef_sns_compare:bad}});
     assert.doesNotThrow(()=>broken.run('_snsCalendarHtml()'),bad);
-    assert.equal(broken.run('_snsComparePair()').length,2);
+    const p=JSON.parse(JSON.stringify(broken.run('_snsComparePair()')));
+    assert.equal(p.length,2);assert.notEqual(p[0],p[1],bad);
   }
   assert.equal(makeContext({plans:[plan()],storage:{ef_sns_compare:'{"on":"yes"}'}}).run('SNS_COMPARE'),false,'true 以外は比較をオンにしない');
   first.run('setSnsCompare(false)');
@@ -592,4 +605,194 @@ test('左右比較：CSS は左右半分・7列を詰める・狭い画面で縦
   assert.doesNotMatch(run('rSnsBoard()'),/cal-compare|左右に並べて比較/,'一覧には比較は出ない');
   run("setSnsTab('calendar')");
   assert.match(run('rSnsBoard()'),/class="cal-compare"/);
+});
+
+// ─── 編集日（会長 2026-12-09「編集日というこうもくも追加。編集納期はその日までにやらないといけない日。編集日は複数設定できて、その日にやる編集。長尺だと1日で終わらないことも多いため」） ───
+const SAVE_FORM={'sns-id':'','sns-title':'長尺の企画','sns-format':'長尺','sns-platform':'YouTube','sns-account':'MonoPods','sns-phase':'編集','sns-status':'進行中','sns-owner':'会長','sns-shootDate':'','sns-editDue':'2026-12-20','sns-thumbDue':'','sns-postDate':'','sns-refUrl':'','sns-postUrl':'','sns-notes':'','sns-editDays':'','sns-editDayNew':'','sns-editDayTo':'','sns-editDayChips':''};
+
+test('編集日：基準に「編集日」があり、編集納期とは別の項目として並ぶ（保存する列も別）',()=>{
+  const{run}=makeContext({plans:[plan()]});
+  assert.deepEqual(JSON.parse(JSON.stringify(run('SNS_DATE_FIELDS'))).map(f=>f[1]),['投稿日','撮影日','編集日','編集納期','サムネ納期']);
+  assert.deepEqual(JSON.parse(JSON.stringify(run('SNS_DATE_FIELDS'))).find(f=>f[1]==='編集日'),['editDays','編集日']);
+  assert.equal(run("SNS_MULTI_DATE.has('editDays')&&!SNS_MULTI_DATE.has('editDue')"),true,'複数の日付を持つのは編集日だけ');
+  const out=run('_snsCalendarHtml()');
+  assert.match(out,/onclick="setSnsBasis\(2\)">編集日<\/button>[\s\S]*onclick="setSnsBasis\(3\)">編集納期<\/button>/);
+});
+
+test('編集日：入っている日すべてに企画が並び、何日目かが出て、期限切れの赤にはならない（編集納期は今までどおり赤）',()=>{
+  const{run}=makeContext({plans:[
+    plan({id:'long',no:1,title:'山岡家のカップ麺全制覇',format:'長尺',status:'進行中',editDays:['2026-12-12','2026-12-10','2026-12-11'],editDue:'2026-12-08',postDate:'2026-12-20'}),
+    plan({id:'one',no:2,title:'1日で終わる企画',format:'ショート',status:'進行中',editDays:['2026-12-15'],postDate:'2026-12-21'}),
+    plan({id:'none',no:3,title:'編集日がまだ',format:'長尺',status:'進行中',editDays:[],postDate:'2026-12-22'}),
+    plan({id:'old',no:4,title:'古い企画の保存形（編集日の欄なし）',status:'進行中',postDate:'2026-12-23'}),
+    plan({id:'done',no:5,title:'完了で編集日なし',status:'完了',postDate:'2026-12-24'}),
+  ]});
+  run('setSnsBasis(2)');
+  const out=run('_snsCalendarHtml()');
+  const cell=d=>out.match(new RegExp(`data-calendar-date="${d}"[\\s\\S]*?</section>`))[0];
+  assert.match(cell('2026-12-10'),/山岡家のカップ麺全制覇/);assert.match(cell('2026-12-10'),/<em class="sns-dayno">1\/3日目<\/em>/);
+  assert.match(cell('2026-12-11'),/<em class="sns-dayno">2\/3日目<\/em>/);assert.match(cell('2026-12-12'),/<em class="sns-dayno">3\/3日目<\/em>/);
+  assert.match(cell('2026-12-15'),/1日で終わる企画/);assert.doesNotMatch(cell('2026-12-15'),/sns-dayno/,'1日だけなら何日目かは出さない');
+  // 過ぎた編集日（12/10 は今日 12/9 より後だが、12/8 の編集納期とは別）。編集日は赤にしない
+  assert.doesNotMatch(out.match(/<button type="button" class="case-calendar-item[^"]*"[^>]*data-sns-from="2026-12-10"/)[0],/overdue/);
+  assert.match(out.match(/<button type="button" class="case-calendar-item[^"]*"[^>]*data-sns-from="2026-12-10"/)[0],/data-sns-id="long"/);
+  assert.match(out,/title="No\.1 山岡家のカップ麺全制覇（編集 2\/3日目）"/);
+  // 編集日が無い企画（空・欄なし）は日付未設定へ。完了した企画は未設定に出さない
+  const unset=out.match(/case-calendar-unset[\s\S]*$/)[0];
+  assert.match(unset,/編集日がまだ/);assert.match(unset,/古い企画の保存形/);assert.doesNotMatch(unset,/完了で編集日なし/);
+  assert.doesNotMatch(unset,/山岡家のカップ麺全制覇/);
+  assert.match(out,/編集日は企画ごとに複数入ります/);
+  // 表示月の件数は「行」の数（長尺3日＋1日企画）
+  assert.match(out,/<span>4件<\/span>/);
+  // 編集納期の基準は今までどおり（1企画1行・期限切れは赤）
+  run('setSnsBasis(3)');
+  const due=run('_snsCalendarHtml()');
+  assert.match(due.match(/<button type="button" class="case-calendar-item[^"]*"[^>]*data-sns-id="long"/)[0],/overdue/);
+  assert.doesNotMatch(due,/data-sns-from=/);
+});
+
+test('編集日：企画の編集画面に追加欄と一覧があり、編集納期の意味も書いてある。新規は空・複製はコピーしない',()=>{
+  const{run,context}=makeContext({plans:[plan({id:'p1',editDays:['2026-12-11','2026-12-10']})]});
+  run("snsOpenModal('p1')");
+  const html=context.modalHtml;
+  assert.match(html,/編集納期（この日までに終える）/);
+  assert.match(html,/編集日（その日に編集する日・複数追加できます）/);
+  assert.match(html,/id="sns-editDayNew"/);assert.match(html,/id="sns-editDayTo"/);assert.match(html,/onclick="snsEditDayAdd\(\)"/);
+  assert.match(html,/id="sns-editDays" value="2026-12-10,2026-12-11"/,'古い順にそろえて入る');
+  assert.match(html,/<span class="sns-day-chip">12\/10（木）<button[^>]*onclick="snsEditDayRemove\(&quot;2026-12-10&quot;\)">✕<\/button><\/span><span class="sns-day-chip">12\/11（金）/);
+  run('snsOpenModal()');
+  assert.match(context.modalHtml,/id="sns-editDays" value=""/);assert.match(context.modalHtml,/まだありません/);
+  run("snsDuplicatePlan('p1')");
+  assert.match(context.modalHtml,/id="sns-editDays" value=""/,'複製は編集日をコピーしない（日付と同じ扱い）');
+});
+
+test('編集日：追加・連続でまとめて追加・外す（編集画面の中。保存するまで企画のデータは変わらない）',()=>{
+  const{run,context,form,calls}=makeContext({plans:[plan({id:'p1',editDays:['2026-12-11']})]});
+  Object.assign(form,SAVE_FORM,{'sns-editDays':'2026-12-11'});
+  const days=()=>form['sns-editDays'];
+  // 1日だけ追加
+  form['sns-editDayNew']='2026-12-09';run('snsEditDayAdd()');
+  assert.equal(days(),'2026-12-09,2026-12-11');assert.equal(form['sns-editDayNew'],'','入力欄は空に戻る');
+  assert.match(form['sns-editDayChips']||context.document.getElementById('sns-editDayChips').innerHTML,/12\/9（水）/);
+  // 連続でまとめて（月またぎ・両端を含む）
+  form['sns-editDayNew']='2026-12-30';form['sns-editDayTo']='2027-01-02';run('snsEditDayAdd()');
+  assert.equal(days(),'2026-12-09,2026-12-11,2026-12-30,2026-12-31,2027-01-01,2027-01-02');
+  assert.equal(form['sns-editDayTo'],'');
+  // すでにある日を足しても増えない
+  form['sns-editDayNew']='2026-12-11';run('snsEditDayAdd()');
+  assert.equal(days(),'2026-12-09,2026-12-11,2026-12-30,2026-12-31,2027-01-01,2027-01-02');
+  // 外す
+  run("snsEditDayRemove('2026-12-31')");
+  assert.equal(days(),'2026-12-09,2026-12-11,2026-12-30,2027-01-01,2027-01-02');
+  assert.doesNotMatch(context.document.getElementById('sns-editDayChips').innerHTML,/12\/31/);
+  // 間違いは足さず、理由を出す
+  const before=days();calls.length=0;
+  form['sns-editDayNew']='';run('snsEditDayAdd()');
+  form['sns-editDayNew']='2026-12-20';form['sns-editDayTo']='2026-12-18';run('snsEditDayAdd()');
+  form['sns-editDayNew']='2026-12-20';form['sns-editDayTo']='へんな日付';run('snsEditDayAdd()');
+  form['sns-editDayNew']='2026-01-01';form['sns-editDayTo']='2026-12-31';run('snsEditDayAdd()');   // 62日を超える
+  assert.equal(days(),before);
+  assert.deepEqual(calls.filter(c=>c[0]==='toast').map(c=>c[1]),['追加する編集日を選んでください','最後の日は、最初の日より後にしてください','最後の日は日付で入力してください','一度に追加できるのは62日までです']);
+  assert.deepEqual(JSON.parse(JSON.stringify(context.S.snsPlans[0].editDays)),['2026-12-11'],'保存するまで企画のデータは変わらない');
+  assert.equal(calls.filter(c=>c[0]==='save').length,0);
+});
+
+test('編集日：保存すると、正しい日付だけが重複なし・古い順で入り、他の日付とは別に持つ',()=>{
+  const{run,context,form}=makeContext({plans:[plan({id:'p1',shootDate:'2026-12-10',editDue:'2026-12-12',editDays:['2026-12-11']})]});
+  Object.assign(form,SAVE_FORM,{'sns-id':'p1','sns-title':'極寒ラーメン選手権','sns-shootDate':'2026-12-10','sns-editDue':'2026-12-12','sns-editDays':'2026-12-14,2026-12-11,bad,2026-12-11,,2026-13-45'});
+  run('snsSavePlan()');
+  const p=context.S.snsPlans[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(p.editDays)),['2026-12-11','2026-12-14']);
+  assert.equal(p.editDue,'2026-12-12','編集納期は編集日とは別のまま');assert.equal(p.shootDate,'2026-12-10');
+  // 新しい企画：編集日つきで保存できる。編集日の欄が無い画面（古い形）でも保存できる
+  Object.assign(form,SAVE_FORM,{'sns-title':'新しい長尺','sns-editDays':'2026-12-15,2026-12-16'});
+  run('snsSavePlan()');
+  assert.deepEqual(JSON.parse(JSON.stringify(context.S.snsPlans[1].editDays)),['2026-12-15','2026-12-16']);
+  Object.assign(form,SAVE_FORM,{'sns-title':'編集日なし'});delete form['sns-editDays'];
+  run('snsSavePlan()');
+  assert.deepEqual(JSON.parse(JSON.stringify(context.S.snsPlans[2].editDays)),[]);
+});
+
+test('編集日：日付へドラッグすると、その日へ移る（日付未設定や別の枠から落とすと足す）。他の項目には触れない',()=>{
+  const{run,context,calls}=makeContext({plans:[plan({id:'p1',shootDate:'2026-12-10',postDate:'2026-12-14',editDays:['2026-12-11','2026-12-12']})]});
+  const ev=raw=>`{preventDefault(){},currentTarget:{classList:{remove(){}}},dataTransfer:{getData:()=>'${raw}'}}`;
+  const days=()=>JSON.parse(JSON.stringify(context.S.snsPlans[0].editDays));
+  // カードを作る時に「どの日か」を持たせ、ドラッグ開始で荷物に入る
+  const out=(()=>{run('setSnsBasis(2)');return run('_snsCalendarHtml()');})();
+  assert.match(out,/data-sns-id="p1" data-sns-from="2026-12-11"/);
+  let payload='';
+  run(`_snsDragStart({currentTarget:{dataset:{snsId:'p1',snsFrom:'2026-12-11'},classList:{add(){}}},dataTransfer:{setData:(t,v)=>{globalThis.__payload=v},effectAllowed:''}})`);
+  payload=run('globalThis.__payload');assert.equal(payload,'sns:p1@2026-12-11');
+  run(`_snsDragStart({currentTarget:{dataset:{snsId:'p1'},classList:{add(){}}},dataTransfer:{setData:(t,v)=>{globalThis.__payload=v},effectAllowed:''}})`);
+  assert.equal(run('globalThis.__payload'),'sns:p1','日付なしのカードは「どの日から」を持たない');
+  // 12/11 の枠のカードを 12/15 の編集日の枠へ → 12/11 が 12/15 に移る（12/12 はそのまま）
+  run(`_snsDrop(${ev('sns:p1@2026-12-11')},'2026-12-15','editDays')`);
+  assert.deepEqual(days(),['2026-12-12','2026-12-15']);
+  assert.ok(calls.some(c=>c[0]==='toast'&&/編集日 12\/11 を 2026-12-15 に移しました/.test(c[1])));
+  // 日付なしのカード（または別の枠のカード）を落とすと、その日が足される
+  run(`_snsDrop(${ev('sns:p1')},'2026-12-18','editDays')`);
+  assert.deepEqual(days(),['2026-12-12','2026-12-15','2026-12-18']);
+  assert.ok(calls.some(c=>c[0]==='toast'&&/編集日に 2026-12-18 を追加しました/.test(c[1])));
+  // すでに編集日の日に足そうとしても増えず、知らせる
+  calls.length=0;run(`_snsDrop(${ev('sns:p1')},'2026-12-18','editDays')`);
+  assert.deepEqual(days(),['2026-12-12','2026-12-15','2026-12-18']);
+  assert.ok(calls.some(c=>c[0]==='toast'&&/すでに編集日です/.test(c[1])));
+  // 編集日のカードを別の基準（投稿日）の枠に落とすと、投稿日だけが変わり、編集日には触れない
+  run(`_snsDrop(${ev('sns:p1@2026-12-12')},'2026-12-25','postDate')`);
+  const p=context.S.snsPlans[0];
+  assert.equal(p.postDate,'2026-12-25');assert.deepEqual(days(),['2026-12-12','2026-12-15','2026-12-18']);assert.equal(p.shootDate,'2026-12-10');
+  // 日付1つの列に「編集日」の値を書こうとしても、文字列で上書きしない（足すだけ）
+  run("snsSetDate('p1','editDays','2026-12-19')");
+  assert.deepEqual(days(),['2026-12-12','2026-12-15','2026-12-18','2026-12-19']);
+  // 権限が無い人は動かせない・無い企画は見つからない
+  const denied=makeContext({owner:false,roles:[],plans:[plan({id:'p1',editDays:['2026-12-11']})]});
+  denied.run(`_snsDrop(${ev('sns:p1@2026-12-11')},'2026-12-15','editDays')`);
+  assert.deepEqual(JSON.parse(JSON.stringify(denied.context.S.snsPlans[0].editDays)),['2026-12-11']);
+  calls.length=0;run(`_snsDrop(${ev('sns:nothing')},'2026-12-15','editDays')`);
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='企画が見つかりません'));
+});
+
+test('編集日：一覧に「編集日」の列があり、3日までは全部・それ以上は「ほか◯日」。左右比較でも並ぶ',()=>{
+  const{run}=makeContext({plans:[
+    plan({id:'a',no:1,title:'3日',editDays:['2026-12-10','2026-12-11','2026-12-12']}),
+    plan({id:'b',no:2,title:'5日',editDays:['2026-12-10','2026-12-11','2026-12-12','2026-12-13','2026-12-14']}),
+    plan({id:'c',no:3,title:'なし',editDays:[]}),
+  ]});
+  run("setSnsTab('list')");
+  const list=run('_snsListHtml()');
+  assert.match(list,/<th>撮影日<\/th><th>編集日<\/th><th>編集納期<\/th>/);
+  assert.match(list,/<td>12\/10・12\/11・12\/12<\/td><td>12\/12<\/td>/);
+  assert.match(list,/<td>12\/10・12\/11 ほか3日<\/td>/);
+  assert.match(list,/<td><\/td><td>12\/12<\/td>/,'編集日が無い企画は空');
+  // 左右比較：左＝編集日・右＝編集納期
+  run("setSnsTab('calendar')");run('setSnsCompare(true)');
+  run(`setSnsCompareBasis('a',${run("SNS_DATE_FIELDS.findIndex(f=>f[0]==='editDays')")})`);run(`setSnsCompareBasis('b',${run("SNS_DATE_FIELDS.findIndex(f=>f[0]==='editDue')")})`);
+  const[left,right]=panes(run('_snsCalendarHtml()'));
+  assert.match(left,/aria-label="左：編集日カレンダー"/);assert.match(right,/aria-label="右：編集納期カレンダー"/);
+  assert.match(left.match(/data-calendar-date="2026-12-11"[\s\S]*?<\/section>/)[0],/<em class="sns-dayno">2\/3日目<\/em>/);
+  assert.equal((left.match(/data-sns-from=/g)||[]).length,8,'3日＋5日の8枚');
+  assert.doesNotMatch(right,/data-sns-from=/);
+  assert.match(left,/ondrop="_snsDrop\(event,'2026-12-11','editDays'\)"/);
+  assert.match(right,/ondrop="_snsDrop\(event,'2026-12-11','editDue'\)"/);
+});
+
+test('編集日：日付の部品（正規化・曜日・連続の日付）と CSS・ガイド',()=>{
+  const{run}=makeContext({plans:[plan()]});
+  const j=v=>JSON.parse(JSON.stringify(v));
+  assert.deepEqual(j(run("_snsDays(' 2026-12-12 ,2026-12-10,2026-12-10,x,')")),['2026-12-10','2026-12-12']);
+  assert.deepEqual(j(run("_snsDays(['2026-12-12','2026-12-10',null,'2026-02-30x'])")),['2026-12-10','2026-12-12']);
+  assert.equal(run("_snsValidDate('2026-13-45')||_snsValidDate('2026-02-30')||_snsValidDate('2026-00-10')||_snsValidDate('2027-02-29')"),false,'存在しない日は日付として受け取らない');
+  assert.equal(run("_snsValidDate('2028-02-29')&&_snsValidDate('2026-12-31')&&_snsValidDate('2026-01-01')"),true,'うるう日・月末・年初は受け取る');
+  assert.deepEqual(j(run('_snsDays(undefined)')),[]);assert.deepEqual(j(run('_snsDays(12345)')),[]);
+  assert.equal(run("_snsDayLabel('2026-12-09')"),'12/9（水）');assert.equal(run("_snsDayLabel('2027-01-01')"),'1/1（金）');assert.equal(run("_snsDayLabel('x')"),'');
+  assert.deepEqual(j(run("_snsDateRange('2026-12-30','2027-01-02')")),['2026-12-30','2026-12-31','2027-01-01','2027-01-02']);
+  assert.deepEqual(j(run("_snsDateRange('2028-02-28','2028-03-01')")),['2028-02-28','2028-02-29','2028-03-01'],'うるう日');
+  assert.deepEqual(j(run("_snsDateRange('2026-12-10','')")),['2026-12-10']);assert.deepEqual(j(run("_snsDateRange('2026-12-10','2026-12-01')")),['2026-12-10']);
+  assert.deepEqual(j(run("_snsDateRange('bad','2026-12-01')")),[]);
+  assert.equal(run("_snsDateRange('2026-01-01','2026-12-31')").length,62,'上限は62日');
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.sns-day-chip\{/);assert.match(css,/\.sns-days-add\{display:flex/);
+  assert.match(css,/\.case-calendar-item \.sns-dayno\{/);
+  assert.match(css,/\.cal-compare \.case-calendar-items\{grid-template-columns:minmax\(0,1fr\)\}/,'半分の幅でも、札の幅で日付の枠が広がらない');
+  assert.match(html,/編集日は、その日に編集する日です（複数追加できます）。編集納期は、その日までに終える日です。/,'使い方ガイドに書いてある');
 });
