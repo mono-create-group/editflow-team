@@ -155,3 +155,17 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 .cal-compare .case-calendar-unset{margin-top:8px;padding:8px}
 .cal-compare .case-calendar-unset-list{grid-template-columns:1fr}
 @media(max-width:820px){.cal-compare{grid-template-columns:1fr}}
+/* SNS管理表：編集日（複数の日付）。編集画面の追加欄・日付の一覧・予定カードの「何日目」 */
+.sns-days-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sns-days-add input[type="date"]{flex:1 1 150px;min-width:0;width:auto}
+.sns-days-add>span{color:var(--app-muted);font-weight:700}
+.sns-days-hint{margin-top:4px;color:var(--app-muted);font-size:11px;line-height:1.5}
+.sns-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:26px}
+.sns-days-empty{color:var(--app-muted);font-size:12px}
+.sns-day-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid #c7d2fe;border-radius:100px;background:#eef2ff;color:var(--app-text);font-size:12px;font-weight:700}
+.sns-day-chip button{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--app-muted);font-size:11px;cursor:pointer}
+.sns-day-chip button:hover,.sns-day-chip button:focus-visible{background:#fee2e2;color:#b42318}
+.case-calendar-item .sns-dayno{justify-self:start;margin-bottom:1px;padding:0 6px;border:1px solid #fcd34d;border-radius:100px;background:#fffbeb;color:#92400e;font-size:9px;font-style:normal;font-weight:800;line-height:1.5;white-space:nowrap}
+.cal-compare .case-calendar-item .sns-dayno{max-width:100%;padding:0 4px;overflow:hidden;font-size:8px;text-overflow:ellipsis}
+.cal-compare .case-calendar-items{grid-template-columns:minmax(0,1fr)}
+.cal-compare .case-calendar-day{overflow:hidden}
