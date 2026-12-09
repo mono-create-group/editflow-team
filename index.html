@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261209-04"></script>
+<script src="./editing-intake-integration.js?v=20261209-05"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -3364,6 +3364,14 @@ let PRIO_IDX=0; // 優先度表の基準インデックス(事業ごとに BIZ_C
 let CASE_CAL_MONTH=today().slice(0,7); // 案件カレンダーの表示月。優先度表と同じ初稿基準を共有する
 // カレンダー・優先度表の担当絞り込み。'internal'=mono.create社内対応の編集だけを表示（端末ごとに記憶）。
 let CASE_CAL_SCOPE=(()=>{try{return localStorage.getItem('ef_case_cal_scope')==='internal'?'internal':'all'}catch(_){return'all'}})();
+// 会長 2026-12-09「撮影日と投稿日など、異なる日付のカレンダーを真ん中半分で見比べられるようにしたい。これ編集代行のやつにも入れたいね」：
+// 予定カレンダーを同じ月のまま、別々の日付基準（編集者初稿・クライアント初稿・修正日）で左右に半分ずつ並べて見る。左右の基準は BIZ_CFG.prio の添字（既定＝編集者初稿｜クライアント初稿）。
+let CASE_CAL_COMPARE=false;
+let CASE_CAL_PAIR=[1,0];
+try{
+  const c=JSON.parse(localStorage.getItem('ef_case_cal_compare')||'null');
+  if(c&&typeof c==='object'){CASE_CAL_COMPARE=c.on===true;if(Array.isArray(c.pair)&&c.pair.length===2)CASE_CAL_PAIR=c.pair.map(Number);}
+}catch(_){}
 let JT='morning'; // journal tab (morning/evening)
 let JCM=today().slice(0,7); // journal calendar month (YYYY-MM)
 let JOB_SORT='deadline'; // job sort order
@@ -8033,7 +8041,7 @@ const GUIDE_PAGE_DEFS={
   inquiries:{purpose:'フォームなどから届いたお問い合わせの対応状況を管理します。',steps:['新着内容と連絡先を確認し、優先度と担当者を決めます。','返信・日程調整を行ったら対応状況を更新します。','商談へ進む場合は商談管理へ引き継ぎ、対応完了を記録します。'],access:'オーナー、営業'},
   crm:{purpose:'契約後を含むクライアントの基本情報、連絡先、対応履歴を管理します。',steps:['クライアント名・担当者・連絡先を確認または登録します。','打ち合わせや連絡の要点を履歴へ残します。','案件・請求・次回対応に必要な情報を関連ページへ反映します。'],access:'オーナー、営業、SNSマーケター'},
   bizboard:{purpose:'事業ごとの目標、実績、重要指標をオーナーが確認するページです。',steps:['対象月・事業を選び、目標値と実績値を確認します。','差がある項目の原因と次の行動を記録します。','週次・月次の判断に使い、確定値だけを更新します。'],access:'オーナーのみ'},
-  snsboard:{purpose:'SNSで出す企画を、撮影・編集・サムネ・投稿の日付と進み具合ごとにカレンダーと一覧で管理します。',steps:['「＋ 企画追加」で企画名・種別・アカウント・各日付を登録します。','「予定」で表示基準（投稿日・撮影日・編集納期・サムネ納期）を選び、企画を日付へドラッグして日付を変えます。','似た企画は、企画を開いて「複製」を押すと、中身をコピーした新しい企画の追加画面が開きます（保存するまで何も作りません）。','工程と状態を更新し、投稿したら投稿URLを記録します。種別は色で分かります（ショート＝ピンク・長尺＝青）。'],access:'オーナー、SNSマーケター'},
+  snsboard:{purpose:'SNSで出す企画を、撮影・編集・サムネ・投稿の日付と進み具合ごとにカレンダーと一覧で管理します。',steps:['「＋ 企画追加」で企画名・種別・アカウント・各日付を登録します。','「予定」で表示基準（投稿日・撮影日・編集納期・サムネ納期）を選び、企画を日付へドラッグして日付を変えます。','「左右に並べて比較」を押すと、撮影日と投稿日など2つの日付を、同じ月で左右に半分ずつ並べて見比べられます（左右それぞれの基準を選べます）。','似た企画は、企画を開いて「複製」を押すと、中身をコピーした新しい企画の追加画面が開きます（保存するまで何も作りません）。','工程と状態を更新し、投稿したら投稿URLを記録します。種別は色で分かります（ショート＝ピンク・長尺＝青）。'],access:'オーナー、SNSマーケター'},
   posts:{purpose:'SNS投稿の予定、原稿、確認状況、公開結果を管理します。',steps:['媒体、投稿日、担当者、原稿を登録します。','確認・修正・承認の状態を更新します。','公開後にURLと結果を記録し、週次・月次で振り返ります。'],access:'オーナー、営業、SNSマーケター'},
   docs:{purpose:'社内で使う資料やリンクを、分類して共有するページです。',steps:['資料名・分類・URL・説明を登録します。','リンクを開いて最新版であることを確認します。','更新時は古い案内を残さず、利用者へ変更内容を知らせます。'],access:'オーナー、許可された社内担当者'},
   minutes:{purpose:'会議の決定事項、担当者、期限、次回対応を残します。',steps:['会議日、参加者、議題を登録します。','決定事項と担当者・期限を明確に記録します。','次回までに完了状況を更新し、未完了だけを引き継ぎます。'],access:'オーナー、AIコンサルタント、営業、SNSマーケター'},
@@ -10272,11 +10280,11 @@ function _caseScheduleOpenAction(row){
   if(job._source==='portal')return`openPortalJobModal(${JSON.stringify(job._portalUid||'')},${JSON.stringify(job.id||'')})`;
   return`openJobModal(${JSON.stringify(job.id||'')})`;
 }
-function _caseScheduleToggle(prioOpts,pi,description){
-  return`<div class="case-schedule-toggle" role="group" aria-label="表示する初稿日">
+function _caseScheduleToggle(prioOpts,pi,description,hideBasis=false){
+  return`${hideBasis?'':`<div class="case-schedule-toggle" role="group" aria-label="表示する初稿日">
     <span>表示基準</span>
     ${prioOpts.map((o,i)=>`<button type="button" class="btn btn-sm ${i===pi?'btn-p':'btn-g'}" aria-pressed="${i===pi}" onclick="PRIO_IDX=${i};render()">${esc(o[1])}</button>`).join('')}
-  </div><div class="case-schedule-toggle" role="group" aria-label="表示する担当">
+  </div>`}<div class="case-schedule-toggle" role="group" aria-label="表示する担当">
     <span>担当</span>
     <button type="button" class="btn btn-sm ${CASE_CAL_SCOPE==='all'?'btn-p':'btn-g'}" aria-pressed="${CASE_CAL_SCOPE==='all'}" onclick="setCaseCalendarScope('all')">すべて</button>
     <button type="button" class="btn btn-sm ${CASE_CAL_SCOPE==='internal'?'btn-p':'btn-g'}" aria-pressed="${CASE_CAL_SCOPE==='internal'}" onclick="setCaseCalendarScope('internal')">社内対応のみ</button>
@@ -10296,6 +10304,20 @@ function _caseCalendarDays(monthKey){
   for(let day=1;day<=count;day++)cells.push(`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`);
   while(cells.length%7)cells.push('');
   return cells;
+}
+function _caseBasisIndex(prioOpts,i){return Math.min(Math.max(Number(i)||0,0),prioOpts.length-1);}
+// 比較の左右の基準（必ず別々の2つ）。事業を替えて数が減った・保存値が壊れた・同じ基準が並んだ時は、ここで直す。
+function _caseComparePair(prioOpts){
+  let[a,b]=(Array.isArray(CASE_CAL_PAIR)?CASE_CAL_PAIR:[1,0]).map(i=>_caseBasisIndex(prioOpts,i));
+  if(a===b)b=(a+1)%prioOpts.length;
+  return[a,b];
+}
+function _caseSaveCompare(){try{localStorage.setItem('ef_case_cal_compare',JSON.stringify({on:CASE_CAL_COMPARE,pair:CASE_CAL_PAIR}))}catch(_){}}
+function setCaseCalendarCompare(on){CASE_CAL_COMPARE=!!on;_caseSaveCompare();render();}
+function setCaseCalendarCompareBasis(side,i){
+  const prioOpts=bizCfg().prio,n=_caseBasisIndex(prioOpts,i),pair=_caseComparePair(prioOpts),k=side==='b'?1:0,other=1-k;
+  if(pair[other]===n)pair[other]=pair[k];   // 同じ基準を2つ並べても見比べられないので、入れ替える
+  pair[k]=n;CASE_CAL_PAIR=pair;_caseSaveCompare();render();
 }
 function setCaseCalendarMonth(offset){
   CASE_CAL_MONTH=_caseCalendarMonthShift(CASE_CAL_MONTH,offset)||today().slice(0,7);render();
@@ -10325,20 +10347,42 @@ function _caseScheduleRowDelivery(row){return row.type==='sub'?(row.sub?.deadlin
 function _caseRevisionDateOf(row){return String((row?.type==='sub'?row.sub?.revisionDate:row?.job?.revisionDate)||'');}
 function _caseRevisionChip(row){const date=_caseRevisionDateOf(row);return date?`<em class="case-calendar-revision" title="修正日 ${esc(date)}">修正 ${esc(date.slice(5).replace('-','/'))}</em>`:'';}
 function _caseRevisionButton(ref){return _videoCanEdit()?`<button type="button" class="btn btn-g btn-xs case-revision-action" onclick="event.stopPropagation();openRevisionDateModal(${esc(JSON.stringify(ref))})">修正日</button>`:'';}
-function rProjCalendar(){
-  const pcfg=bizCfg(),prioOpts=pcfg.prio,pi=Math.min(PRIO_IDX,prioOpts.length-1),field=prioOpts[pi][0],fieldLbl=prioOpts[pi][1];
-  const month=/^\d{4}-\d{2}$/.test(CASE_CAL_MONTH)?CASE_CAL_MONTH:today().slice(0,7),cells=_caseCalendarDays(month),rows=_caseScheduleScopedRows(field),td=today();
+// 1つの日付基準ぶんのカレンダー（予定の表＋日付未設定の欄）。1つで見る時も左右に並べる時も同じ部品を使う。
+function _caseCalendarPane(prioOpts,pi,month){
+  const field=prioOpts[pi][0],fieldLbl=prioOpts[pi][1];
+  const cells=_caseCalendarDays(month),rows=_caseScheduleScopedRows(field),td=today();
   const dated=rows.filter(row=>_priorityDateShift(row.date,0)),undated=rows.filter(row=>!_priorityDateShift(row.date,0));
   const byDate=new Map();dated.forEach(row=>{if(!byDate.has(row.date))byDate.set(row.date,[]);byDate.get(row.date).push(row)});
   const [year,monthNumber]=month.split('-').map(Number),monthCount=dated.filter(row=>row.date.startsWith(`${month}-`)).length;
-  const toggle=_caseScheduleToggle(prioOpts,pi,field==='revisionDate'?'修正日が入っている案件を月ごとに表示します。修正中で修正日が未入力の案件は「日付未設定」に出ます。各案件の「修正日」ボタンで入力でき、ドラッグして日付に落とすと修正日を変更できます（PC操作）。':`${fieldLbl}を月ごとに表示します。完了・キャンセル以外の全案件が対象です。案件をドラッグして日付に落とすと${fieldLbl}を変更できます（PC操作）。`);
+  const description=field==='revisionDate'?'修正日が入っている案件を月ごとに表示します。修正中で修正日が未入力の案件は「日付未設定」に出ます。各案件の「修正日」ボタンで入力でき、ドラッグして日付に落とすと修正日を変更できます（PC操作）。':`${fieldLbl}を月ごとに表示します。完了・キャンセル以外の全案件が対象です。案件をドラッグして日付に落とすと${fieldLbl}を変更できます（PC操作）。`;
   const item=row=>{const status=_caseScheduleRowStatus(row),action=_caseScheduleOpenAction(row),ref=_caseScheduleRowRef(row);return`<div><button type="button" class="case-calendar-item ${row.date<td?'overdue':''}" onclick="${esc(action)}" title="${esc(_caseScheduleRowTitle(row))}" draggable="true" data-case-ref="${esc(ref)}" ondragstart="_caseCalendarDragStart(event)" ondragend="_caseCalendarDragEnd(event)"><b>${esc(_caseScheduleRowTitle(row))}</b><span>${esc(_caseScheduleRowAssignee(row))}</span><i class="badge ${SCOLBG[status]||'bk'}">${esc(videoStatusLabel(status))}</i>${field!=='revisionDate'?_caseRevisionChip(row):''}</button>${_ownerProgressButton(row.job,row.sub||null)}${_caseRevisionButton(ref)}</div>`;};
   const calendar=`<div class="case-calendar-scroll"><div class="case-calendar" role="grid" aria-label="${year}年${monthNumber}月 ${fieldLbl}カレンダー">
     ${['日','月','火','水','木','金','土'].map((label,index)=>`<div class="case-calendar-weekday ${index===0?'sun':index===6?'sat':''}" role="columnheader">${label}</div>`).join('')}
-    ${cells.map(date=>date?`<section class="case-calendar-day ${date===td?'today':''}" role="gridcell" data-calendar-date="${date}" ondragover="_caseCalendarDragOver(event)" ondragleave="_caseCalendarDragLeave(event)" ondrop="_caseCalendarDrop(event,'${date}')"><div class="case-calendar-date"><b>${Number(date.slice(-2))}</b>${date===td?'<span>本日</span>':''}</div><div class="case-calendar-items">${(byDate.get(date)||[]).map(item).join('')}</div></section>`:'<div class="case-calendar-day empty-day" aria-hidden="true"></div>').join('')}
+    ${cells.map(date=>date?`<section class="case-calendar-day ${date===td?'today':''}" role="gridcell" data-calendar-date="${date}" ondragover="_caseCalendarDragOver(event)" ondragleave="_caseCalendarDragLeave(event)" ondrop="_caseCalendarDrop(event,'${date}','${field}')"><div class="case-calendar-date"><b>${Number(date.slice(-2))}</b>${date===td?'<span>本日</span>':''}</div><div class="case-calendar-items">${(byDate.get(date)||[]).map(item).join('')}</div></section>`:'<div class="case-calendar-day empty-day" aria-hidden="true"></div>').join('')}
   </div></div>`;
   const unset=undated.length?`<section class="case-calendar-unset"><div class="case-calendar-unset-head"><b>日付未設定</b><span>${undated.length}件</span></div><div class="case-calendar-unset-list">${undated.map(row=>{const ref=_caseScheduleRowRef(row),action=field==='revisionDate'?`openRevisionDateModal(${JSON.stringify(ref)})`:_caseScheduleOpenAction(row);return`<button type="button" onclick="${esc(action)}" draggable="true" data-case-ref="${esc(ref)}" ondragstart="_caseCalendarDragStart(event)" ondragend="_caseCalendarDragEnd(event)"><b>${esc(_caseScheduleRowTitle(row))}</b><span>${esc(_caseScheduleRowAssignee(row))}</span></button>`;}).join('')}</div></section>`:'';
-  return`${toggle}<div class="case-calendar-toolbar"><button type="button" class="btn btn-g btn-sm" onclick="setCaseCalendarMonth(-1)">← 前月</button><div><b>${year}年${monthNumber}月</b><span>${monthCount}件</span></div><button type="button" class="btn btn-g btn-sm" onclick="CASE_CAL_MONTH=today().slice(0,7);render()">今月</button><button type="button" class="btn btn-g btn-sm" onclick="setCaseCalendarMonth(1)">次月 →</button></div>${calendar}${unset}`;
+  return{field,fieldLbl,year,monthNumber,monthCount,description,calendar,unset};
+}
+function _caseToolbarHtml(year,monthNumber,countHtml){
+  return`<div class="case-calendar-toolbar"><button type="button" class="btn btn-g btn-sm" onclick="setCaseCalendarMonth(-1)">← 前月</button><div><b>${year}年${monthNumber}月</b>${countHtml}</div><button type="button" class="btn btn-g btn-sm" onclick="CASE_CAL_MONTH=today().slice(0,7);render()">今月</button><button type="button" class="btn btn-g btn-sm" onclick="setCaseCalendarMonth(1)">次月 →</button></div>`;
+}
+function _caseModeToggleHtml(){
+  return`<div class="case-schedule-toggle case-mode-bar" role="group" aria-label="カレンダーの見方"><span>見方</span><button type="button" class="btn btn-sm ${CASE_CAL_COMPARE?'btn-g':'btn-p'}" aria-pressed="${!CASE_CAL_COMPARE}" onclick="setCaseCalendarCompare(false)">1つで見る</button><button type="button" class="btn btn-sm ${CASE_CAL_COMPARE?'btn-p':'btn-g'}" aria-pressed="${CASE_CAL_COMPARE}" onclick="setCaseCalendarCompare(true)">左右に並べて比較</button></div>`;
+}
+function rProjCalendar(){
+  const prioOpts=bizCfg().prio,month=/^\d{4}-\d{2}$/.test(CASE_CAL_MONTH)?CASE_CAL_MONTH:today().slice(0,7);
+  const canCompare=prioOpts.length>1;   // 日付の基準が1つしかない事業（契約更新日だけ等）は比較できない
+  if(!(CASE_CAL_COMPARE&&canCompare)){
+    const pi=Math.min(PRIO_IDX,prioOpts.length-1),pane=_caseCalendarPane(prioOpts,pi,month);
+    return`${canCompare?_caseModeToggleHtml():''}${_caseScheduleToggle(prioOpts,pi,pane.description)}${_caseToolbarHtml(pane.year,pane.monthNumber,`<span>${pane.monthCount}件</span>`)}${pane.calendar}${pane.unset}`;
+  }
+  const[ia,ib]=_caseComparePair(prioOpts),A=_caseCalendarPane(prioOpts,ia,month),B=_caseCalendarPane(prioOpts,ib,month);
+  const pane=(side,idx,P)=>{
+    const name=side==='a'?'左':'右';
+    return`<section class="cal-compare-pane" aria-label="${name}：${esc(P.fieldLbl)}カレンダー"><div class="cal-compare-head"><b class="cal-compare-side" aria-hidden="true">${name}</b><div class="cal-compare-basis" role="group" aria-label="${name}のカレンダーの表示基準">${prioOpts.map((o,i)=>`<button type="button" class="btn btn-sm ${i===idx?'btn-p':'btn-g'}" aria-pressed="${i===idx}" onclick="setCaseCalendarCompareBasis('${side}',${i})">${esc(o[1])}</button>`).join('')}</div><span class="cal-compare-count">${P.monthCount}件</span></div>${P.calendar}${P.unset}</section>`;
+  };
+  const description=`${A.fieldLbl}と${B.fieldLbl}を、同じ月で左右に半分ずつ並べて見比べます。案件をドラッグして日付に落とすと、落とした側のカレンダーの日付（${A.fieldLbl}または${B.fieldLbl}）が変わります（PC操作）。`;
+  return`${_caseModeToggleHtml()}${_caseScheduleToggle(prioOpts,ia,description,true)}${_caseToolbarHtml(A.year,A.monthNumber,'')}<div class="cal-compare">${pane('a',ia,A)}${pane('b',ib,B)}</div>`;
 }
 // ===CASE CALENDAR DRAG & DROP===
 // 表示中の初稿日（編集者初稿 / クライアント初稿）だけを動かす。他の項目は一切書き換えない。
@@ -10356,12 +10400,14 @@ function _caseCalendarDragEnd(e){
 }
 function _caseCalendarDragOver(e){if(!e.dataTransfer)return;e.preventDefault();e.dataTransfer.dropEffect='move';e.currentTarget.classList.add('drag-over');}
 function _caseCalendarDragLeave(e){if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.classList.remove('drag-over');}
-function _caseCalendarDrop(e,date){
+function _caseCalendarDrop(e,date,field){
   e.preventDefault();e.currentTarget.classList.remove('drag-over');
   let ref=null;try{ref=JSON.parse(e.dataTransfer?.getData('text/plain')||'null');}catch(_){ref=null;}
   if(!ref||!ref.t)return;
   const prioOpts=bizCfg().prio,pi=Math.min(PRIO_IDX,prioOpts.length-1);
-  _caseScheduleSetDate(ref,prioOpts[pi][0],date);
+  // 左右に並べて比較している時は、落とした側のカレンダーの日付（field）を動かす。無い・知らない値は、今選んでいる基準。
+  const target=prioOpts.some(o=>o[0]===field)?field:prioOpts[pi][0];
+  _caseScheduleSetDate(ref,target,date);
 }
 async function _caseScheduleSetDate(ref,field,date){
   if(!_videoCanEdit())return toast('権限がありません','err');
@@ -10941,6 +10987,14 @@ try{SNS_SCOPE=localStorage.getItem('ef_sns_scope')==='chair'?'chair':'all';}catc
 const SNS_NO_ACCOUNT='__none__';   // アカウントが空の企画だけを見る時の値
 let SNS_ACCOUNT='';                // ''＝すべて | アカウント名 | SNS_NO_ACCOUNT
 try{SNS_ACCOUNT=String(localStorage.getItem('ef_sns_account')||'');}catch(_){}
+// 会長 2026-12-09「撮影日と投稿日など、異なる日付のカレンダーを真ん中半分で見比べられるようにしたい」：
+// 同じ月を、別々の日付基準で左右に半分ずつ並べて見る。左右の基準は SNS_DATE_FIELDS の添字（既定＝撮影日｜投稿日）。
+let SNS_COMPARE=false;
+let SNS_COMPARE_PAIR=[1,0];
+try{
+  const c=JSON.parse(localStorage.getItem('ef_sns_compare')||'null');
+  if(c&&typeof c==='object'){SNS_COMPARE=c.on===true;if(Array.isArray(c.pair)&&c.pair.length===2)SNS_COMPARE_PAIR=c.pair.map(Number);}
+}catch(_){}
 function _snsCanEdit(){return _isOwner()||myRoles().includes('SNSマーケター');}
 function _snsValidDate(v){return/^\d{4}-\d{2}-\d{2}$/.test(String(v||''));}
 function _snsSafeUrl(v){const u=String(v||'').trim();return/^https?:\/\//i.test(u)?u:'';}
@@ -10995,6 +11049,20 @@ function _snsOptions(list,current){
 }
 function setSnsTab(tab){SNS_TAB=tab==='list'?'list':'calendar';render();}
 function setSnsBasis(i){const n=Number(i);SNS_BASIS=n>=0&&n<SNS_DATE_FIELDS.length?n:0;render();}
+function _snsBasisIndex(i){return Math.min(Math.max(Number(i)||0,0),SNS_DATE_FIELDS.length-1);}
+// 比較の左右の基準（必ず別々の2つ）。保存値が壊れていても、同じ基準が並んでも、ここで直す。
+function _snsComparePair(){
+  let[a,b]=(Array.isArray(SNS_COMPARE_PAIR)?SNS_COMPARE_PAIR:[1,0]).map(_snsBasisIndex);
+  if(a===b)b=(a+1)%SNS_DATE_FIELDS.length;
+  return[a,b];
+}
+function _snsSaveCompare(){try{localStorage.setItem('ef_sns_compare',JSON.stringify({on:SNS_COMPARE,pair:_snsComparePair()}))}catch(_){}}
+function setSnsCompare(on){SNS_COMPARE=!!on;_snsSaveCompare();render();}
+function setSnsCompareBasis(side,i){
+  const n=_snsBasisIndex(i),pair=_snsComparePair(),k=side==='b'?1:0,other=1-k;
+  if(pair[other]===n)pair[other]=pair[k];   // 同じ基準を2つ並べても見比べられないので、入れ替える
+  pair[k]=n;SNS_COMPARE_PAIR=pair;_snsSaveCompare();render();
+}
 function setSnsScope(scope){
   SNS_SCOPE=scope==='chair'?'chair':'all';
   try{localStorage.setItem('ef_sns_scope',SNS_SCOPE)}catch(_){}
@@ -11008,23 +11076,43 @@ function setSnsAccount(name){
 function setSnsQuery(v){SNS_QUERY=String(v||'');render();}
 function snsShiftMonth(n){SNS_MONTH=_caseCalendarMonthShift(/^\d{4}-\d{2}$/.test(SNS_MONTH)?SNS_MONTH:today().slice(0,7),n)||today().slice(0,7);render();}
 function snsToday(){SNS_MONTH=today().slice(0,7);render();}
-function _snsCalendarHtml(){
-  const basis=Math.min(Math.max(Number(SNS_BASIS)||0,0),SNS_DATE_FIELDS.length-1),[field,fieldLbl]=SNS_DATE_FIELDS[basis];
+// 1つの日付基準ぶんのカレンダー（予定の表＋日付未設定の欄）。1つで見る時も左右に並べる時も同じ部品を使う。
+function _snsCalendarPane(basis){
+  const[field,fieldLbl]=SNS_DATE_FIELDS[_snsBasisIndex(basis)];
   const month=/^\d{4}-\d{2}$/.test(SNS_MONTH)?SNS_MONTH:today().slice(0,7),cells=_caseCalendarDays(month),td=today();
   const rows=_snsRows(field),dated=rows.filter(r=>r.date),undated=rows.filter(r=>!r.date&&r.p.status!=='完了');
   const byDate=new Map();dated.forEach(r=>{if(!byDate.has(r.date))byDate.set(r.date,[]);byDate.get(r.date).push(r)});
   const[year,monthNumber]=month.split('-').map(Number),monthCount=dated.filter(r=>r.date.startsWith(`${month}-`)).length;
-  const toggle=`<div class="case-schedule-toggle" role="group" aria-label="表示する日付">
-    <span>表示基準</span>
-    ${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===basis?'btn-p':'btn-g'}" aria-pressed="${i===basis}" onclick="setSnsBasis(${i})">${esc(f[1])}</button>`).join('')}
-  </div><div class="case-schedule-description">${esc(fieldLbl)}を月ごとに表示します。完了した企画も日付に残ります。企画をドラッグして日付に落とすと${esc(fieldLbl)}を変更できます（PC操作）。${SNS_SCOPE==='chair'?' 担当が会長の企画だけを表示しています。':''}</div>`;
   const item=r=>{const p=r.p,late=p.status!=='完了'&&r.date<td;return`<div><button type="button" class="case-calendar-item ${_snsFmtKey(p.format)?`sns-fmt-card-${_snsFmtKey(p.format)}`:''} ${late?'overdue':''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}" title="${esc(_snsTitle(p))}" draggable="true" data-sns-id="${esc(p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)">${_snsFmtPill(p.format)}<b>${esc(p.title||'企画名未設定')}</b><span>${esc([_snsFmtKey(p.format)?'':p.format,p.platform,p.owner].filter(Boolean).join(' ・ '))}</span><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.phase?`${p.phase}・${p.status||'未着手'}`:(p.status||'未着手'))}</i></button></div>`;};
   const calendar=`<div class="case-calendar-scroll"><div class="case-calendar" role="grid" aria-label="${year}年${monthNumber}月 ${esc(fieldLbl)}カレンダー">
     ${['日','月','火','水','木','金','土'].map((label,index)=>`<div class="case-calendar-weekday ${index===0?'sun':index===6?'sat':''}" role="columnheader">${label}</div>`).join('')}
-    ${cells.map(date=>date?`<section class="case-calendar-day ${date===td?'today':''}" role="gridcell" data-calendar-date="${date}" ondragover="_caseCalendarDragOver(event)" ondragleave="_caseCalendarDragLeave(event)" ondrop="_snsDrop(event,'${date}')"><div class="case-calendar-date"><b>${Number(date.slice(-2))}</b>${date===td?'<span>本日</span>':''}</div><div class="case-calendar-items">${(byDate.get(date)||[]).map(item).join('')}</div></section>`:'<div class="case-calendar-day empty-day" aria-hidden="true"></div>').join('')}
+    ${cells.map(date=>date?`<section class="case-calendar-day ${date===td?'today':''}" role="gridcell" data-calendar-date="${date}" ondragover="_caseCalendarDragOver(event)" ondragleave="_caseCalendarDragLeave(event)" ondrop="_snsDrop(event,'${date}','${field}')"><div class="case-calendar-date"><b>${Number(date.slice(-2))}</b>${date===td?'<span>本日</span>':''}</div><div class="case-calendar-items">${(byDate.get(date)||[]).map(item).join('')}</div></section>`:'<div class="case-calendar-day empty-day" aria-hidden="true"></div>').join('')}
   </div></div>`;
   const unset=undated.length?`<section class="case-calendar-unset"><div class="case-calendar-unset-head"><b>日付未設定</b><span>${undated.length}件</span></div><div class="case-calendar-unset-list">${undated.map(r=>`<button type="button" class="${_snsFmtKey(r.p.format)?`sns-fmt-card-${_snsFmtKey(r.p.format)}`:''}" onclick="${esc(`snsOpenModal(${JSON.stringify(r.p.id)})`)}" draggable="true" data-sns-id="${esc(r.p.id)}" ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)">${_snsFmtPill(r.p.format)}<b>${esc(r.p.title||'企画名未設定')}</b><span>${esc([_snsFmtKey(r.p.format)?'':r.p.format,r.p.owner].filter(Boolean).join(' ・ '))}</span></button>`).join('')}</div></section>`:'';
-  return`${toggle}<div class="case-calendar-toolbar"><button type="button" class="btn btn-g btn-sm" onclick="snsShiftMonth(-1)">← 前月</button><div><b>${year}年${monthNumber}月</b><span>${monthCount}件</span></div><button type="button" class="btn btn-g btn-sm" onclick="snsToday()">今月</button><button type="button" class="btn btn-g btn-sm" onclick="snsShiftMonth(1)">次月 →</button></div>${calendar}${unset}`;
+  return{field,fieldLbl,year,monthNumber,monthCount,calendar,unset};
+}
+function _snsToolbarHtml(year,monthNumber,countHtml){
+  return`<div class="case-calendar-toolbar"><button type="button" class="btn btn-g btn-sm" onclick="snsShiftMonth(-1)">← 前月</button><div><b>${year}年${monthNumber}月</b>${countHtml}</div><button type="button" class="btn btn-g btn-sm" onclick="snsToday()">今月</button><button type="button" class="btn btn-g btn-sm" onclick="snsShiftMonth(1)">次月 →</button></div>`;
+}
+function _snsModeToggleHtml(){
+  return`<div class="case-schedule-toggle sns-mode-bar" role="group" aria-label="カレンダーの見方"><span>見方</span><button type="button" class="btn btn-sm ${SNS_COMPARE?'btn-g':'btn-p'}" aria-pressed="${!SNS_COMPARE}" onclick="setSnsCompare(false)">1つで見る</button><button type="button" class="btn btn-sm ${SNS_COMPARE?'btn-p':'btn-g'}" aria-pressed="${SNS_COMPARE}" onclick="setSnsCompare(true)">左右に並べて比較</button></div>`;
+}
+function _snsCalendarHtml(){
+  const scopeNote=SNS_SCOPE==='chair'?' 担当が会長の企画だけを表示しています。':'';
+  if(!SNS_COMPARE){
+    const basis=_snsBasisIndex(SNS_BASIS),pane=_snsCalendarPane(basis),fieldLbl=pane.fieldLbl;
+    const toggle=`<div class="case-schedule-toggle" role="group" aria-label="表示する日付">
+    <span>表示基準</span>
+    ${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===basis?'btn-p':'btn-g'}" aria-pressed="${i===basis}" onclick="setSnsBasis(${i})">${esc(f[1])}</button>`).join('')}
+  </div><div class="case-schedule-description">${esc(fieldLbl)}を月ごとに表示します。完了した企画も日付に残ります。企画をドラッグして日付に落とすと${esc(fieldLbl)}を変更できます（PC操作）。${scopeNote}</div>`;
+    return`${_snsModeToggleHtml()}${toggle}${_snsToolbarHtml(pane.year,pane.monthNumber,`<span>${pane.monthCount}件</span>`)}${pane.calendar}${pane.unset}`;
+  }
+  const[ia,ib]=_snsComparePair(),A=_snsCalendarPane(ia),B=_snsCalendarPane(ib);
+  const pane=(side,idx,P)=>{
+    const name=side==='a'?'左':'右';
+    return`<section class="cal-compare-pane" aria-label="${name}：${esc(P.fieldLbl)}カレンダー"><div class="cal-compare-head"><b class="cal-compare-side" aria-hidden="true">${name}</b><div class="cal-compare-basis" role="group" aria-label="${name}のカレンダーの表示基準">${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===idx?'btn-p':'btn-g'}" aria-pressed="${i===idx}" onclick="setSnsCompareBasis('${side}',${i})">${esc(f[1])}</button>`).join('')}</div><span class="cal-compare-count">${P.monthCount}件</span></div>${P.calendar}${P.unset}</section>`;
+  };
+  return`${_snsModeToggleHtml()}<div class="case-schedule-description">${esc(A.fieldLbl)}と${esc(B.fieldLbl)}を、同じ月で左右に半分ずつ並べて見比べます。企画をドラッグして日付に落とすと、落とした側のカレンダーの日付（${esc(A.fieldLbl)}または${esc(B.fieldLbl)}）が変わります（PC操作）。${scopeNote}</div>${_snsToolbarHtml(A.year,A.monthNumber,'')}<div class="cal-compare">${pane('a',ia,A)}${pane('b',ib,B)}</div>`;
 }
 function _snsListHtml(){
   const rows=_snsFiltered().sort((a,b)=>(a.status==='完了'?1:0)-(b.status==='完了'?1:0)||(a.postDate||'9999-12-31').localeCompare(b.postDate||'9999-12-31')||(Number(a.no)||0)-(Number(b.no)||0));
@@ -11049,11 +11137,13 @@ function _snsDragStart(e){
   const id=e.currentTarget?.dataset?.snsId||'';if(!id||!e.dataTransfer)return;
   e.dataTransfer.setData('text/plain',`sns:${id}`);e.dataTransfer.effectAllowed='move';e.currentTarget.classList.add('dragging');
 }
-function _snsDrop(e,date){
+function _snsDrop(e,date,field){
   e.preventDefault();e.currentTarget.classList.remove('drag-over');
   const raw=String(e.dataTransfer?.getData('text/plain')||'');
   if(!raw.startsWith('sns:'))return;
-  snsSetDate(raw.slice(4),SNS_DATE_FIELDS[Math.min(Math.max(Number(SNS_BASIS)||0,0),SNS_DATE_FIELDS.length-1)][0],date);
+  // 左右に並べて比較している時は、落とした側のカレンダーの日付（field）を動かす。無い・知らない値は、今選んでいる基準。
+  const target=SNS_DATE_FIELDS.some(f=>f[0]===field)?field:SNS_DATE_FIELDS[_snsBasisIndex(SNS_BASIS)][0];
+  snsSetDate(raw.slice(4),target,date);
 }
 function snsSetDate(id,field,date){
   if(!_snsCanEdit())return toast('権限がありません','err');
@@ -20013,7 +20103,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261209-04';
+const APP_VERSION='20261209-05';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20092,11 +20182,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261209-04"></script>
+<script src="./direct-messages.js?v=20261209-05"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261209-04"></script>
-<script src="./sales-video-leads.js?v=20261209-04"></script>
+<script src="./manager-features.js?v=20261209-05"></script>
+<script src="./sales-video-leads.js?v=20261209-05"></script>
 </body>
 </html>

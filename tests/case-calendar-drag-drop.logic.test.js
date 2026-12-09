@@ -21,11 +21,11 @@ function functionSource(name){
 }
 
 test('calendar entries are draggable and every day cell accepts a drop for the displayed draft field',()=>{
-  const calendar=functionSource('rProjCalendar');
+  const calendar=functionSource('_caseCalendarPane');   // 1つの日付基準ぶんのカレンダー本体（rProjCalendar が1つ／左右比較で使う）
   assert.match(calendar,/class="case-calendar-item[^"]*"[^>]*draggable="true" data-case-ref="\$\{esc\(ref\)\}" ondragstart="_caseCalendarDragStart\(event\)" ondragend="_caseCalendarDragEnd\(event\)"/);
-  assert.match(calendar,/data-calendar-date="\$\{date\}" ondragover="_caseCalendarDragOver\(event\)" ondragleave="_caseCalendarDragLeave\(event\)" ondrop="_caseCalendarDrop\(event,'\$\{date\}'\)"/);
+  assert.match(calendar,/data-calendar-date="\$\{date\}" ondragover="_caseCalendarDragOver\(event\)" ondragleave="_caseCalendarDragLeave\(event\)" ondrop="_caseCalendarDrop\(event,'\$\{date\}','\$\{field\}'\)"/,'落とした側のカレンダーの日付の列（field）を渡す');
   assert.match(calendar,/case-calendar-unset-list[\s\S]*draggable="true" data-case-ref/);
-  assert.match(functionSource('_caseCalendarDrop'),/_caseScheduleSetDate\(ref,prioOpts\[pi\]\[0\],date\)/,'the drop writes the field currently selected in the toggle');
+  assert.match(functionSource('_caseCalendarDrop'),/const target=prioOpts\.some\(o=>o\[0\]===field\)\?field:prioOpts\[pi\]\[0\];[\s\S]*_caseScheduleSetDate\(ref,target,date\)/,'the drop writes the field of the calendar it was dropped on (falls back to the field selected in the toggle)');
   assert.match(css,/\.case-calendar-day\.drag-over\{/);
   assert.match(css,/\.case-calendar-item\[draggable="true"\][^{]*\{cursor:grab\}/);
 });
@@ -158,7 +158,7 @@ test('saving a job or subcase as 完了 without a delivery date falls back to to
 test('the calendar and priority views can be limited to mono.create internal editing',()=>{
   assert.match(html,/let CASE_CAL_SCOPE=/);
   assert.match(functionSource('_caseScheduleToggle'),/aria-label="表示する担当"[\s\S]*setCaseCalendarScope\('internal'\)[\s\S]*社内対応のみ/);
-  assert.match(functionSource('rProjCalendar'),/rows=_caseScheduleScopedRows\(field\)/);
+  assert.match(functionSource('_caseCalendarPane'),/rows=_caseScheduleScopedRows\(field\)/);
   assert.match(functionSource('rProjPriority'),/rows=_caseScheduleScopedRows\(field\)/);
   const context={SELF_WID:'self',CASE_CAL_SCOPE:'internal',_videoWorkerAssignmentIds:job=>Array.isArray(job.workerIds)?job.workerIds:[],_caseScheduleRows:()=>[
     {type:'job',job:{id:'a',workerIds:['self'],assignee:'mono.create社内対応'}},

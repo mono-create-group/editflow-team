@@ -207,9 +207,10 @@ test('画面：編集代行の予定と同じ骨組み（上の検索・タブ�
   assert.match(run('rSnsBoard()'),/企画がまだありません/);
 });
 
-test('編集代行の「予定」本体（rProjCalendar・ドラッグ処理）は書き換えていない',()=>{
-  assert.match(functionSource('rProjCalendar'),/_caseScheduleScopedRows\(field\)/);
-  assert.match(functionSource('_caseCalendarDrop'),/_caseScheduleSetDate\(ref,prioOpts\[pi\]\[0\],date\)/);
+test('編集代行の「予定」の部品とSNS管理表のコードは混ざらない（SNSは案件台帳を読まない・書かない）',()=>{
+  // 編集代行の予定は、日付基準ぶんの部品（_caseCalendarPane）を1つ／左右比較で使う。SNS側はそれを呼ばない。
+  assert.match(functionSource('_caseCalendarPane'),/_caseScheduleScopedRows\(field\)/);
+  assert.match(functionSource('_caseCalendarDrop'),/_caseScheduleSetDate\(ref,target,date\)/);
   const code=block.replace(/^\s*\/\/.*$/gm,'');
   assert.doesNotMatch(code,/S\.jobs/,'SNS管理表のコードは案件台帳を読まない・書かない');
   assert.doesNotMatch(code,/teamPosts/,'投稿管理のデータにも触れない');
@@ -450,4 +451,145 @@ test('企画の複製：コピーのコピーでも「（コピー）」は重�
   assert.equal(denied.context.modalHtml,undefined);
   assert.ok(denied.calls.some(c=>c[0]==='toast'&&c[1]==='権限がありません'));
   assert.equal(denied.calls.filter(c=>c[0]==='closeModal').length,0);
+});
+
+// ─── 左右に並べて比較（会長 2026-12-09「撮影日と投稿日など、異なる日付のカレンダーを真ん中半分で見比べられるようにしたい」） ───
+const panes=htmlText=>htmlText.split('<section class="cal-compare-pane"').slice(1);
+const dropEvent=raw=>`{preventDefault(){},currentTarget:{classList:{remove(){}}},dataTransfer:{getData:()=>'${raw}'}}`;
+
+test('左右比較：初期は今までどおり1つ表示で、切り替えボタンがあり、日付の落とし先に基準の列名が付く',()=>{
+  const{run}=makeContext({plans:[plan()]});
+  const single=run('_snsCalendarHtml()');
+  assert.doesNotMatch(single,/cal-compare/);
+  assert.match(single,/aria-label="カレンダーの見方"[\s\S]*onclick="setSnsCompare\(false\)">1つで見る[\s\S]*onclick="setSnsCompare\(true\)">左右に並べて比較/);
+  assert.match(single,/aria-label="表示する日付"/,'1つ表示では今までの基準ボタンがある');
+  assert.match(single,/ondrop="_snsDrop\(event,'2026-12-14','postDate'\)"/,'落とし先に今の基準の列名を持たせる');
+  assert.equal(single.match(/class="case-calendar-toolbar"/g).length,1);
+});
+
+test('左右比較：同じ月を別々の基準で2つ並べ、同じ企画が左は撮影日・右は投稿日の枠に入る',()=>{
+  const{run}=makeContext({plans:[plan({id:'a',title:'極寒ラーメン選手権',shootDate:'2026-12-10',postDate:'2026-12-14'}),plan({id:'b',no:2,title:'撮影だけ決まった企画',shootDate:'2026-12-11',postDate:'',status:'未着手'})]});
+  run('setSnsCompare(true)');
+  const out=run('_snsCalendarHtml()');
+  assert.match(out,/<div class="cal-compare">/);
+  const[left,right]=panes(out);
+  assert.equal(panes(out).length,2);
+  assert.match(left,/aria-label="左：撮影日カレンダー"/);assert.match(right,/aria-label="右：投稿日カレンダー"/);
+  // 左（撮影日）：12/10 と 12/11
+  assert.match(left.match(/data-calendar-date="2026-12-10"[\s\S]*?<\/section>/)[0],/極寒ラーメン選手権/);
+  assert.match(left.match(/data-calendar-date="2026-12-11"[\s\S]*?<\/section>/)[0],/撮影だけ決まった企画/);
+  assert.doesNotMatch(left.match(/data-calendar-date="2026-12-14"[\s\S]*?<\/section>/)[0],/極寒ラーメン選手権/);
+  // 右（投稿日）：12/14 だけ。撮影だけ決まった企画は右の「日付未設定」に出て、左の未設定には出ない
+  assert.match(right.match(/data-calendar-date="2026-12-14"[\s\S]*?<\/section>/)[0],/極寒ラーメン選手権/);
+  assert.doesNotMatch(right.match(/data-calendar-date="2026-12-10"[\s\S]*?<\/section>/)[0],/極寒ラーメン選手権/);
+  assert.match(right,/case-calendar-unset[\s\S]*撮影だけ決まった企画/);
+  assert.doesNotMatch(left,/case-calendar-unset/);
+  // 1つ表示の基準ボタンは消え、月の操作は1組だけ（左右で同じ月）
+  assert.doesNotMatch(out,/aria-label="表示する日付"/);
+  assert.equal(out.match(/class="case-calendar-toolbar"/g).length,1);
+  assert.equal((out.match(/2026年12月/g)||[]).length,1+2,'見出し1つ＋左右のカレンダー名');
+  assert.match(out,/onclick="setSnsCompare\(false\)">1つで見る/);
+  // 各枠の落とし先は、その枠の基準の列名を渡す（左に落とせば撮影日・右に落とせば投稿日）
+  assert.match(left,/ondrop="_snsDrop\(event,'2026-12-14','shootDate'\)"/);
+  assert.match(right,/ondrop="_snsDrop\(event,'2026-12-14','postDate'\)"/);
+  // 件数は枠ごと
+  assert.match(left,/cal-compare-count">2件/);assert.match(right,/cal-compare-count">1件/);
+});
+
+test('左右比較：月の移動は左右いっしょ。枠ごとの基準ボタンで切り替え、同じ基準を2つ並べない',()=>{
+  const{run,context}=makeContext({plans:[plan()]});
+  run('setSnsCompare(true)');
+  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[1,0],'既定は 撮影日｜投稿日');
+  run('snsShiftMonth(1)');
+  const out=run('_snsCalendarHtml()');
+  assert.match(out,/2027年1月/);assert.doesNotMatch(out,/2026年12月/);
+  assert.equal((out.match(/2027年1月/g)||[]).length,3);
+  // 右を「サムネ納期」に
+  run("setSnsCompareBasis('b',3)");
+  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[1,3]);
+  assert.match(panes(run('_snsCalendarHtml()'))[1],/aria-label="右：サムネ納期カレンダー"/);
+  // 左を、右と同じ「サムネ納期」にすると、右が左の元の基準（撮影日）に入れ替わる
+  run("setSnsCompareBasis('a',3)");
+  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[3,1]);
+  // 範囲外・壊れた値でも、必ず別々の2つに直る
+  run('SNS_COMPARE_PAIR=[2,2]');assert.deepEqual(JSON.parse(JSON.stringify(run('_snsComparePair()'))),[2,3]);
+  run('SNS_COMPARE_PAIR=[9,-4]');const p=JSON.parse(JSON.stringify(run('_snsComparePair()')));assert.notEqual(p[0],p[1]);
+  run('SNS_COMPARE_PAIR="x"');assert.equal(run('_snsComparePair()').length,2);
+  // 基準ボタンは選択中が btn-p・aria-pressed
+  run('SNS_COMPARE_PAIR=[1,0]');
+  const[left]=panes(run('_snsCalendarHtml()'));
+  assert.match(left,/aria-pressed="true" onclick="setSnsCompareBasis\('a',1\)">撮影日/);
+  assert.match(left,/aria-pressed="false" onclick="setSnsCompareBasis\('a',0\)">投稿日/);
+  assert.ok(context.S.snsPlans.length===1,'見え方を変えても企画のデータは変わらない');
+});
+
+test('左右比較：見方は記憶され、保存値が壊れていても落ちず、データには書かない',()=>{
+  const storage={};
+  const first=makeContext({plans:[plan()],storage});
+  first.run('setSnsCompare(true)');first.run("setSnsCompareBasis('a',2)");
+  assert.deepEqual(JSON.parse(storage.ef_sns_compare),{on:true,pair:[2,0]});
+  assert.equal(first.calls.filter(c=>c[0]==='save').length,0,'見方の切り替えは企画のデータを保存しない（localStorage だけ）');
+  const again=makeContext({plans:[plan()],storage});
+  assert.equal(again.run('SNS_COMPARE'),true);
+  assert.deepEqual(JSON.parse(JSON.stringify(again.run('_snsComparePair()'))),[2,0]);
+  assert.match(again.run('_snsCalendarHtml()'),/aria-label="左：編集納期カレンダー"/);
+  for(const bad of['not json','{"on":true,"pair":"x"}','{"on":"yes","pair":[1]}','null','[1,2]']){
+    const broken=makeContext({plans:[plan()],storage:{ef_sns_compare:bad}});
+    assert.doesNotThrow(()=>broken.run('_snsCalendarHtml()'),bad);
+    assert.equal(broken.run('_snsComparePair()').length,2);
+  }
+  assert.equal(makeContext({plans:[plan()],storage:{ef_sns_compare:'{"on":"yes"}'}}).run('SNS_COMPARE'),false,'true 以外は比較をオンにしない');
+  first.run('setSnsCompare(false)');
+  assert.doesNotMatch(first.run('_snsCalendarHtml()'),/cal-compare/);
+});
+
+test('左右比較：落とした側の枠の日付だけが変わり、他の列・別の基準の日付には触れない',()=>{
+  const{run,context,calls}=makeContext({plans:[plan({id:'p1',shootDate:'2026-12-10',postDate:'2026-12-14',editDue:'2026-12-12'})]});
+  run('setSnsCompare(true)');
+  // 右（投稿日）の枠に落とす → 投稿日だけ
+  run(`_snsDrop(${dropEvent('sns:p1')},'2026-12-22','postDate')`);
+  let p=context.S.snsPlans[0];
+  assert.equal(p.postDate,'2026-12-22');assert.equal(p.shootDate,'2026-12-10');assert.equal(p.editDue,'2026-12-12');
+  assert.ok(calls.some(c=>c[0]==='toast'&&/投稿日を2026-12-22に変更しました/.test(c[1])),'どの日付を変えたかが分かる');
+  // 左（撮影日）の枠に落とす → 撮影日だけ
+  run(`_snsDrop(${dropEvent('sns:p1')},'2026-12-18','shootDate')`);
+  p=context.S.snsPlans[0];
+  assert.equal(p.shootDate,'2026-12-18');assert.equal(p.postDate,'2026-12-22');
+  assert.ok(calls.some(c=>c[0]==='toast'&&/撮影日を2026-12-18に変更しました/.test(c[1])));
+  // 列名が無い・知らない値（title など）は、今選んでいる基準（既定＝投稿日）。他の項目は書き換えない
+  run(`_snsDrop(${dropEvent('sns:p1')},'2026-12-25')`);
+  assert.equal(context.S.snsPlans[0].postDate,'2026-12-25');
+  const before=JSON.stringify(context.S.snsPlans[0]);
+  run(`_snsDrop(${dropEvent('sns:p1')},'2026-12-26','title')`);
+  assert.equal(context.S.snsPlans[0].title,'極寒ラーメン選手権');
+  assert.equal(context.S.snsPlans[0].postDate,'2026-12-26');
+  assert.notEqual(JSON.stringify(context.S.snsPlans[0]),before);
+  // 権限が無い人は動かせない
+  const denied=makeContext({owner:false,roles:[],plans:[plan({id:'p1'})]});
+  denied.run(`_snsDrop(${dropEvent('sns:p1')},'2026-12-30','shootDate')`);
+  assert.equal(denied.context.S.snsPlans[0].shootDate,'2026-12-10');
+});
+
+test('左右比較：担当の絞り込み・アカウントの切り替え・種別の色は、左右どちらにも効く',()=>{
+  const plans=[plan({id:'a',title:'会長の企画',owner:'会長',format:'ショート',account:'MonoPods'}),plan({id:'b',no:2,title:'AIの企画',owner:'AI',format:'長尺',account:'サブ垢'})];
+  const{run}=makeContext({plans});
+  run('setSnsCompare(true)');run("setSnsScope('chair')");
+  let out=run('_snsCalendarHtml()');
+  for(const side of panes(out)){assert.match(side,/会長の企画/);assert.doesNotMatch(side,/AIの企画/);assert.match(side,/sns-fmt-card-short/);}
+  assert.match(out,/担当が会長の企画だけを表示しています/);
+  run("setSnsScope('all')");run("setSnsAccount('サブ垢')");
+  out=run('_snsCalendarHtml()');
+  for(const side of panes(out)){assert.match(side,/AIの企画/);assert.doesNotMatch(side,/会長の企画/);assert.match(side,/sns-fmt-card-long/);}
+});
+
+test('左右比較：CSS は左右半分・7列を詰める・狭い画面で縦に積む。比較は予定にだけ出て一覧には出ない',()=>{
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.cal-compare\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.cal-compare \.case-calendar\{grid-template-columns:repeat\(7,minmax\(0,1fr\)\);min-width:0\}/,'半分の幅でも横スクロールしない');
+  assert.match(css,/@media\(max-width:820px\)\{\.cal-compare\{grid-template-columns:1fr\}\}/);
+  const{run}=makeContext({plans:[plan()]});
+  run('setSnsCompare(true)');run("setSnsTab('list')");
+  assert.doesNotMatch(run('rSnsBoard()'),/cal-compare|左右に並べて比較/,'一覧には比較は出ない');
+  run("setSnsTab('calendar')");
+  assert.match(run('rSnsBoard()'),/class="cal-compare"/);
 });
