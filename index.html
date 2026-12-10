@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261209-07"></script>
+<script src="./editing-intake-integration.js?v=20261210-01"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -8041,7 +8041,7 @@ const GUIDE_PAGE_DEFS={
   inquiries:{purpose:'フォームなどから届いたお問い合わせの対応状況を管理します。',steps:['新着内容と連絡先を確認し、優先度と担当者を決めます。','返信・日程調整を行ったら対応状況を更新します。','商談へ進む場合は商談管理へ引き継ぎ、対応完了を記録します。'],access:'オーナー、営業'},
   crm:{purpose:'契約後を含むクライアントの基本情報、連絡先、対応履歴を管理します。',steps:['クライアント名・担当者・連絡先を確認または登録します。','打ち合わせや連絡の要点を履歴へ残します。','案件・請求・次回対応に必要な情報を関連ページへ反映します。'],access:'オーナー、営業、SNSマーケター'},
   bizboard:{purpose:'事業ごとの目標、実績、重要指標をオーナーが確認するページです。',steps:['対象月・事業を選び、目標値と実績値を確認します。','差がある項目の原因と次の行動を記録します。','週次・月次の判断に使い、確定値だけを更新します。'],access:'オーナーのみ'},
-  snsboard:{purpose:'SNSで出す企画を、撮影・編集・サムネ・投稿の日付と進み具合ごとにカレンダーと一覧で管理します。',steps:['「＋ 企画追加」で企画名・種別・アカウント・各日付を登録します。','「予定」で表示基準（投稿日・撮影日・編集納期・サムネ納期）を選び、企画を日付へドラッグして日付を変えます。','編集日は、その日に編集する日です（複数追加できます）。編集納期は、その日までに終える日です。長尺は1日で終わらないので、編集日を何日か入れておくと予定に並びます。予定の画面では、編集日のカードを Option（Windows は Alt）を押しながら別の日にドラッグすると、元の日を残したまま編集日をコピーできます。','「左右に並べて比較」を押すと、撮影日と投稿日など2つの日付を、同じ月で左右に半分ずつ並べて見比べられます（左右それぞれの基準を選べます）。','似た企画は、企画を開いて「複製」を押すと、中身をコピーした新しい企画の追加画面が開きます（保存するまで何も作りません）。','工程と状態を更新し、投稿したら投稿URLを記録します。種別は色で分かります（ショート＝ピンク・長尺＝青）。'],access:'オーナー、SNSマーケター'},
+  snsboard:{purpose:'SNSで出す企画を、撮影・編集・サムネ・投稿の日付と進み具合ごとにカレンダーと一覧で管理します。',steps:['「＋ 企画追加」で企画名・種別・アカウント・各日付を登録します。','「予定」で表示基準（投稿日・撮影日・編集納期・サムネ納期）を選び、企画を日付へドラッグして日付を変えます。','編集日は、その日に編集する日です（複数追加できます）。編集納期は、その日までに終える日です。長尺は1日で終わらないので、編集日を何日か入れておくと予定に並びます。予定の画面では、編集日のカードを Option（Windows は Alt）を押しながら別の日にドラッグすると、元の日を残したまま編集日をコピーできます。','撮影日も複数追加できます。1か月企画のように何日かに分けて撮る時は、撮影日を何日か入れておくと、その日すべてに予定が並びます。撮影日のカードも Option（Windows は Alt）を押しながら別の日にドラッグすると、元の日を残したままコピーできます。','「左右に並べて比較」を押すと、撮影日と投稿日など2つの日付を、同じ月で左右に半分ずつ並べて見比べられます（左右それぞれの基準を選べます）。','似た企画は、企画を開いて「複製」を押すと、中身をコピーした新しい企画の追加画面が開きます（保存するまで何も作りません）。','工程と状態を更新し、投稿したら投稿URLを記録します。種別は色で分かります（ショート＝ピンク・長尺＝青）。'],access:'オーナー、SNSマーケター'},
   posts:{purpose:'SNS投稿の予定、原稿、確認状況、公開結果を管理します。',steps:['媒体、投稿日、担当者、原稿を登録します。','確認・修正・承認の状態を更新します。','公開後にURLと結果を記録し、週次・月次で振り返ります。'],access:'オーナー、営業、SNSマーケター'},
   docs:{purpose:'社内で使う資料やリンクを、分類して共有するページです。',steps:['資料名・分類・URL・説明を登録します。','リンクを開いて最新版であることを確認します。','更新時は古い案内を残さず、利用者へ変更内容を知らせます。'],access:'オーナー、許可された社内担当者'},
   minutes:{purpose:'会議の決定事項、担当者、期限、次回対応を残します。',steps:['会議日、参加者、議題を登録します。','決定事項と担当者・期限を明確に記録します。','次回までに完了状況を更新し、未完了だけを引き継ぎます。'],access:'オーナー、AIコンサルタント、営業、SNSマーケター'},
@@ -10977,9 +10977,12 @@ const SNS_STATUSES=['未着手','進行中','確認待ち','保留','完了'];
 const SNS_OWNERS=['会長','AI','編集チーム','未定'];
 // 会長 2026-12-09「編集日というこうもくも追加。編集納期はその日までにやらないといけない日。編集日は複数設定できて、その日にやる編集。長尺だと1日で終わらないことも多いため」
 // 編集納期＝その日までに終える日（1つ）／編集日＝その日に編集する日（複数・editDays に日付の配列）。
-const SNS_DATE_FIELDS=[['postDate','投稿日'],['shootDate','撮影日'],['editDays','編集日'],['editDue','編集納期'],['thumbDue','サムネ納期']];
-const SNS_MULTI_DATE=new Set(['editDays']);   // 1つの企画に日付が複数入る列
-const SNS_DATE_FIELDS_V1=['postDate','shootDate','editDue','thumbDue'];   // 版 20261209-07 までの並び（保存してある左右の基準が添字だった頃の読み替え用）
+// 会長 2026-12-10「1ヶ月企画とかは複数日で撮影するから、複数日撮影日を設定できるようにしたい。編集日と同じ感じで入れられるようにして」
+// 撮影日も複数（shootDays に日付の配列）。昔の企画の撮影日（shootDate・1つ）は、読む時に1日の撮影日として扱い、書く時は shootDate に一番早い日も入れ続ける。
+const SNS_DATE_FIELDS=[['postDate','投稿日'],['shootDays','撮影日'],['editDays','編集日'],['editDue','編集納期'],['thumbDue','サムネ納期']];
+const SNS_MULTI_DATE=new Set(['shootDays','editDays']);   // 1つの企画に日付が複数入る列
+const SNS_DATE_FIELDS_V1=['postDate','shootDate','editDue','thumbDue'];   // 版 20261210-01 までの並び（保存してある左右の基準が添字だった頃の読み替え用）
+const SNS_FIELD_ALIAS={shootDate:'shootDays'};   // 保存してある左右の基準の列名が古い名前の時の読み替え
 const SNS_STATUS_BADGE={'未着手':'bk','進行中':'bb','確認待ち':'ba','保留':'bk','完了':'bg'};
 let SNS_TAB='calendar';   // 'calendar'（予定） | 'list'（一覧）
 let SNS_BASIS=0;          // SNS_DATE_FIELDS の添字（既定＝投稿日）
@@ -11000,7 +11003,7 @@ try{
   if(c&&typeof c==='object'){
     SNS_COMPARE=c.on===true;
     // 保存値は列名（['shootDate','postDate']）。基準が増えても添字がずれない。版05までは添字だったので、その並びで読み替える。
-    if(Array.isArray(c.pair)&&c.pair.length===2)SNS_COMPARE_PAIR=c.pair.map(v=>SNS_DATE_FIELDS.findIndex(f=>f[0]===(typeof v==='string'?v:SNS_DATE_FIELDS_V1[Number(v)])));
+    if(Array.isArray(c.pair)&&c.pair.length===2)SNS_COMPARE_PAIR=c.pair.map(v=>{const k=typeof v==='string'?v:SNS_DATE_FIELDS_V1[Number(v)],key=SNS_FIELD_ALIAS[k]||k;return SNS_DATE_FIELDS.findIndex(f=>f[0]===key);});
   }
 }catch(_){}
 function _snsCanEdit(){return _isOwner()||myRoles().includes('SNSマーケター');}
@@ -11024,7 +11027,16 @@ function _snsDays(v){
   const list=Array.isArray(v)?v:String(v||'').split(',');
   return[...new Set(list.map(x=>String(x||'').trim()).filter(_snsValidDate))].sort();
 }
-function _snsPlanDays(p){return _snsDays(p&&p.editDays);}
+// 複数の日付の列（既定＝編集日）の、その企画の日付。撮影日は shootDays（配列）が無い昔の企画だけ shootDate（1つ）を1日として読む。
+// 判定は「配列かどうか」（空でも配列なら shootDays が正）。最後の1日を外した時に、昔の撮影日が復活しないため。
+function _snsPlanDays(p,field='editDays'){
+  if(field==='shootDays')return Array.isArray(p&&p.shootDays)?_snsDays(p.shootDays):_snsDays([p&&p.shootDate]);
+  return _snsDays(p&&p[field]);
+}
+// 日付の列を書く。撮影日は、古い画面・他の読み手のために shootDate にも一番早い日を入れておく（2つがずれない）。
+function _snsSetPlanDays(p,field,days){p[field]=days;if(field==='shootDays')p.shootDate=days[0]||'';}
+function _snsFieldLabel(field){const f=SNS_DATE_FIELDS.find(x=>x[0]===field);return f?f[1]:'';}
+function _snsFieldVerb(field){return _snsFieldLabel(field).replace(/日$/,'');}   // 編集日→編集・撮影日→撮影
 // 12/11（木）。曜日は日付の部品から作る（時差の影響を受けない）。
 function _snsDayLabel(date){
   if(!_snsValidDate(date))return'';
@@ -11047,32 +11059,37 @@ function _snsDateRange(from,to){
   }
   return out;
 }
-function _snsDayChipsHtml(days){
+function _snsDayChipsHtml(days,field){
   const list=_snsDays(days);
   if(!list.length)return'<span class="sns-days-empty">まだありません</span>';
-  return list.map(d=>`<span class="sns-day-chip">${esc(_snsDayLabel(d))}<button type="button" aria-label="${esc(_snsDayLabel(d))}を外す" onclick="${esc(`snsEditDayRemove(${JSON.stringify(d)})`)}">✕</button></span>`).join('');
+  return list.map(d=>`<span class="sns-day-chip">${esc(_snsDayLabel(d))}<button type="button" aria-label="${esc(_snsDayLabel(d))}を外す" onclick="${esc(`snsDayRemove(${JSON.stringify(field)},${JSON.stringify(d)})`)}">✕</button></span>`).join('');
 }
-// 企画の編集画面の中で、編集日の一覧（隠し入力 sns-editDays と、見える一覧 sns-editDayChips）を更新する。保存は「保存」を押した時。
-function _snsSetModalDays(days){
-  const list=_snsDays(days),hidden=document.getElementById('sns-editDays'),box=document.getElementById('sns-editDayChips');
+// 企画の編集画面の中の、複数日の欄の部品の id。editDays → sns-editDays（隠し入力）／sns-editDayNew・sns-editDayTo（追加の入力）／sns-editDayChips（見える一覧）。shootDays も同じ形。
+function _snsDayIds(field){const stem=String(field).replace(/s$/,'');return{hidden:`sns-${field}`,from:`sns-${stem}New`,to:`sns-${stem}To`,chips:`sns-${stem}Chips`};}
+// 企画の編集画面の中で、複数日の欄の一覧（隠し入力と、見える一覧）を更新する。保存は「保存」を押した時。
+function _snsSetModalDays(field,days){
+  const ids=_snsDayIds(field),list=_snsDays(days),hidden=document.getElementById(ids.hidden),box=document.getElementById(ids.chips);
   if(hidden)hidden.value=list.join(',');
-  if(box)box.innerHTML=_snsDayChipsHtml(list);
+  if(box)box.innerHTML=_snsDayChipsHtml(list,field);
 }
-function snsEditDayAdd(){
-  const fromEl=document.getElementById('sns-editDayNew'),toEl=document.getElementById('sns-editDayTo'),hidden=document.getElementById('sns-editDays');
+function snsDayAdd(field){
+  if(!SNS_MULTI_DATE.has(field))return;
+  const ids=_snsDayIds(field),label=_snsFieldLabel(field);
+  const fromEl=document.getElementById(ids.from),toEl=document.getElementById(ids.to),hidden=document.getElementById(ids.hidden);
   if(!fromEl||!hidden)return;
   const from=String(fromEl.value||'').trim(),to=String(toEl?.value||'').trim();
-  if(!_snsValidDate(from))return toast('追加する編集日を選んでください','warn');
+  if(!_snsValidDate(from))return toast(`追加する${label}を選んでください`,'warn');
   if(to&&!_snsValidDate(to))return toast('最後の日は日付で入力してください','warn');
   if(to&&to<from)return toast('最後の日は、最初の日より後にしてください','warn');
   const add=_snsDateRange(from,to);
   if(to&&add[add.length-1]!==to)return toast('一度に追加できるのは62日までです','warn');
-  _snsSetModalDays([..._snsDays(hidden.value),...add]);
+  _snsSetModalDays(field,[..._snsDays(hidden.value),...add]);
   fromEl.value='';if(toEl)toEl.value='';
 }
-function snsEditDayRemove(date){
-  const hidden=document.getElementById('sns-editDays');if(!hidden)return;
-  _snsSetModalDays(_snsDays(hidden.value).filter(d=>d!==date));
+function snsDayRemove(field,date){
+  if(!SNS_MULTI_DATE.has(field))return;
+  const hidden=document.getElementById(_snsDayIds(field).hidden);if(!hidden)return;
+  _snsSetModalDays(field,_snsDays(hidden.value).filter(d=>d!==date));
 }
 // 企画に入っているアカウント名の一覧（件数つき・五十音順）と、アカウントが空の企画の数。
 function _snsAccounts(){
@@ -11111,9 +11128,9 @@ function _snsFiltered(){
 function _snsRows(field){
   const plans=_snsFiltered(),rows=[];
   if(SNS_MULTI_DATE.has(field)){
-    // 編集日：入っている日ごとに1行（dayNo/dayCount＝何日目か）。1日も入っていない企画は日付なしの1行。
+    // 編集日・撮影日：入っている日ごとに1行（dayNo/dayCount＝何日目か）。1日も入っていない企画は日付なしの1行。
     plans.forEach(p=>{
-      const days=_snsPlanDays(p);
+      const days=_snsPlanDays(p,field);
       if(!days.length)rows.push({p,date:'',dayNo:0,dayCount:0});
       else days.forEach((date,i)=>rows.push({p,date,dayNo:i+1,dayCount:days.length}));
     });
@@ -11162,7 +11179,8 @@ function _snsCalendarPane(basis){
   const byDate=new Map();dated.forEach(r=>{if(!byDate.has(r.date))byDate.set(r.date,[]);byDate.get(r.date).push(r)});
   const[year,monthNumber]=month.split('-').map(Number),monthCount=dated.filter(r=>r.date.startsWith(`${month}-`)).length;
   const multi=SNS_MULTI_DATE.has(field);
-  const item=r=>{const p=r.p,late=!multi&&p.status!=='完了'&&r.date<td,from=multi?r.date:'',dayNote=multi&&r.dayCount>1?`編集 ${r.dayNo}/${r.dayCount}日目`:'';return`<div><button type="button" class="case-calendar-item ${_snsFmtKey(p.format)?`sns-fmt-card-${_snsFmtKey(p.format)}`:''} ${late?'overdue':''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}" title="${esc(dayNote?`${_snsTitle(p)}（${dayNote}）`:_snsTitle(p))}" draggable="true" data-sns-id="${esc(p.id)}"${from?` data-sns-from="${esc(from)}"`:''} ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)">${_snsFmtPill(p.format)}<b>${esc(p.title||'企画名未設定')}</b>${dayNote?`<em class="sns-dayno">${esc(`${r.dayNo}/${r.dayCount}日目`)}</em>`:''}<span>${esc([_snsFmtKey(p.format)?'':p.format,p.platform,p.owner].filter(Boolean).join(' ・ '))}</span><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.phase?`${p.phase}・${p.status||'未着手'}`:(p.status||'未着手'))}</i></button></div>`;};
+  const verb=_snsFieldVerb(field);
+  const item=r=>{const p=r.p,late=!multi&&p.status!=='完了'&&r.date<td,from=multi?r.date:'',dayNote=multi&&r.dayCount>1?`${verb} ${r.dayNo}/${r.dayCount}日目`:'';return`<div><button type="button" class="case-calendar-item ${_snsFmtKey(p.format)?`sns-fmt-card-${_snsFmtKey(p.format)}`:''} ${late?'overdue':''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}" title="${esc(dayNote?`${_snsTitle(p)}（${dayNote}）`:_snsTitle(p))}" draggable="true" data-sns-id="${esc(p.id)}"${from?` data-sns-from="${esc(from)}" data-sns-field="${esc(field)}"`:''} ondragstart="_snsDragStart(event)" ondragend="_caseCalendarDragEnd(event)">${_snsFmtPill(p.format)}<b>${esc(p.title||'企画名未設定')}</b>${dayNote?`<em class="sns-dayno">${esc(`${r.dayNo}/${r.dayCount}日目`)}</em>`:''}<span>${esc([_snsFmtKey(p.format)?'':p.format,p.platform,p.owner].filter(Boolean).join(' ・ '))}</span><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.phase?`${p.phase}・${p.status||'未着手'}`:(p.status||'未着手'))}</i></button></div>`;};
   const calendar=`<div class="case-calendar-scroll"><div class="case-calendar" role="grid" aria-label="${year}年${monthNumber}月 ${esc(fieldLbl)}カレンダー">
     ${['日','月','火','水','木','金','土'].map((label,index)=>`<div class="case-calendar-weekday ${index===0?'sun':index===6?'sat':''}" role="columnheader">${label}</div>`).join('')}
     ${cells.map(date=>date?`<section class="case-calendar-day ${date===td?'today':''}" role="gridcell" data-calendar-date="${date}" ondragover="_snsDragOver(event,'${field}')" ondragleave="_caseCalendarDragLeave(event)" ondrop="_snsDrop(event,'${date}','${field}')"><div class="case-calendar-date"><b>${Number(date.slice(-2))}</b>${date===td?'<span>本日</span>':''}</div><div class="case-calendar-items">${(byDate.get(date)||[]).map(item).join('')}</div></section>`:'<div class="case-calendar-day empty-day" aria-hidden="true"></div>').join('')}
@@ -11183,7 +11201,7 @@ function _snsCalendarHtml(){
     const toggle=`<div class="case-schedule-toggle" role="group" aria-label="表示する日付">
     <span>表示基準</span>
     ${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===basis?'btn-p':'btn-g'}" aria-pressed="${i===basis}" onclick="setSnsBasis(${i})">${esc(f[1])}</button>`).join('')}
-  </div><div class="case-schedule-description">${SNS_MULTI_DATE.has(pane.field)?'編集日は企画ごとに複数入ります。編集する日すべてに企画が並び、「編集 2/3日目」のように何日目かも出ます。企画を別の日へドラッグするとその日に移り、日付未設定の企画を落とすとその日が足されます（PC操作）。Option（Windows は Alt）を押しながらドラッグして落とすと、元の日を残したまま、その日にも編集日をコピーできます。企画を開くと編集日を足したり外したりできます。':`${esc(fieldLbl)}を月ごとに表示します。完了した企画も日付に残ります。企画をドラッグして日付に落とすと${esc(fieldLbl)}を変更できます（PC操作）。`}${scopeNote}</div>`;
+  </div><div class="case-schedule-description">${SNS_MULTI_DATE.has(pane.field)?`${fieldLbl}は企画ごとに複数入ります。${_snsFieldVerb(pane.field)}する日すべてに企画が並び、「${_snsFieldVerb(pane.field)} 2/3日目」のように何日目かも出ます。企画を別の日へドラッグするとその日に移り、日付未設定の企画を落とすとその日が足されます（PC操作）。Option（Windows は Alt）を押しながらドラッグして落とすと、元の日を残したまま、その日にも${fieldLbl}をコピーできます。企画を開くと${fieldLbl}を足したり外したりできます。`:`${esc(fieldLbl)}を月ごとに表示します。完了した企画も日付に残ります。企画をドラッグして日付に落とすと${esc(fieldLbl)}を変更できます（PC操作）。`}${scopeNote}</div>`;
     return`${_snsModeToggleHtml()}${toggle}${_snsToolbarHtml(pane.year,pane.monthNumber,`<span>${pane.monthCount}件</span>`)}${pane.calendar}${pane.unset}`;
   }
   const[ia,ib]=_snsComparePair(),A=_snsCalendarPane(ia),B=_snsCalendarPane(ib);
@@ -11191,13 +11209,13 @@ function _snsCalendarHtml(){
     const name=side==='a'?'左':'右';
     return`<section class="cal-compare-pane" aria-label="${name}：${esc(P.fieldLbl)}カレンダー"><div class="cal-compare-head"><b class="cal-compare-side" aria-hidden="true">${name}</b><div class="cal-compare-basis" role="group" aria-label="${name}のカレンダーの表示基準">${SNS_DATE_FIELDS.map((f,i)=>`<button type="button" class="btn btn-sm ${i===idx?'btn-p':'btn-g'}" aria-pressed="${i===idx}" onclick="setSnsCompareBasis('${side}',${i})">${esc(f[1])}</button>`).join('')}</div><span class="cal-compare-count">${P.monthCount}件</span></div>${P.calendar}${P.unset}</section>`;
   };
-  return`${_snsModeToggleHtml()}<div class="case-schedule-description">${esc(A.fieldLbl)}と${esc(B.fieldLbl)}を、同じ月で左右に半分ずつ並べて見比べます。企画をドラッグして日付に落とすと、落とした側のカレンダーの日付（${esc(A.fieldLbl)}または${esc(B.fieldLbl)}）が変わります（PC操作）。${(SNS_MULTI_DATE.has(A.field)||SNS_MULTI_DATE.has(B.field))?'編集日は、Option（Windows は Alt）を押しながらドラッグして落とすと、元の日を残したままコピーできます。':''}${scopeNote}</div>${_snsToolbarHtml(A.year,A.monthNumber,'')}<div class="cal-compare">${pane('a',ia,A)}${pane('b',ib,B)}</div>`;
+  return`${_snsModeToggleHtml()}<div class="case-schedule-description">${esc(A.fieldLbl)}と${esc(B.fieldLbl)}を、同じ月で左右に半分ずつ並べて見比べます。企画をドラッグして日付に落とすと、落とした側のカレンダーの日付（${esc(A.fieldLbl)}または${esc(B.fieldLbl)}）が変わります（PC操作）。${(SNS_MULTI_DATE.has(A.field)||SNS_MULTI_DATE.has(B.field))?`${[A,B].filter(P=>SNS_MULTI_DATE.has(P.field)).map(P=>P.fieldLbl).join('と')}は、Option（Windows は Alt）を押しながらドラッグして落とすと、元の日を残したままコピーできます。`:''}${scopeNote}</div>${_snsToolbarHtml(A.year,A.monthNumber,'')}<div class="cal-compare">${pane('a',ia,A)}${pane('b',ib,B)}</div>`;
 }
 function _snsListHtml(){
   const rows=_snsFiltered().sort((a,b)=>(a.status==='完了'?1:0)-(b.status==='完了'?1:0)||(a.postDate||'9999-12-31').localeCompare(b.postDate||'9999-12-31')||(Number(a.no)||0)-(Number(b.no)||0));
   if(!rows.length)return`<div class="app-state"><strong>企画がまだありません</strong><p>${_snsCanEdit()?'右上の「＋ 企画追加」から、最初の企画を登録できます。':'登録された企画はまだありません。'}</p></div>`;
   const link=(url,label)=>{const u=_snsSafeUrl(url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="margin-left:6px;font-size:11px" onclick="event.stopPropagation()">${label}</a>`:'';};
-  return`<div class="card case-priority-scroll"><table class="priority-table sns-table"><thead><tr><th>No.</th><th>企画名</th><th>種別</th><th>工程</th><th>状態</th><th>撮影日</th><th>編集日</th><th>編集納期</th><th>サムネ納期</th><th>投稿日</th><th>担当</th></tr></thead><tbody>${rows.map(p=>`<tr class="${_snsFmtKey(p.format)?`sns-row-${_snsFmtKey(p.format)}`:''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}"><td class="case-priority-rank">${esc(p.no||'')}</td><td class="sns-title-cell"><b>${esc(p.title||'企画名未設定')}</b>${p.account?`<span style="display:block;font-size:11px">${esc([p.platform,p.account].filter(Boolean).join(' ・ '))}</span>`:''}${link(p.refUrl,'参考')}${link(p.postUrl,'投稿')}</td><td>${_snsFmtPill(p.format)||esc(p.format||'')}</td><td>${esc(p.phase||'')}</td><td><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.status||'未着手')}</i></td><td>${esc(_snsMd(p.shootDate))}</td><td>${esc(_snsDaysBrief(p.editDays))}</td><td>${esc(_snsMd(p.editDue))}</td><td>${esc(_snsMd(p.thumbDue))}</td><td>${esc(_snsMd(p.postDate))}</td><td>${esc(p.owner||'')}</td></tr>`).join('')}</tbody></table></div>`;
+  return`<div class="card case-priority-scroll"><table class="priority-table sns-table"><thead><tr><th>No.</th><th>企画名</th><th>種別</th><th>工程</th><th>状態</th><th>撮影日</th><th>編集日</th><th>編集納期</th><th>サムネ納期</th><th>投稿日</th><th>担当</th></tr></thead><tbody>${rows.map(p=>`<tr class="${_snsFmtKey(p.format)?`sns-row-${_snsFmtKey(p.format)}`:''}" onclick="${esc(`snsOpenModal(${JSON.stringify(p.id)})`)}"><td class="case-priority-rank">${esc(p.no||'')}</td><td class="sns-title-cell"><b>${esc(p.title||'企画名未設定')}</b>${p.account?`<span style="display:block;font-size:11px">${esc([p.platform,p.account].filter(Boolean).join(' ・ '))}</span>`:''}${link(p.refUrl,'参考')}${link(p.postUrl,'投稿')}</td><td>${_snsFmtPill(p.format)||esc(p.format||'')}</td><td>${esc(p.phase||'')}</td><td><i class="badge ${SNS_STATUS_BADGE[p.status]||'bk'}">${esc(p.status||'未着手')}</i></td><td>${esc(_snsDaysBrief(_snsPlanDays(p,'shootDays')))}</td><td>${esc(_snsDaysBrief(p.editDays))}</td><td>${esc(_snsMd(p.editDue))}</td><td>${esc(_snsMd(p.thumbDue))}</td><td>${esc(_snsMd(p.postDate))}</td><td>${esc(p.owner||'')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function rSnsBoard(){
   if(!['calendar','list'].includes(SNS_TAB))SNS_TAB='calendar';
@@ -11214,12 +11232,12 @@ function rSnsBoard(){
 // ドラッグして日付へ落とす：表示中の日付（表示基準）の列だけを動かす。他の項目は書き換えない。
 function _snsDragStart(e){
   const id=e.currentTarget?.dataset?.snsId||'';if(!id||!e.dataTransfer)return;
-  const from=e.currentTarget?.dataset?.snsFrom||'';   // 編集日のカードだけ：どの日のカードか
-  e.dataTransfer.setData('text/plain',`sns:${id}${from?`@${from}`:''}`);
-  e.dataTransfer.effectAllowed='copyMove';   // 編集日だけは、Option（Windows は Alt）を押しながら落とすとコピーになる（他の日付は今までどおり移動）
+  const from=e.currentTarget?.dataset?.snsFrom||'',srcField=e.currentTarget?.dataset?.snsField||'';   // 複数日の列（撮影日・編集日）のカードだけ：どの列のどの日のカードか
+  e.dataTransfer.setData('text/plain',`sns:${id}${from?`@${from}${srcField?`@${srcField}`:''}`:''}`);
+  e.dataTransfer.effectAllowed='copyMove';   // 複数日の列（撮影日・編集日）だけは、Option（Windows は Alt）を押しながら落とすとコピーになる（他の日付は今までどおり移動）
   e.currentTarget.classList.add('dragging');
 }
-// 日付の枠の上にカードを重ねている間。編集日の枠で Option を押している時だけ「コピー」の見た目（緑の枠・＋コピー・コピーのカーソル）にする。
+// 日付の枠の上にカードを重ねている間。撮影日・編集日の枠で Option を押している時だけ「コピー」の見た目（緑の枠・＋コピー・コピーのカーソル）にする。
 function _snsDragOver(e,field){
   if(!e.dataTransfer)return;
   e.preventDefault();
@@ -11234,14 +11252,17 @@ function _snsDrop(e,date,field){
   if(!raw.startsWith('sns:'))return;
   // 左右に並べて比較している時は、落とした側のカレンダーの日付（field）を動かす。無い・知らない値は、今選んでいる基準。
   const target=SNS_DATE_FIELDS.some(f=>f[0]===field)?field:SNS_DATE_FIELDS[_snsBasisIndex(SNS_BASIS)][0];
-  const m=raw.slice(4).match(/^(.*?)(?:@(\d{4}-\d{2}-\d{2}))?$/),id=m[1],from=m[2]||'';
-  // 編集日：落とした日へ移す／足す。Option（Windows は Alt）を押していたら、元の日を残したまま落とした日にも入れる（コピー）。他の日付では Option は効かない。
-  if(SNS_MULTI_DATE.has(target))snsMoveEditDay(id,from,date,!!(e.altKey||e.dataTransfer?.dropEffect==='copy'));
+  // 落とす物は「企画の id」と、複数日の列のカードなら「どの列のどの日のカードか」。
+  // 撮影日と編集日を左右に並べると、別の列のカードも落とせる。その時は元の日（from）を信用せず、落とした列に足すだけにする（同じ日付の別の列を消さないため）。
+  const m=raw.slice(4).match(/^(.*?)(?:@(\d{4}-\d{2}-\d{2})(?:@(\w+))?)?$/),id=m[1],srcField=m[3]||'';
+  const from=m[2]&&(!srcField||srcField===target)?m[2]:'';
+  // 撮影日・編集日：落とした日へ移す／足す。Option（Windows は Alt）を押していたら、元の日を残したまま落とした日にも入れる（コピー）。他の日付では Option は効かない。
+  if(SNS_MULTI_DATE.has(target))snsMoveDay(id,target,from,date,!!(e.altKey||e.dataTransfer?.dropEffect==='copy'));
   else snsSetDate(id,target,date);
 }
 function snsSetDate(id,field,date){
   if(!_snsCanEdit())return toast('権限がありません','err');
-  if(SNS_MULTI_DATE.has(field))return snsMoveEditDay(id,'',date);   // 複数ある日付は、1つの文字列で上書きしない
+  if(SNS_MULTI_DATE.has(field))return snsMoveDay(id,field,'',date);   // 複数ある日付は、1つの文字列で上書きしない
   const def=SNS_DATE_FIELDS.find(f=>f[0]===field);
   if(!def||!_snsValidDate(date))return;
   const p=(S.snsPlans||[]).find(x=>x&&x.id===id&&!x.deleted);if(!p)return toast('企画が見つかりません','err');
@@ -11249,20 +11270,20 @@ function snsSetDate(id,field,date){
   p[field]=date;p.updatedAt=Date.now();p.updatedBy=_myEmail();
   save();render();toast(`${def[1]}を${date}に変更しました`);
 }
-// 編集日は複数ある。from の日を to の日へ移す。from が空・その企画に無い日なら、to を足す。他の項目には触れない。
-// copy が true の時は「複製」：from の日を残したまま to を足す（長尺は何日もかけて編集するので、同じ企画の編集日を増やしていく操作）。企画そのものは複製しない。
-function snsMoveEditDay(id,from,to,copy){
+// 撮影日・編集日（field＝'shootDays' か 'editDays'）は複数ある。from の日を to の日へ移す。from が空・その企画に無い日なら、to を足す。他の項目には触れない。
+// copy が true の時は「複製」：from の日を残したまま to を足す（長尺は何日もかけて編集し、1か月企画は何日かに分けて撮るので、同じ企画の日を増やしていく操作）。企画そのものは複製しない。
+function snsMoveDay(id,field,from,to,copy){
   if(!_snsCanEdit())return toast('権限がありません','err');
-  if(!_snsValidDate(to))return;
+  if(!SNS_MULTI_DATE.has(field)||!_snsValidDate(to))return;
   const p=(S.snsPlans||[]).find(x=>x&&x.id===id&&!x.deleted);if(!p)return toast('企画が見つかりません','err');
-  const before=_snsPlanDays(p);
+  const label=_snsFieldLabel(field),before=_snsPlanDays(p,field);
   if(from===to&&!copy)return;
   const had=_snsValidDate(from)&&before.includes(from),moving=had&&!copy;
   const days=_snsDays(moving?[...before.filter(d=>d!==from),to]:[...before,to]);
-  if(days.join(',')===before.join(','))return toast(`${_snsMd(to)}は、すでに編集日です`,'warn');
-  p.editDays=days;p.updatedAt=Date.now();p.updatedBy=_myEmail();
+  if(days.join(',')===before.join(','))return toast(`${_snsMd(to)}は、すでに${label}です`,'warn');
+  _snsSetPlanDays(p,field,days);p.updatedAt=Date.now();p.updatedBy=_myEmail();
   save();render();
-  toast(moving?`編集日 ${_snsMd(from)} を ${to} に移しました`:(copy&&had?`編集日 ${_snsMd(from)} を ${_snsMd(to)} にもコピーしました（${_snsMd(from)} も残しています）`:`編集日に ${to} を追加しました`));
+  toast(moving?`${label} ${_snsMd(from)} を ${to} に移しました`:(copy&&had?`${label} ${_snsMd(from)} を ${_snsMd(to)} にもコピーしました（${_snsMd(from)} も残しています）`:`${label}に ${to} を追加しました`));
 }
 // id＝編集する企画 / draft＝新しい企画の下書き（複製の時に元の企画の中身を入れて開く）。どちらも無ければ空の新規。
 function snsOpenModal(id,draft){
@@ -11274,6 +11295,15 @@ function snsOpenModal(id,draft){
   // 新しい企画は、見ているアカウントを最初から入れておく（「すべて」「未設定」の時は空）。複製は元の企画のアカウント
   const shownAcc=_snsAccountNow(),defaultAccount=d?(d.account||''):(shownAcc&&shownAcc!==SNS_NO_ACCOUNT?shownAcc:'');
   const dateInput=(key,label)=>`<div class="fg"><div class="fl">${label}</div><input type="date" id="sns-${key}" value="${esc(_snsValidDate(d?.[key])?d[key]:'')}"></div>`;
+  // 複数日の欄（撮影日・編集日）：日付を選んで「＋ 追加」で足し、✕で外す。右の日付も選ぶと連続した日をまとめて入れる。
+  const daysInput=(field,label)=>{
+    const ids=_snsDayIds(field),short=_snsFieldLabel(field);
+    return`<div class="fg"><div class="fl">${label}</div>
+<div class="sns-days-add"><input type="date" id="${ids.from}" aria-label="追加する${short}"><span aria-hidden="true">〜</span><input type="date" id="${ids.to}" aria-label="連続して追加する時の最後の日（1日だけなら空のまま）"><button type="button" class="btn btn-g btn-sm" onclick="snsDayAdd('${field}')">＋ 追加</button></div>
+<div class="sns-days-hint">1日だけなら左の日付だけ選びます。連続した日をまとめて入れる時は、右に最後の日も選びます。</div>
+<div class="sns-days" id="${ids.chips}">${_snsDayChipsHtml(_snsPlanDays(d,field),field)}</div>
+<input type="hidden" id="${ids.hidden}" value="${esc(_snsPlanDays(d,field).join(','))}"></div>`;
+  };
   openModalLg(`<div class="mhdr"><div class="mtitle">${p?`企画を編集（No.${esc(p.no||'')}）`:(d?'企画を複製して追加':'企画を追加')}</div><button class="mclose" onclick="closeModal()">✕</button></div>
 <input type="hidden" id="sns-id" value="${esc(p?.id||'')}">
 <div class="fg"><div class="fl">企画名（必須）</div><input id="sns-title" value="${esc(d?.title||'')}" placeholder="例: 極寒ラーメン選手権"></div>
@@ -11289,13 +11319,10 @@ function snsOpenModal(id,draft){
   <div class="fg"><div class="fl">工程</div><select id="sns-phase">${_snsOptions(SNS_PHASES,d?.phase||SNS_PHASES[0])}</select></div>
   <div class="fg"><div class="fl">状態</div><select id="sns-status">${_snsOptions(SNS_STATUSES,d?.status||SNS_STATUSES[0])}</select></div>
 </div>
-<div class="frow">${dateInput('shootDate','撮影日')}${dateInput('editDue','編集納期（この日までに終える）')}</div>
-<div class="frow">${dateInput('thumbDue','サムネ納期')}${dateInput('postDate','投稿日')}</div>
-<div class="fg"><div class="fl">編集日（その日に編集する日・複数追加できます）</div>
-<div class="sns-days-add"><input type="date" id="sns-editDayNew" aria-label="追加する編集日"><span aria-hidden="true">〜</span><input type="date" id="sns-editDayTo" aria-label="連続して追加する時の最後の日（1日だけなら空のまま）"><button type="button" class="btn btn-g btn-sm" onclick="snsEditDayAdd()">＋ 追加</button></div>
-<div class="sns-days-hint">1日だけなら左の日付だけ選びます。連続した日をまとめて入れる時は、右に最後の日も選びます。</div>
-<div class="sns-days" id="sns-editDayChips">${_snsDayChipsHtml(d?.editDays)}</div>
-<input type="hidden" id="sns-editDays" value="${esc(_snsPlanDays(d).join(','))}"></div>
+${daysInput('shootDays','撮影日（その日に撮影する日・何日かに分けて撮る時は複数追加できます）')}
+${daysInput('editDays','編集日（その日に編集する日・複数追加できます）')}
+<div class="frow">${dateInput('editDue','編集納期（この日までに終える）')}${dateInput('thumbDue','サムネ納期')}</div>
+<div class="frow">${dateInput('postDate','投稿日')}</div>
 <div class="fg"><div class="fl">参考動画（URL）</div><input id="sns-refUrl" value="${esc(d?.refUrl||'')}" placeholder="https://..."></div>
 <div class="fg"><div class="fl">投稿URL（投稿後）</div><input id="sns-postUrl" value="${esc(d?.postUrl||'')}" placeholder="https://..."></div>
 <div class="fg"><div class="fl">メモ</div><textarea id="sns-notes" rows="3">${esc(d?.notes||'')}</textarea></div>
@@ -11303,7 +11330,7 @@ function snsOpenModal(id,draft){
 }
 // 企画の複製：元の企画の中身をコピーした「新しい企画の追加画面」を開く。「保存」を押すまで何も作らない（元の企画は変えない）。
 // コピーするのは 企画名（末尾に「（コピー）」）・種別・プラットフォーム・アカウント・担当・参考動画・メモ。
-// コピーしない物＝日付4つ・編集日・投稿URL（元の企画の投稿のリンク）・企画番号（保存時に新しい番号）。工程と状態は最初（企画・未着手）に戻す。
+// コピーしない物＝日付（撮影日・編集日・納期・投稿日）・投稿URL（元の企画の投稿のリンク）・企画番号（保存時に新しい番号）。工程と状態は最初（企画・未着手）に戻す。
 function snsDuplicatePlan(id){
   if(!_snsCanEdit())return toast('権限がありません','err');
   const p=(S.snsPlans||[]).find(x=>x&&x.id===id&&!x.deleted);
@@ -11317,13 +11344,14 @@ function snsSavePlan(){
   const val=k=>String(document.getElementById(`sns-${k}`)?.value||'').trim();
   const title=val('title');
   if(!title)return toast('企画名を入力してください','warn');
-  for(const[key,label]of[['shootDate','撮影日'],['editDue','編集納期'],['thumbDue','サムネ納期'],['postDate','投稿日']]){
+  for(const[key,label]of[['editDue','編集納期'],['thumbDue','サムネ納期'],['postDate','投稿日']]){
     if(val(key)&&!_snsValidDate(val(key)))return toast(`${label}は日付で入力してください`,'warn');
   }
   for(const[key,label]of[['refUrl','参考動画'],['postUrl','投稿URL']]){
     if(val(key)&&!_snsSafeUrl(val(key)))return toast(`${label}は https:// から始まるURLを入力してください`,'warn');
   }
-  const data={title,format:val('format'),platform:val('platform'),account:val('account'),phase:val('phase'),status:val('status'),owner:val('owner'),shootDate:val('shootDate'),editDays:_snsDays(val('editDays')),editDue:val('editDue'),thumbDue:val('thumbDue'),postDate:val('postDate'),refUrl:val('refUrl'),postUrl:val('postUrl'),notes:val('notes')};
+  const shootDays=_snsDays(val('shootDays'));
+  const data={title,format:val('format'),platform:val('platform'),account:val('account'),phase:val('phase'),status:val('status'),owner:val('owner'),shootDays,shootDate:shootDays[0]||'',editDays:_snsDays(val('editDays')),editDue:val('editDue'),thumbDue:val('thumbDue'),postDate:val('postDate'),refUrl:val('refUrl'),postUrl:val('postUrl'),notes:val('notes')};
   if(!Array.isArray(S.snsPlans))S.snsPlans=[];
   const id=val('id'),now=Date.now(),by=_myEmail();
   if(id){
@@ -20218,7 +20246,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261209-07';
+const APP_VERSION='20261210-01';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20297,11 +20325,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261209-07"></script>
+<script src="./direct-messages.js?v=20261210-01"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261209-07"></script>
-<script src="./sales-video-leads.js?v=20261209-07"></script>
+<script src="./manager-features.js?v=20261210-01"></script>
+<script src="./sales-video-leads.js?v=20261210-01"></script>
 </body>
 </html>
