@@ -1095,3 +1095,107 @@ test('撮影日（複数日）：一覧は3日まで全部・それ以上は「�
   const st={ef_sns_compare:'{"on":true,"pair":["shootDate","postDate"]}'};const c=makeContext({plans:[plan()],storage:st});c.run("setSnsCompareBasis('b',2)");
   assert.deepEqual(JSON.parse(st.ef_sns_compare).pair,['shootDays','editDays']);
 });
+
+// ---- 日付の空きをダブルタップして、その日が入った企画を追加する（会長 2026-12-12）----
+const tapHelper=ctx=>(date,field,{t=1000,x=10,y=10,card=false}={})=>{
+  ctx.context.ev={target:{closest:()=>card?{}:null},clientX:x,clientY:y};
+  ctx.run(`Date.now=()=>${t}`);
+  ctx.run(`_snsDayTap(ev,'${date}','${field}')`);
+};
+
+test('ダブルタップ：日付の枠を同じ場所で素早く2回タップすると、その日が入った「企画を追加」が開く（1回では開かない）',()=>{
+  const ctx=makeContext({plans:[plan()]}),tap=tapHelper(ctx),{context,calls}=ctx;
+  tap('2026-12-20','postDate',{t:1000});
+  assert.equal(calls.filter(c=>c[0]==='modal').length,0,'1回では開かない');
+  tap('2026-12-20','postDate',{t:1300,x:14,y:12});
+  assert.equal(calls.filter(c=>c[0]==='modal').length,1);
+  assert.match(context.modalHtml,/企画を追加（投稿日 12\/20）/,'どの日付を入れて開いたかが題に出る');
+  assert.doesNotMatch(context.modalHtml,/複製/);
+  assert.match(context.modalHtml,/id="sns-postDate" value="2026-12-20"/);
+  assert.match(context.modalHtml,/id="sns-title" value=""/,'企画名は空');
+  assert.equal(calls.filter(c=>c[0]==='save').length,0,'保存するまで何も作らない');
+  assert.equal(context.S.snsPlans.length,1);
+  // 開いたあとは記録を空にする：続けて1回タップしても、また開くことはない
+  tap('2026-12-20','postDate',{t:1500});
+  assert.equal(calls.filter(c=>c[0]==='modal').length,1);
+});
+
+test('ダブルタップ：遅い・遠い・別の日の枠・カードの上は「ダブルタップ」にならない',()=>{
+  const ctx=makeContext({plans:[plan()]}),tap=tapHelper(ctx),{calls}=ctx,opened=()=>calls.filter(c=>c[0]==='modal').length;
+  tap('2026-12-20','postDate',{t:1000});tap('2026-12-20','postDate',{t:1600});
+  assert.equal(opened(),0,'0.45秒より遅い');
+  tap('2026-12-20','postDate',{t:5000,x:10,y:10});tap('2026-12-20','postDate',{t:5200,x:90,y:10});
+  assert.equal(opened(),0,'30px より離れている');
+  tap('2026-12-21','postDate',{t:7000});tap('2026-12-22','postDate',{t:7100});
+  assert.equal(opened(),0,'別の日の枠');
+  tap('2026-12-23','postDate',{t:9000,card:true});tap('2026-12-23','postDate',{t:9100,card:true});
+  assert.equal(opened(),0,'企画のカード・ボタンの上のタップは対象外');
+  // 別の日を間にはさんでも、その日の枠で素早く2回なら開く
+  tap('2026-12-24','postDate',{t:11000});tap('2026-12-25','postDate',{t:11100});tap('2026-12-25','postDate',{t:11200});
+  assert.equal(opened(),1);
+  // 日付の列が違う（左右に並べた別の側）なら、同じ日でも別の枠
+  tap('2026-12-26','postDate',{t:13000});tap('2026-12-26','shootDays',{t:13100});
+  assert.equal(opened(),1);
+});
+
+test('ダブルタップ：撮影日・編集日の枠なら、その日を1日だけ入れた状態で開く（チップと隠し欄にも入る）。納期の枠はその納期に入る',()=>{
+  const ctx=makeContext({plans:[plan()]}),{context,run}=ctx;
+  run("snsAddOnDate('shootDays','2026-12-20')");
+  assert.match(context.modalHtml,/企画を追加（撮影日 12\/20）/);
+  assert.match(context.modalHtml,/id="sns-shootDays" value="2026-12-20"/);
+  assert.match(context.modalHtml,/12\/20（日）/,'チップにも出る');
+  assert.match(context.modalHtml,/id="sns-editDays" value=""/,'ほかの日付は入らない');
+  assert.match(context.modalHtml,/id="sns-postDate" value=""/);
+  run("snsAddOnDate('editDays','2026-12-21')");
+  assert.match(context.modalHtml,/企画を追加（編集日 12\/21）/);
+  assert.match(context.modalHtml,/id="sns-editDays" value="2026-12-21"/);
+  assert.match(context.modalHtml,/id="sns-shootDays" value=""/);
+  run("snsAddOnDate('editDue','2026-12-22')");
+  assert.match(context.modalHtml,/id="sns-editDue" value="2026-12-22"/);
+  run("snsAddOnDate('thumbDue','2026-12-23')");
+  assert.match(context.modalHtml,/id="sns-thumbDue" value="2026-12-23"/);
+  assert.match(context.modalHtml,/id="sns-editDue" value=""/);
+});
+
+test('ダブルタップ：見ているアカウントが最初から入る。間違った日付・知らない列では開かない。複製の題は今までどおり',()=>{
+  const ctx=makeContext({plans:accountPlans()}),{context,run,calls}=ctx;
+  run("setSnsAccount('MonoPods')");run("snsAddOnDate('postDate','2026-12-20')");
+  assert.match(context.modalHtml,/id="sns-account" value="MonoPods"/);
+  run("setSnsAccount('__none__')");run("snsAddOnDate('postDate','2026-12-20')");
+  assert.match(context.modalHtml,/id="sns-account" value=""/);
+  const before=calls.filter(c=>c[0]==='modal').length;
+  run("snsAddOnDate('postDate','2026-02-30')");run("snsAddOnDate('なにか','2026-12-20')");run("snsAddOnDate('postDate','')");
+  assert.equal(calls.filter(c=>c[0]==='modal').length,before);
+  run("snsDuplicatePlan('b1')");
+  assert.match(context.modalHtml,/企画を複製して追加/);
+  // タイトルに入る文字は無害化される
+  run("snsOpenModal('',{modalTitle:'<img src=x onerror=alert(1)>'})");
+  assert.doesNotMatch(context.modalHtml,/<img/);
+});
+
+test('ダブルタップ：編集できる人の日付の枠だけが反応する。1つで見る時も左右に並べる時も、その側の日付の列が入る',()=>{
+  const owner=makeContext({plans:[plan()]});
+  const one=owner.run('_snsCalendarHtml()');
+  assert.match(one,/class="case-calendar-day sns-cal-day [^"]*"[^>]*data-calendar-date="2026-12-14"[^>]*onclick="_snsDayTap\(event,'2026-12-14','postDate'\)"/);
+  assert.match(one,/ダブルタップ（ダブルクリック）すると、その日を投稿日にした企画の追加画面が開きます/);
+  owner.run('setSnsBasis(2)');
+  assert.match(owner.run('_snsCalendarHtml()'),/_snsDayTap\(event,'2026-12-14','editDays'\)/);
+  owner.run('setSnsCompare(true)');
+  const cmp=owner.run('_snsCalendarHtml()'),[ia,ib]=JSON.parse(JSON.stringify(owner.run('_snsComparePair()'))),fields=[ia,ib].map(i=>JSON.parse(JSON.stringify(owner.run('SNS_DATE_FIELDS')))[i][0]);
+  fields.forEach(f=>assert.match(cmp,new RegExp(`_snsDayTap\\(event,'2026-12-14','${f}'\\)`),`${f} の側の枠`));
+  assert.match(cmp,/その側の日付/);
+  assert.match(cmp,/空いている所|空いている/);
+  // 閲覧だけの人：反応する枠も説明も出さない・呼ばれても作らない
+  const viewer=makeContext({owner:false,plans:[plan()]});
+  const v=viewer.run('_snsCalendarHtml()');
+  assert.doesNotMatch(v,/_snsDayTap|ダブルタップ/);
+  viewer.run("snsAddOnDate('postDate','2026-12-20')");
+  assert.equal(viewer.context.modalHtml,undefined);
+  assert.ok(viewer.calls.some(c=>c[0]==='toast'&&c[1]==='権限がありません'));
+});
+
+test('ダブルタップ：日付の枠は指のダブルタップで拡大されず、ダブルクリックで文字が選択されない（CSS）・使い方ガイドにも書いてある',()=>{
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.sns-cal-day\{[^}]*touch-action:manipulation[^}]*user-select:none/);
+  assert.match(html,/snsboard:\{purpose:[^\n]*日付の空いている所をダブルタップ/);
+});
