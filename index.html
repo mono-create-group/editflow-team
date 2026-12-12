@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261210-01"></script>
+<script src="./editing-intake-integration.js?v=20261212-01"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -4114,8 +4114,7 @@ function _ownerPerformanceOptions(){
   return{portalJobs:PORTAL_JOBS,jobs:S.jobs||[],finance:[...(OWNER_JOB_FINANCE||[]),...(OWNER_LEGACY_FINANCE||[])],selfWid:SELF_WID,today:date,date,month:date.slice(0,7),sourcesReady:_ownerPerformanceSourcesReady(),onChange:renderSyncSafe,fallbackAmount:_ownerPerformanceFallbackAmount};
 }
 // 台帳に金額が無い完了案件は、クライアント一覧の適用開始日つき単価から売上金額を引く。
-// 派遣以外のポータル案件は owner_job_finance が作られないため、この経路が無いと永久に「金額未設定」になり
-// 朝の納品確認ロックから抜けられなくなる。
+// 派遣以外のポータル案件は owner_job_finance が作られないため、この経路が無いと永久に「金額未設定」になる。
 function _ownerPerformanceFallbackAmount(unit){
   if(!unit||unit.source!=='portal'||typeof _ownerPortalClientPricingSnapshot!=='function')return null;
   const job=(PORTAL_JOBS||[]).find(j=>String(j._portalUid||'')===String(unit._portalUid||unit.portalUid||'')&&String(j.id||'')===String(unit.id||''));
@@ -4126,11 +4125,6 @@ function _ownerPerformanceFallbackAmount(unit){
   let snapshot=null;try{snapshot=_ownerPortalClientPricingSnapshot(job);}catch(_){snapshot=null;}
   const amount=Number(snapshot?.amount);
   return Number.isInteger(amount)&&amount>0?{amount,source:'client_rate'}:null;
-}
-function _ownerPerformanceGate(){
-  const api=window.EditflowOwnerPerformance;
-  if(!api)return'<section class="company-gate"><h1>納品実績を読み込めません</h1><p>ページを再読み込みしてください。</p></section>';
-  return api.renderGate(null,_ownerPerformanceOptions());
 }
 function _deferVideoQueryRenderIfComposing(){
   if(!_videoQueryComposing)return false;
@@ -4205,14 +4199,8 @@ function render(){
     }
     const side=document.getElementById('sidebar');if(side)side.style.display='';
     const main=document.getElementById('main');if(main)main.style.maxWidth='';
-    // 納品・金額・目標の朝確認はオーナー本人だけに適用する。編集者や
-    // ディレクターを止めず、金額未設定を解消する2画面はロック中も開ける。
-    const _ownerPerformanceBypass=['videoperformance','videoclients'].includes(V)||_fbQuotaIntakeAllowed();
-    if(FB_USER&&_isActualOwner()&&!_rolePreviewActive()&&!_ownerPerformanceBypass&&!window.EditflowOwnerPerformance?.gatePassed?.(today())){
-      document.getElementById('view').innerHTML=_ownerPerformanceGate();
-      if(side)side.style.display='none';
-      return;
-    }
+    // 2026-12-12 会長指示：「納品本数・金額を確認」の入力待ち画面（朝の納品確認ロック）は廃止。
+    // 確認の入力をしなくても社内アプリを開ける。納品・目標は「納品・目標」画面でいつでも見られる。
     // ロックチェック（朝8時以降・朝ジャーナル未完了、または19時以降・夜の記録未完了）
     if(_coreAccessAllowed()&&!_rolePreviewActive()&&!_fbQuotaIntakeAllowed()&&checkDailyLock()){
       const _lh=new Date().getHours();
@@ -10981,7 +10969,7 @@ const SNS_OWNERS=['会長','AI','編集チーム','未定'];
 // 撮影日も複数（shootDays に日付の配列）。昔の企画の撮影日（shootDate・1つ）は、読む時に1日の撮影日として扱い、書く時は shootDate に一番早い日も入れ続ける。
 const SNS_DATE_FIELDS=[['postDate','投稿日'],['shootDays','撮影日'],['editDays','編集日'],['editDue','編集納期'],['thumbDue','サムネ納期']];
 const SNS_MULTI_DATE=new Set(['shootDays','editDays']);   // 1つの企画に日付が複数入る列
-const SNS_DATE_FIELDS_V1=['postDate','shootDate','editDue','thumbDue'];   // 版 20261210-01 までの並び（保存してある左右の基準が添字だった頃の読み替え用）
+const SNS_DATE_FIELDS_V1=['postDate','shootDate','editDue','thumbDue'];   // 版 20261212-01 までの並び（保存してある左右の基準が添字だった頃の読み替え用）
 const SNS_FIELD_ALIAS={shootDate:'shootDays'};   // 保存してある左右の基準の列名が古い名前の時の読み替え
 const SNS_STATUS_BADGE={'未着手':'bk','進行中':'bb','確認待ち':'ba','保留':'bk','完了':'bg'};
 let SNS_TAB='calendar';   // 'calendar'（予定） | 'list'（一覧）
@@ -20246,7 +20234,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261210-01';
+const APP_VERSION='20261212-01';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20325,11 +20313,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261210-01"></script>
+<script src="./direct-messages.js?v=20261212-01"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261210-01"></script>
-<script src="./sales-video-leads.js?v=20261210-01"></script>
+<script src="./manager-features.js?v=20261212-01"></script>
+<script src="./sales-video-leads.js?v=20261212-01"></script>
 </body>
 </html>
