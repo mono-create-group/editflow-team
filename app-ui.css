@@ -172,3 +172,5 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 /* SNS管理表：編集日を Option+ドラッグでコピーする時の見た目（緑の枠と「＋ コピー」） */
 .case-calendar-day.drag-over.drag-copy{position:relative;background:#ecfdf3;box-shadow:inset 0 0 0 2px #16a34a}
 .case-calendar-day.drag-over.drag-copy::after{content:'＋ コピー';position:absolute;right:6px;bottom:6px;padding:1px 8px;border-radius:100px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;line-height:1.6;pointer-events:none}
+/* SNS管理表：日付の枠をダブルタップして企画を追加する。指のダブルタップで拡大されず、2回目のタップが届くようにし、ダブルクリックで文字が選択されないようにする */
+.sns-cal-day{touch-action:manipulation;-webkit-user-select:none;user-select:none}
