@@ -73,8 +73,16 @@ test('view-scoped manager listeners are absent at intake/startup, deduplicated, 
 
 test('quota-only intake route bypasses daily gates that would require unavailable Firestore data',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-  assert.match(html,/const _ownerPerformanceBypass=.*\|\|_fbQuotaIntakeAllowed\(\)/);
   assert.match(html,/!_fbQuotaIntakeAllowed\(\)\&\&checkDailyLock\(\)/);
+});
+
+test('owner delivery-check gate (納品本数・金額を確認) is gone: the owner is never blocked behind a confirm input (2026-12-12)',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const render=extract('render');
+  assert.doesNotMatch(html,/_ownerPerformanceGate|_ownerPerformanceBypass/);
+  assert.doesNotMatch(render,/gatePassed|EditflowOwnerPerformance/);
+  // The 納品・目標 page itself stays available.
+  assert.match(html,/api\.renderPage\(null,_ownerPerformanceOptions\(\)\)/);
 });
 
 test('render releases view listeners even when an access or daily gate returns early',()=>{
