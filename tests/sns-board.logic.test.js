@@ -1199,3 +1199,134 @@ test('ダブルタップ：日付の枠は指のダブルタップで拡大さ�
   assert.match(css,/\.sns-cal-day\{[^}]*touch-action:manipulation[^}]*user-select:none/);
   assert.match(html,/snsboard:\{purpose:[^\n]*日付の空いている所をダブルタップ/);
 });
+
+// ─── 日付の前後の確認（会長 2026-12-17「投稿日よりも後に編集日が来たら警告／撮影日よりも編集日が前に来たら警告」） ───
+const issues=(run,p)=>JSON.parse(JSON.stringify(run(`_snsDateIssues(${JSON.stringify(p)})`)));
+
+test('日付の前後：編集日が撮影日（初日）より前・投稿日より後の2つだけを警告する。同じ日・撮影の合間の編集・欠けている日付は警告しない',()=>{
+  const{run}=makeContext({plans:[]});
+  assert.deepEqual(issues(run,{shootDays:['2026-12-20'],editDays:['2026-12-18'],postDate:'2026-12-25'}),['編集日（12/18）が撮影日（12/20）より前です']);
+  assert.deepEqual(issues(run,{shootDays:['2026-12-10'],editDays:['2026-12-12','2026-12-22'],postDate:'2026-12-20'}),['編集日（12/22）が投稿日（12/20）より後です'],'編集日は最後の日を投稿日と比べる');
+  assert.deepEqual(issues(run,{shootDays:['2026-12-20'],editDays:['2026-12-18','2026-12-26'],postDate:'2026-12-25'}),['編集日（12/18）が撮影日（12/20）より前です','編集日（12/26）が投稿日（12/25）より後です'],'両方なら2つ');
+  // 同じ日は矛盾にしない（撮った日に編集・編集した日に投稿）
+  assert.deepEqual(issues(run,{shootDays:['2026-12-20'],editDays:['2026-12-20'],postDate:'2026-12-20'}),[]);
+  // 何日かに分けて撮る企画：撮影の合間に編集するのは普通（撮影日の初日と比べる）
+  assert.deepEqual(issues(run,{shootDays:['2026-12-10','2026-12-20'],editDays:['2026-12-12'],postDate:'2026-12-25'}),[]);
+  // 昔の企画（撮影日が shootDate の1つだけ）も比べる
+  assert.deepEqual(issues(run,{shootDate:'2026-12-10',editDays:['2026-12-08']}),['編集日（12/8）が撮影日（12/10）より前です']);
+  // 比べる相手が無ければ何も言わない
+  assert.deepEqual(issues(run,{editDays:['2026-12-08'],postDate:''}),[]);
+  assert.deepEqual(issues(run,{shootDays:['2026-12-20'],postDate:'2026-12-25'}),[],'編集日が無い');
+  assert.deepEqual(issues(run,{shootDays:['2026-12-20'],editDays:['bad'],postDate:'2026-13-45'}),[],'日付でない値は比べない');
+  // 指示の2つ以外は比べない（投稿日と撮影日・編集納期・サムネ納期）
+  assert.deepEqual(issues(run,{shootDays:['2026-12-20'],editDue:'2026-12-01',thumbDue:'2026-12-31',postDate:'2026-12-05'}),[]);
+  assert.deepEqual(issues(run,{shootDays:['2026-12-10'],editDays:['2026-12-15'],editDue:'2026-12-12',postDate:'2026-12-20'}),[]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run('_snsDateIssues(null)'))),[]);
+});
+
+test('日付の前後：保存は止めずに警告の知らせを出す。合っていれば今までどおりの知らせ',()=>{
+  const{run,context,calls,form}=makeContext({plans:[]});
+  Object.assign(form,SAVE_FORM,{'sns-title':'撮る前に編集','sns-shootDays':'2026-12-20','sns-editDays':'2026-12-18','sns-postDate':'2026-12-25'});
+  run('snsSavePlan()');
+  assert.equal(context.S.snsPlans.length,1,'保存はされる');
+  assert.deepEqual(calls.filter(c=>c[0]==='toast').pop(),['toast','企画を保存しました（注意：編集日（12/18）が撮影日（12/20）より前です）','warn']);
+  Object.assign(form,SAVE_FORM,{'sns-title':'両方合わない','sns-shootDays':'2026-12-20','sns-editDays':'2026-12-18,2026-12-26','sns-postDate':'2026-12-25'});
+  run('snsSavePlan()');
+  assert.deepEqual(calls.filter(c=>c[0]==='toast').pop(),['toast','企画を保存しました（注意：編集日（12/18）が撮影日（12/20）より前です ほか1件）','warn']);
+  Object.assign(form,SAVE_FORM,{'sns-title':'順番どおり','sns-shootDays':'2026-12-10','sns-editDays':'2026-12-11','sns-postDate':'2026-12-14'});
+  run('snsSavePlan()');
+  assert.deepEqual(calls.filter(c=>c[0]==='toast').pop(),['toast','企画を保存しました','']);
+});
+
+test('日付の前後：カレンダーでドラッグして前後が逆になっても動かせて、知らせに警告が付く',()=>{
+  const{run,context,calls}=makeContext({plans:[plan({id:'p1',shootDays:['2026-12-10'],shootDate:'2026-12-10',editDays:['2026-12-11'],postDate:'2026-12-14'})]});
+  const last=()=>calls.filter(c=>c[0]==='toast').pop();
+  run("snsSetDate('p1','postDate','2026-12-09')");
+  assert.equal(context.S.snsPlans[0].postDate,'2026-12-09','移動は止めない');
+  assert.deepEqual(last(),['toast','投稿日を2026-12-09に変更しました（注意：編集日（12/11）が投稿日（12/9）より後です）','warn']);
+  run("snsSetDate('p1','postDate','2026-12-14')");
+  assert.deepEqual(last(),['toast','投稿日を2026-12-14に変更しました','']);
+  run("snsMoveDay('p1','shootDays','2026-12-10','2026-12-12')");
+  assert.deepEqual(last(),['toast','撮影日 12/10 を 2026-12-12 に移しました（注意：編集日（12/11）が撮影日（12/12）より前です）','warn']);
+  run("snsMoveDay('p1','editDays','2026-12-11','2026-12-13')");
+  assert.deepEqual(last(),['toast','編集日 12/11 を 2026-12-13 に移しました','']);
+  run("snsMoveDay('p1','editDays','2026-12-13','2026-12-16',true)");
+  assert.deepEqual(last(),['toast','編集日 12/13 を 12/16 にもコピーしました（12/13 も残しています）（注意：編集日（12/16）が投稿日（12/14）より後です）','warn']);
+});
+
+test('日付の前後：カード・日付未設定・一覧に「日付要確認」の印、上に件数と企画の一覧（絞り込みに合わせる）。合っている企画には何も出ない',()=>{
+  const{run}=makeContext({plans:[
+    plan({id:'bad',no:1,title:'撮る前に編集',account:'MonoPods',shootDays:['2026-12-20'],editDays:['2026-12-18'],postDate:'2026-12-25'}),
+    plan({id:'ok',no:2,title:'順番どおり',account:'MonoPods',shootDays:['2026-12-10'],editDays:['2026-12-11'],postDate:'2026-12-14'}),
+    plan({id:'late',no:3,title:'投稿の後に編集',account:'別アカ',shootDays:['2026-12-10'],editDays:['2026-12-16'],postDate:''}),
+  ]});
+  // 投稿日の基準：日付のあるカードと、日付未設定の欄の両方に印
+  const cal=run('_snsCalendarHtml()');
+  const card=id=>cal.match(new RegExp(`<button type="button" class="case-calendar-item[^"]*"[^>]*data-sns-id="${id}"[\\s\\S]*?</button>`))[0];
+  assert.match(card('bad'),/<em class="sns-date-flag" title="編集日（12\/18）が撮影日（12\/20）より前です">日付要確認<\/em>/);
+  assert.match(card('bad'),/title="No\.1 撮る前に編集\n編集日（12\/18）が撮影日（12\/20）より前です"/,'カードに重ねると何が合わないかが出る');
+  assert.doesNotMatch(card('ok'),/sns-date-flag/);
+  // 編集日の基準：何日目のカードにも印（企画ごとの判定）
+  run('setSnsBasis(2)');
+  assert.match(run('_snsCalendarHtml()'),/data-sns-id="bad" data-sns-from="2026-12-18"[\s\S]*?sns-date-flag/);
+  // 投稿日が無い企画は投稿日の基準では日付未設定の欄に出る（ここでは編集日と投稿日は比べられないので印なし）
+  run('setSnsBasis(0)');
+  assert.doesNotMatch(run('_snsCalendarHtml()').match(/case-calendar-unset[\s\S]*$/)[0],/sns-date-flag/);
+  // 一覧
+  run("setSnsTab('list')");
+  const list=run('_snsListHtml()');
+  assert.match(list,/<td class="sns-title-cell"><b>撮る前に編集<\/b><em class="sns-date-flag"/);
+  assert.doesNotMatch(list.match(/<b>順番どおり<\/b>[\s\S]*?<\/tr>/)[0],/sns-date-flag/);
+  // 上の件数：予定にも一覧にも出る。企画を開くボタン付き
+  const board=run('rSnsBoard()');
+  assert.match(board,/<details class="sns-issue-bar"><summary>日付の前後が合わない企画が 1件 あります<\/summary>/);
+  assert.match(board,/onclick="snsOpenModal\(&quot;bad&quot;\)">No\.1 撮る前に編集<\/button><span>編集日（12\/18）が撮影日（12\/20）より前です<\/span>/);
+  run("setSnsTab('calendar')");
+  assert.match(run('rSnsBoard()'),/sns-issue-bar/);
+  // アカウントの絞り込みに合わせる
+  run("setSnsAccount('別アカ')");
+  assert.doesNotMatch(run('rSnsBoard()'),/sns-issue-bar/,'別アカの企画は合っている');
+  run("setSnsAccount('')");
+  // 全部合っていれば何も出さない
+  const clean=makeContext({plans:[plan({id:'ok',shootDays:['2026-12-10'],editDays:['2026-12-11'],postDate:'2026-12-14'})]});
+  assert.doesNotMatch(clean.run('rSnsBoard()'),/sns-issue-bar|sns-date-flag/);
+});
+
+test('日付の前後：企画を開くと何が合わないかが出て、日付を変える・撮影日や編集日を足すたびに出し直す（保存はしない）',()=>{
+  const{run,context,form,calls}=makeContext({plans:[plan({id:'p1',shootDays:['2026-12-20'],shootDate:'2026-12-20',editDays:['2026-12-18'],postDate:'2026-12-25'})]});
+  run("snsOpenModal('p1')");
+  assert.match(context.modalHtml,/<div class="sns-date-warn" id="sns-date-warn" role="status" aria-live="polite"><b>日付の前後を確認してください<\/b><ul><li>編集日（12\/18）が撮影日（12\/20）より前です<\/li><\/ul><span>このままでも保存できます。<\/span><\/div>/);
+  assert.match(context.modalHtml,/id="sns-postDate" value="2026-12-25" onchange="snsCheckModalDates\(\)"/,'1つの日付の欄は変えたら確かめ直す');
+  assert.ok(context.modalHtml.indexOf('id="sns-postDate"')<context.modalHtml.indexOf('id="sns-date-warn"'),'日付の欄の下に出す');
+  // 新しい企画（合っている・空）は枠が空（CSS で見えない）
+  run("snsOpenModal()");
+  assert.match(context.modalHtml,/id="sns-date-warn" role="status" aria-live="polite"><\/div>/);
+  // 画面の中で日付を変える
+  Object.assign(form,SAVE_FORM,{'sns-date-warn':'','sns-shootDays':'2026-12-20','sns-editDays':'2026-12-18','sns-postDate':'2026-12-25'});
+  const box=()=>context.document.getElementById('sns-date-warn').innerHTML;
+  run('snsCheckModalDates()');
+  assert.match(box(),/編集日（12\/18）が撮影日（12\/20）より前です/);
+  // 撮影日を 12/15 に足す → 初日が 12/15 になり合う
+  Object.assign(form,{'sns-shootDayNew':'2026-12-15','sns-shootDayTo':''});
+  run("snsDayAdd('shootDays')");
+  assert.equal(box(),'','撮影日を足すと出し直す');
+  // 編集日を 12/26 に足す → 投稿日より後
+  Object.assign(form,{'sns-editDayNew':'2026-12-26','sns-editDayTo':''});
+  run("snsDayAdd('editDays')");
+  assert.match(box(),/編集日（12\/26）が投稿日（12\/25）より後です/);
+  run("snsDayRemove('editDays','2026-12-26')");
+  assert.equal(box(),'','外しても出し直す');
+  form['sns-postDate']='2026-12-17';run('snsCheckModalDates()');
+  assert.match(box(),/編集日（12\/18）が投稿日（12\/17）より後です/);
+  assert.equal(calls.filter(c=>c[0]==='save').length,0,'確かめるだけで保存しない');
+  // 画面が開いていなければ何もしない
+  delete form['sns-date-warn'];assert.doesNotThrow(()=>run('snsCheckModalDates()'));
+});
+
+test('日付の前後：印と警告の見た目（CSS）・使い方ガイド',()=>{
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.sns-date-flag\{[^}]*background:#fff;color:var\(--app-danger\)/,'白地に赤字（赤いカードの上でも読める）');
+  assert.match(css,/\.sns-date-warn:empty\{display:none\}/);
+  assert.match(css,/\.sns-issue-bar\{/);
+  assert.match(html,/snsboard:\{purpose:[^\n]*編集日が撮影日より前、または投稿日より後になっている企画は/);
+});
