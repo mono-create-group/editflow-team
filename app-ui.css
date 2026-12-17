@@ -174,3 +174,18 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 .case-calendar-day.drag-over.drag-copy::after{content:'＋ コピー';position:absolute;right:6px;bottom:6px;padding:1px 8px;border-radius:100px;background:#16a34a;color:#fff;font-size:10px;font-weight:800;line-height:1.6;pointer-events:none}
 /* SNS管理表：日付の枠をダブルタップして企画を追加する。指のダブルタップで拡大されず、2回目のタップが届くようにし、ダブルクリックで文字が選択されないようにする */
 .sns-cal-day{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+/* SNS管理表：編集日が撮影日より前・投稿日より後の企画の印と警告（会長 2026-12-17）。印は白地に赤字で、期限切れの赤いカードの上でも読める */
+.sns-date-flag{display:inline-block;justify-self:start;margin-bottom:1px;padding:0 6px;border:1px solid #fda29b;border-radius:100px;background:#fff;color:var(--app-danger);font-size:9px;font-style:normal;font-weight:800;line-height:1.5;white-space:nowrap}
+.priority-table.sns-table .sns-date-flag{margin-left:6px;font-size:10.5px;vertical-align:1px}
+.case-calendar-unset-list button .sns-date-flag{flex:0 0 auto;margin-bottom:0}
+.cal-compare .case-calendar-item .sns-date-flag{max-width:100%;padding:0 4px;overflow:hidden;font-size:8px;text-overflow:ellipsis}
+.sns-issue-bar{margin:0 0 12px;padding:10px 12px;border:1px solid #fecdca;border-left:4px solid var(--app-danger);border-radius:10px;background:var(--app-danger-soft)}
+.sns-issue-bar summary{cursor:pointer;color:var(--app-danger);font-size:13px;font-weight:800}
+.sns-issue-bar p{margin:6px 0 8px;color:var(--app-text);font-size:12px;line-height:1.6}
+.sns-issue-bar ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.sns-issue-bar li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--app-text);font-size:12px}
+.sns-date-warn{margin:4px 0 12px;padding:10px 12px;border:1px solid #fecdca;border-left:4px solid var(--app-danger);border-radius:8px;background:var(--app-danger-soft);color:var(--app-text);font-size:12.5px;line-height:1.6}
+.sns-date-warn:empty{display:none}
+.sns-date-warn b{color:var(--app-danger)}
+.sns-date-warn ul{margin:4px 0;padding-left:1.2em}
+.sns-date-warn span{color:var(--app-muted);font-size:11.5px}
