@@ -1,7 +1,7 @@
 {
   "source": "chatwork/lp/editing-intake-app/public",
   "sha256": {
-    "app.js": "4fa4826068b7f6e0de3713094b4f3ea0658969910a734d246518a8d81a6e4c4d",
+    "app.js": "2ecedc28ffe803ded8d7434951980adf74a6ed6beca803af205fc37d0b1564ed",
     "app.css": "0503c5b62db0b121de7f64ee68700def60c0e199d1f957d6080fbdf2691c7770",
     "app.html": "0372d1d35fd3dea6d7d6bac34d133296effc3327722f798b38e4d963112c95fa",
     "assets/rpg-hero-v6.png": "cea660e244468c3b3a96a25627c96a5b07e0f1891d83479df7186fe04467776c",

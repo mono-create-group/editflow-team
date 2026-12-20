@@ -23,7 +23,7 @@ globalThis.MonoEditingIntake = {mount: function mount(mountOptions={}) {
   const money = n => new Intl.NumberFormat('ja-JP', {style:'currency',currency:'JPY'}).format(n);
   const labels = {inquiry:'相談内容の確認中',quoted:'見積もり確認待ち',accepted:'お手続き・制作中',awaiting:'制作開始前',editing:'編集中',delivered:'納品確認待ち',revision_requested:'修正内容の確認中',revising:'修正中',completed:'完了',cancellation_pending:'キャンセル手続き中',cancelled:'キャンセル完了'};
   const kinds = {customer:'ご希望による修正',provider_error:'制作側の不備',major_change:'大幅な変更の相談'};
-  const commandLabels = {create_order:'相談を受け付け',set_video_due_date:'LINEで合意した納期を記録',record_actual_duration:'実際の完成尺を記録',verify_overage_payment:'完成尺の超過分の入金を記録',mark_repeat_order:'追加発注の扱いを更新',update_hearing:'ヒアリング回答を更新',update_video_material_details:'動画の呼び名・素材メモを更新',issue_quote:'見積もりを提示',accept_quote:'見積もりを承認',report_payment:'振込を報告',verify_payment:'入金を確認',verify_card_payment:'カード決済の入金を確認',report_materials:'素材提出を報告',verify_materials:'素材を確認',reconfirm_delivery:'納品日の再合意を記録',start_editing:'編集を開始',deliver:'動画を納品',request_revision:'修正を依頼',classify_revision:'修正内容を分類',start_revision:'修正を開始',confirm_delivery:'納品を確認',request_cancellation:'キャンセルの相談を記録',stop_for_cancellation:'作業停止を記録',reconcile_cancellation_payments:'入金総額の照合を記録',issue_cancellation_settlement:'キャンセルの精算案を提示',accept_cancellation_settlement:'精算案への同意を記録',record_cancellation_refund:'返金の実施記録を保存',finalize_cancellation:'キャンセルの完了を記録',issue_revision_quote:'追加見積もりを提示',accept_revision_quote:'追加見積もりへの同意を記録',report_revision_payment:'追加料金の振込を報告',verify_revision_payment:'追加料金の入金確認を記録',reconfirm_revision_delivery:'追加作業の納品日再合意を記録'};
+  const commandLabels = {create_order:'相談を受け付け',set_video_due_date:'LINEで合意した納期を記録',record_actual_duration:'実際の完成尺を記録',verify_overage_payment:'完成尺の超過分の入金を記録',mark_repeat_order:'追加発注の扱いを更新',remove_videos:'依頼の動画の本数を修正',start_free_trial:'トライアルの見積もりを提示',update_hearing:'ヒアリング回答を更新',update_video_material_details:'動画の呼び名・素材メモを更新',issue_quote:'見積もりを提示',accept_quote:'見積もりを承認',report_payment:'振込を報告',verify_payment:'入金を確認',verify_card_payment:'カード決済の入金を確認',report_materials:'素材提出を報告',verify_materials:'素材を確認',reconfirm_delivery:'納品日の再合意を記録',start_editing:'編集を開始',deliver:'動画を納品',request_revision:'修正を依頼',classify_revision:'修正内容を分類',start_revision:'修正を開始',confirm_delivery:'納品を確認',request_cancellation:'キャンセルの相談を記録',stop_for_cancellation:'作業停止を記録',reconcile_cancellation_payments:'入金総額の照合を記録',issue_cancellation_settlement:'キャンセルの精算案を提示',accept_cancellation_settlement:'精算案への同意を記録',record_cancellation_refund:'返金の実施記録を保存',finalize_cancellation:'キャンセルの完了を記録',issue_revision_quote:'追加見積もりを提示',accept_revision_quote:'追加見積もりへの同意を記録',report_revision_payment:'追加料金の振込を報告',verify_revision_payment:'追加料金の入金確認を記録',reconfirm_revision_delivery:'追加作業の納品日再合意を記録'};
   const state = {user:null,csrf:null,config:null,order:null,orders:[],busy:false,view:'list',filter:'active',search:'',materials:null,pageMeta:null,pageCursor:null,previousCursors:[],nextCursor:null};
   let inquiryDraft=null,repeatDraft=null;const hearingDrafts=new Map();
   const entryKey='editing.entry-intent.v1';
@@ -742,13 +742,22 @@ globalThis.MonoEditingIntake = {mount: function mount(mountOptions={}) {
     if(info)return '';
     return `<details class="mark-repeat"><summary>追加発注として扱う</summary><form data-form="mark-repeat"><p class="hint">以前（公式LINEなど）にご依頼のあったお客様の注文を、追加発注として記録します。お客様の画面は変わりません。あとから取り消せます。</p>${input('reference','前回の案件（任意・例：LINEでの以前のご依頼）','text','',false,'maxlength="100"')}${submit('追加発注として記録する')}</form></details>`;
   }
+  // 管理者だけ：お客様が本数を間違えて依頼した時（例：トライアルのつもりが2本）に、見積もりを出す前に動画を外して本数を直す（2026-12-20 会長）。
+  // 見積もりは動画すべてを1行ずつ入れる決まりなので、見積もり前だけ。サーバー側（remove_videos）も同じ条件で確かめる。
+  function removeVideosControl(o){
+    if(!admin())return '';
+    // 直した記録は、見積もり後も残して表示する（お客様の最初の依頼の本数と食い違って見えないように）。
+    const note=(o.videoRemovals||[]).map(r=>`<p class="inline-note">お客様の依頼は${esc(r.from)}本でしたが、${esc(r.to)}本に修正しました（${esc(jstTime(r.at))}・外した動画：${(r.videos||[]).map(v=>esc(v.title)).join('、')}）。</p>`).join('');
+    if(orderStatus(o)!=='inquiry'||(o.quotes||[]).length||o.acceptedQuote||cancellationLocked(o)||(o.videos||[]).length<2)return note;
+    return note+`<details class="remove-videos"><summary>動画の本数を直す（お客様が間違えて依頼した時）</summary><form data-form="remove-videos"><p class="hint">外したい動画にチェックを入れてください（1本は必ず残ります）。見積もりを出す前だけできます。外した動画は元に戻せません。足したい時は、お客様に新しく依頼してもらってください。</p><div class="bulk-list">${o.videos.map((v,i)=>`<label class="check"><input type="checkbox" name="removeVideo" value="${esc(v.id)}"><span>${i+1}. ${esc(v.title)}</span></label>`).join('')}</div><label class="pack-check"><input type="checkbox" name="confirmRemove" required> チェックした動画を、この依頼から外します（元に戻せません）。</label>${submit('チェックした動画を外す')}</form></details>`;
+  }
   function consultationPanel(o){
     const repeat=repeatInfo(o),mix=`${requestCountTitle(o.videos)}（計${o.videos.length}本）`;
     const who=['会社名・お名前',customerDisplayName(o),admin()?'顧客ID: '+o.customerId:null],due=['希望する納品日',o.requestedDueDate||'未定'];
-    if(!repeat)return `<section class="panel" id="case-information" tabindex="-1"><h2>ご相談の内容</h2><p class="preserve">${esc(o.brief)}</p>${dl([who,due,['対象動画',mix],['制作例への掲載',portfolioChoices[o.portfolioPermission?.choice]||'未回答']])}${repeatMarkControl(o)}</section>`;
+    if(!repeat)return `<section class="panel" id="case-information" tabindex="-1"><h2>ご相談の内容</h2><p class="preserve">${esc(o.brief)}</p>${dl([who,due,['対象動画',mix],['制作例への掲載',portfolioChoices[o.portfolioPermission?.choice]||'未回答']])}${repeatMarkControl(o)}${removeVideosControl(o)}</section>`;
     const previous=repeat.marked?null:state.orders.find(x=>x.id!==o.id&&receiptNumber(x.id)===repeat.receipt);
     const rows=[who,['今回の依頼',mix],...(repeat.marked?[]:[['今回の変更点',repeat.changes&&repeat.changes!=='変更なし'?repeat.changes:'なし（前回と同じ編集内容）']]),due,['前回の案件',repeat.marked?repeat.receipt:'受付番号 '+repeat.receipt]];
-    return `<section class="panel repeat-panel" id="case-information" tabindex="-1"><p><span class="kind-chip repeat">追加発注</span></p><h2>追加発注の内容</h2>${repeat.marked?`<p class="preserve">${esc(o.brief)}</p>`:''}${dl(rows)}${previous?button('前回の案件を開く','open',false,`data-id="${esc(previous.id)}"`):''}${repeatMarkControl(o)}</section>`;
+    return `<section class="panel repeat-panel" id="case-information" tabindex="-1"><p><span class="kind-chip repeat">追加発注</span></p><h2>追加発注の内容</h2>${repeat.marked?`<p class="preserve">${esc(o.brief)}</p>`:''}${dl(rows)}${previous?button('前回の案件を開く','open',false,`data-id="${esc(previous.id)}"`):''}${repeatMarkControl(o)}${removeVideosControl(o)}</section>`;
   }
   function hearingPanel(o) {
     const h=o.hearing||{},editable=o.status==='inquiry'&&!o.quotes.length;
@@ -1281,6 +1290,12 @@ globalThis.MonoEditingIntake = {mount: function mount(mountOptions={}) {
       await mutateOrder('issue_quote',{lines,paymentDueDate:get('paymentDueDate'),paymentInstructions:get('paymentInstructions'),cancellationBasis:get('cancellationBasis')});
     } else if(type==='start-trial')await mutateOrder('start_free_trial',{});
     else if(type==='mark-repeat')await mutateOrder('mark_repeat_order',{repeat:true,reference:get('reference')});
+    else if(type==='remove-videos'){
+      const ids=[...form.querySelectorAll('[name=removeVideo]')].filter(x=>x.checked).map(x=>x.value);
+      if(!ids.length)throw Error('外す動画にチェックを入れてください。');
+      if(ids.length>=(o.videos||[]).length)throw Error('動画を1本以上残してください。');
+      await mutateOrder('remove_videos',{videoIds:ids});
+    }
     else if(type==='accept')await mutateOrder('accept_quote',{quoteVersion:q.version});
     else if(type==='payment')await mutateOrder('verify_payment',{quoteVersion:q.version,amountYen:n('amountYen'),receivedDate:get('receivedDate'),evidence:get('evidence')});
     else if(type==='material-details'){const title=get('title'),materialNotes=get('materialNotes');if(title.length>500||materialNotes.length>2000)throw Error('呼び名は500文字、素材メモは2000文字以内で入力してください。');await mutateOrder('update_video_material_details',{videoId,title,materialNotes});}
