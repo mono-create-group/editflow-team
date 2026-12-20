@@ -23,10 +23,10 @@ const blockEnd=html.indexOf('// ===ドキュメント管理（チーム共有）
 assert.ok(blockStart>0&&blockEnd>blockStart,'SNS管理表 block must sit before the document section');
 const block=html.slice(blockStart,blockEnd);
 
-function makeContext({owner=true,roles=[],plans=[],jobs=[{id:'j1',title:'案件',clientDraftDate:'2026-12-03'}],today='2026-12-09',storage={}}={}){
+function makeContext({owner=true,roles=[],plans=[],accounts=[],jobs=[{id:'j1',title:'案件',clientDraftDate:'2026-12-03'}],today='2026-12-09',storage={}}={}){
   const calls=[],form={},els={};
   const context={
-    S:{snsPlans:plans,jobs,teamPosts:[]},
+    S:{snsPlans:plans,snsAccounts:accounts,jobs,teamPosts:[]},
     FB_USER:{email:'owner@example.com',displayName:'中村'},
     _isOwner:()=>owner,myRoles:()=>roles,_myEmail:()=>'owner@example.com',
     today:()=>today,uid:()=>`id${calls.length}x${Math.random().toString(36).slice(2,6)}`,
@@ -281,9 +281,11 @@ test('アカウントの切り替えは担当・検索と一緒に効き、記�
   assert.equal(gone.run('_snsFiltered().length'),4);
   const noneGone=makeContext({plans:accountPlans().filter(p=>p.account),storage:{ef_sns_account:'__none__'}});
   assert.equal(noneGone.run('_snsAccountNow()'),'','未設定の企画が無くなったら「すべて」');
-  // アカウントを持つ企画が1件も無ければ切り替えは出さない
+  // アカウントを持つ企画が1件も無ければ、切り替えの札（すべて・各アカウント）は出さない。編集できる人には「＋ アカウント追加」だけ出す（会長 2026-12-20）
   const empty=makeContext({plans:[plan({account:''})]});
-  assert.equal(empty.run('_snsAccountBarHtml()'),'');
+  assert.doesNotMatch(empty.run('_snsAccountBarHtml()'),/aria-pressed|すべて|未設定/);
+  assert.match(empty.run('_snsAccountBarHtml()'),/onclick="snsOpenAccountModal\(\)"[^>]*>＋ アカウント追加<\/button>/);
+  assert.equal(makeContext({owner:false,plans:[plan({account:''})]}).run('_snsAccountBarHtml()'),'','編集できない人には、切り替える物も追加の入口も無い');
 });
 
 test('アカウントの切り替え：新しい企画は見ているアカウントが最初から入り、別のアカウントで保存したら「すべて」に切り替わる',()=>{
@@ -348,7 +350,7 @@ test('担当の切り替えは予定にも一覧にも1つだけ出て、一覧�
   // アカウントが1件も無くても担当の切り替えは出る
   const{run:bare}=makeContext({plans:[plan({account:''})]});
   assert.equal(count(bare('rSnsBoard()')),1);
-  assert.equal(bare('_snsAccountBarHtml()'),'');
+  assert.doesNotMatch(bare('_snsAccountBarHtml()'),/aria-pressed/,'アカウントの切り替えの札は出ない（追加の入口だけ）');
 });
 
 // ─── 種別（ショート／長尺）を色とラベルで見分ける（会長 2026-12-09「画面上でショートと長尺の企画なのかが一瞬でわかるようにしたい」） ───
@@ -1329,4 +1331,127 @@ test('日付の前後：印と警告の見た目（CSS）・使い方ガイド',
   assert.match(css,/\.sns-date-warn:empty\{display:none\}/);
   assert.match(css,/\.sns-issue-bar\{/);
   assert.match(html,/snsboard:\{purpose:[^\n]*編集日が撮影日より前、または投稿日より後になっている企画は/);
+});
+
+// ─── アカウント追加（会長 2026-12-20「アカウント追加できるようにして」） ───
+test('アカウント追加：登録の置き場は共有データ snsAccounts。版・ガイド・CSS にも入っている',()=>{
+  assert.match(html,/const TEAM_KEYS=\[[^\]]*'snsPlans','snsAccounts'/,'shared/mcapp で共有する');
+  assert.match(html,/function defState\(\)\{return\{[\s\S]{0,800}snsAccounts:\[\]/);
+  assert.match(html,/\['tasks','habits'[^\]]*'snsAccounts'[^\]]*\]\.forEach\(k=>\{if\(!Array\.isArray\(S\[k\]\)\)/,'クラウド取り込み後も配列を保証する');
+  assert.match(html,/snsboard:\{purpose:[^\n]*「＋ アカウント追加」で、企画がまだ無くてもアカウントを先に登録できます/);
+  const css=fs.readFileSync(path.resolve(__dirname,'..','app-ui.css'),'utf8');
+  assert.match(css,/\.sns-account-row\{/);assert.match(css,/\.sns-account-list\{/);
+});
+
+test('アカウント追加：企画が1件も無くても入口が出て、追加するとそのアカウントに切り替わる',()=>{
+  const{context,run,form,calls}=makeContext({plans:[]});
+  // 入口は予定にも一覧にも出る
+  assert.match(run('rSnsBoard()'),/＋ アカウント追加/);
+  run("setSnsTab('list')");assert.match(run('rSnsBoard()'),/＋ アカウント追加/);
+  run('snsOpenAccountModal()');
+  assert.match(context.modalHtml,/アカウントを追加/);
+  assert.match(context.modalHtml,/id="sns-newAccount"[^>]*maxlength="40"/);
+  assert.match(context.modalHtml,/onclick="snsAddAccount\(\)">追加<\/button>/);
+  assert.match(context.modalHtml,/event\.isComposing/,'日本語の変換を確定する Enter では追加しない');
+  assert.doesNotMatch(context.modalHtml,/いまあるアカウント/,'まだ1件も無い');
+  // 空・長すぎ・権限なしは追加しない
+  form['sns-newAccount']='   ';run('snsAddAccount()');
+  assert.equal(context.S.snsAccounts.length,0);assert.equal(calls.filter(c=>c[0]==='save').length,0);
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='アカウント名を入力してください'));
+  form['sns-newAccount']='あ'.repeat(41);run('snsAddAccount()');
+  assert.equal(context.S.snsAccounts.length,0);
+  // 追加：前後の空白は削り、間の空白は1つに。保存して、そのアカウントに切り替える
+  form['sns-newAccount']='  Mono   Pods ';run('snsAddAccount()');
+  assert.equal(context.S.snsAccounts.length,1);
+  const a=context.S.snsAccounts[0];
+  assert.equal(a.name,'Mono Pods');assert.ok(a.id&&a.updatedAt>0);assert.equal(a.updatedBy,'owner@example.com');assert.equal(!!a.deleted,false);
+  assert.equal(calls.filter(c=>c[0]==='save').length,1);
+  assert.ok(calls.some(c=>c[0]==='closeModal'));
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='アカウント「Mono Pods」を追加しました'));
+  assert.equal(run('SNS_ACCOUNT'),'Mono Pods');
+  assert.equal(run('_snsAccountNow()'),'Mono Pods','企画が0件でも、追加したアカウントは有効なまま（「すべて」に戻されない）');
+  // 件数0で札に出る
+  const bar=run('_snsAccountBarHtml()');
+  assert.match(bar,/aria-pressed="true"[^>]*>Mono Pods <small>0<\/small>/);
+  assert.match(bar,/＋ アカウント追加/);
+  // 企画の追加画面にも、最初から入って候補にも出る
+  run('snsOpenModal()');
+  assert.match(context.modalHtml,/id="sns-account" value="Mono Pods"/);
+  assert.match(context.modalHtml,/<datalist id="sns-acc-list"><option value="Mono Pods">/);
+});
+
+test('アカウント追加：同じ名前（空白・全角半角・大文字小文字の違い）は重ねない。企画に入っている名前とも重ねない',()=>{
+  const{context,run,form,calls}=makeContext({plans:accountPlans(),accounts:[{id:'r1',name:'Reg垢',updatedAt:1}]});
+  for(const name of['monopods','ＭｏｎｏＰｏｄｓ',' MonoPods ','reg垢','Reg垢']){
+    form['sns-newAccount']=name;run('snsAddAccount()');
+  }
+  assert.equal(context.S.snsAccounts.length,1,'増えない');
+  assert.equal(calls.filter(c=>c[0]==='save').length,0);
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='「MonoPods」はすでにあります'));
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='「Reg垢」はすでにあります'));
+  // 別の名前なら足せる
+  form['sns-newAccount']='新垢';run('snsAddAccount()');
+  assert.equal(context.S.snsAccounts.length,2);
+});
+
+test('アカウント追加：登録だけのアカウントも一覧・件数0・並び（五十音）に出て、企画に使われている名前とは重ならない',()=>{
+  const{run}=makeContext({plans:accountPlans(),accounts:[
+    {id:'r1',name:'あ新垢',updatedAt:1},
+    {id:'r2',name:'monopods',updatedAt:1},                 // 企画の MonoPods と同じ名前（表記ゆれ）→ 別の札にしない
+    {id:'r3',name:'消した垢',deleted:true,updatedAt:1},     // 消した印 → 出さない
+    {id:'r4',name:'あ新垢',updatedAt:2},                   // 同じ名前の重複登録 → 1つ
+    {name:'idなし'},null,                                   // 壊れた行は無視
+  ]});
+  const list=JSON.parse(run('JSON.stringify(_snsAccounts().list)'));
+  assert.deepEqual(list,[['MonoPods',2],['あ新垢',0],['サブ垢',1]]);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(_snsRegisteredAccounts().map(a=>a.id))')),['r1','r2']);
+  const bar=run('_snsAccountBarHtml()');
+  assert.match(bar,/>あ新垢 <small>0<\/small>/);assert.doesNotMatch(bar,/消した垢|idなし/);
+  assert.match(bar,/>すべて <small>4<\/small>/,'「すべて」の数は企画の数のまま');
+  // 0件のアカウントを選んでも空の画面に取り残されない代わりに、そのアカウントの（0件の）画面になる
+  run("setSnsAccount('あ新垢')");
+  assert.equal(run('_snsAccountNow()'),'あ新垢');assert.equal(run('_snsFiltered().length'),0);
+});
+
+test('アカウント追加：登録だけの（企画が無い）アカウントは取り消せる。企画で使われている物・権限が無い人は取り消せない。消した印で残る',()=>{
+  const{context,run,form,calls}=makeContext({plans:accountPlans(),accounts:[
+    {id:'r1',name:'空の垢',updatedAt:1},{id:'r2',name:'MonoPods',updatedAt:1},{id:'r3',name:'空の垢',updatedAt:2},
+  ]});
+  run('snsOpenAccountModal()');
+  assert.match(context.modalHtml,/いまあるアカウント/);
+  assert.match(context.modalHtml,/<span class="sns-account-name">空の垢<\/span><small>0件<\/small><button[^>]*snsRemoveAccount\(&quot;r1&quot;\)/,'0件の登録だけに取り消しが付く');
+  assert.doesNotMatch(context.modalHtml,/MonoPods<\/span><small>2件<\/small><button/,'企画で使われている物には付かない');
+  // 企画で使われている名前の登録は取り消せない
+  run("snsRemoveAccount('r2')");
+  assert.equal(!!context.S.snsAccounts[1].deleted,false);
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='企画で使われているアカウントは取り消せません'));
+  // 取り消す：配列から抜かず deleted の印（同期で戻らない）。同じ名前の重複登録もまとめて
+  run("setSnsAccount('空の垢')");
+  const before=context.S.snsAccounts.length;
+  run("snsRemoveAccount('r1')");
+  assert.equal(context.S.snsAccounts.length,before,'配列から抜かない');
+  assert.equal(context.S.snsAccounts[0].deleted,true);assert.equal(context.S.snsAccounts[2].deleted,true);
+  assert.ok(context.S.snsAccounts[0].updatedAt>1&&context.S.snsAccounts[0].updatedBy==='owner@example.com');
+  assert.equal(JSON.parse(run('JSON.stringify(_snsAccounts().list.map(x=>x[0]))')).includes('空の垢'),false);
+  assert.equal(run('SNS_ACCOUNT'),'','見ていたアカウントを取り消したら「すべて」に戻る');
+  assert.ok(calls.some(c=>c[0]==='toast'&&c[1]==='アカウント「空の垢」の登録を取り消しました'));
+  assert.ok(calls.filter(c=>c[0]==='modal').length>=2,'取り消した後も画面（一覧）を開き直す');
+  // 取り消した名前は、また追加できる
+  form['sns-newAccount']='空の垢';run('snsAddAccount()');
+  assert.equal(context.S.snsAccounts.length,before+1);assert.equal(context.S.snsAccounts[before].deleted,undefined);
+  // 権限が無い人
+  const denied=makeContext({owner:false,plans:accountPlans(),accounts:[{id:'r1',name:'空の垢',updatedAt:1}]});
+  denied.run('snsOpenAccountModal()');denied.form['sns-newAccount']='新';denied.run('snsAddAccount()');denied.run("snsRemoveAccount('r1')");
+  assert.equal(denied.context.S.snsAccounts.length,1);assert.equal(denied.context.S.snsAccounts[0].deleted,undefined);
+  assert.equal(denied.calls.filter(c=>c[0]==='toast'&&c[1]==='権限がありません').length,3);
+  assert.equal(denied.calls.filter(c=>c[0]==='modal').length,0);
+});
+
+test('アカウント追加：登録済みだけのアカウント名に記号や引用符があっても、画面が壊れず文字として出る',()=>{
+  const bad='<img src=x onerror=alert(1)>"\'&';
+  const{context,run}=makeContext({plans:[],accounts:[{id:'r1',name:bad,updatedAt:1}]});
+  const bar=run('_snsAccountBarHtml()');
+  assert.doesNotMatch(bar,/<img/);assert.match(bar,/&lt;img src=x onerror=alert\(1\)&gt;/);
+  run('snsOpenAccountModal()');
+  assert.doesNotMatch(context.modalHtml,/<img/);
 });
