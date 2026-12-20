@@ -160,6 +160,13 @@ button:disabled,[aria-disabled="true"]{cursor:not-allowed!important;opacity:.52!
 .sns-days-add input[type="date"]{flex:1 1 150px;min-width:0;width:auto}
 .sns-days-add>span{color:var(--app-muted);font-weight:700}
 .sns-days-hint{margin-top:4px;color:var(--app-muted);font-size:11px;line-height:1.5}
+.sns-account-add{border-style:dashed}
+.sns-account-existing{margin-top:16px}
+.sns-account-list{display:flex;flex-direction:column;border:1px solid var(--app-border);border-radius:var(--app-radius);background:var(--app-surface)}
+.sns-account-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--app-border)}
+.sns-account-row:last-child{border-bottom:0}
+.sns-account-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;color:var(--app-text);font-weight:700}
+.sns-account-row small{color:var(--app-muted);white-space:nowrap}
 .sns-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:26px}
 .sns-days-empty{color:var(--app-muted);font-size:12px}
 .sns-day-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border:1px solid #c7d2fe;border-radius:100px;background:#eef2ff;color:var(--app-text);font-size:12px;font-weight:700}
