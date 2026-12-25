@@ -1065,7 +1065,7 @@ button.video-subcase-row{width:100%;font:inherit;text-align:left;cursor:pointer}
 <script src="./ai-bridge-client.js"></script>
 <script src="./owner-video-performance.js?v=20261115-07"></script>
 <script src="./feedback-workflow.js?v=20261021-01"></script>
-<script src="./editing-intake-integration.js?v=20261220-02"></script>
+<script src="./editing-intake-integration.js?v=20261225-01"></script>
 <script>/* lz-string 1.5.0 (MIT) — CDN非依存でオフライン/圧縮チーム同期を保証するためインライン化 */
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 </script>
@@ -9279,7 +9279,7 @@ function _restoreInvoiceIssuer(data,uid){
 }
 function _issuer(){
   const d=(_invoiceIssuerCloud&&FB_USER&&_invoiceIssuerCloud.uid===FB_USER.uid?_invoiceIssuerCloud.value:(S.settings&&S.settings.issuer))||{};
-  return Object.assign({name:'',person:'',zip:'',address:'',tel:'',email:'',regNo:'',bankName:'',branchName:'',accountType:'普通',accountNo:'',accountHolder:'',paymentTerms:'発行日の翌月末',defaultTax:true,defaultWithholding:false,notesDefault:'お振込手数料は御社にてご負担いただけますようお願い申し上げます。'},d);
+  return Object.assign({name:'',person:'',zip:'',address:'',tel:'',email:'',regNo:'',bankName:'',branchName:'',accountType:'普通',accountNo:'',accountHolder:'',paymentTerms:'発行日の翌月末',defaultWithholding:false,notesDefault:'お振込手数料は御社にてご負担いただけますようお願い申し上げます。'},d);
 }
 function _endNextMonth(iso){const d=iso?new Date(iso):new Date();const last=new Date(d.getFullYear(),d.getMonth()+2,0);return `${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,'0')}-${String(last.getDate()).padStart(2,'0')}`;}
 function _invoiceJobs(cid,m){
@@ -9354,7 +9354,7 @@ function openInvoiceEditor(cid,m,subtaskRefs){
   });
   if(!items.length){toast('単価が設定された請求明細を選んでください','warn');return;}
   const jobIds=[...new Set(refs.map(x=>x.jobId))];
-  window._invDraft={cid,m,jobIds,subtaskRefs:refs,recipient:cname,issue,no:'INV-'+issue.replace(/-/g,''),due,subject:items.length===1?items[0].name:'動画制作費 ほか',items,taxMode:i.defaultTax?'ex':'none',whOn:i.defaultWithholding,notes:i.notesDefault};
+  window._invDraft={cid,m,jobIds,subtaskRefs:refs,recipient:cname,issue,no:'INV-'+issue.replace(/-/g,''),due,subject:items.length===1?items[0].name:'動画制作費 ほか',items,taxMode:'in',whOn:i.defaultWithholding,notes:i.notesDefault};
   _renderInvoiceEditor();
 }
 function openInvoiceEditorFromSelection(cid,m){
@@ -9390,10 +9390,10 @@ function _invRecalc(){
   });
   d.items=items;
   const modeEl=document.getElementById('inv-taxmode'),whEl=document.getElementById('inv-wh-on');
-  d.taxMode=modeEl?modeEl.value:(d.taxMode||'ex');d.whOn=whEl?whEl.checked:d.whOn;
+  // 会長 2026-12-25：請求書は内税（税込）に固定。税を足す外税の道は作らない。「なし」以外（古い下書きの外税の印を含む）は内税にする。
+  d.taxMode=(modeEl?modeEl.value:d.taxMode)==='none'?'none':'in';d.whOn=whEl?whEl.checked:d.whOn;
   let tax=0,preTax=sub,goodsTotal=sub;
-  if(d.taxMode==='ex'){tax=Math.floor(sub*0.1);preTax=sub;goodsTotal=sub+tax;}
-  else if(d.taxMode==='in'){preTax=Math.round(sub/1.1);tax=sub-preTax;goodsTotal=sub;}
+  if(d.taxMode==='in'){preTax=Math.round(sub/1.1);tax=sub-preTax;goodsTotal=sub;}
   else{tax=0;preTax=sub;goodsTotal=sub;}
   const wh=d.whOn?_calcWithholding(preTax):0;
   const total=goodsTotal-wh;
@@ -9401,8 +9401,8 @@ function _invRecalc(){
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   set('inv-subtotal',_invFmt(sub));set('inv-tax',_invFmt(tax));set('inv-wh','-'+_invFmt(wh));
   set('inv-total',_invFmt(total));set('inv-bigamt',_invFmt(total));
-  const subLbl=document.getElementById('inv-subtotal-lbl');if(subLbl)subLbl.textContent=d.taxMode==='in'?'小計（税込）':(d.taxMode==='ex'?'小計（税抜）':'小計');
-  const taxLbl=document.getElementById('inv-tax-lbl');if(taxLbl)taxLbl.textContent=d.taxMode==='in'?'うち消費税（10%）':'消費税（10%）';
+  const subLbl=document.getElementById('inv-subtotal-lbl');if(subLbl)subLbl.textContent=d.taxMode==='in'?'小計（税込）':'小計';
+  const taxLbl=document.getElementById('inv-tax-lbl');if(taxLbl)taxLbl.textContent='うち消費税（10%）';
   const tr1=document.getElementById('inv-tax-row');if(tr1)tr1.style.display=d.taxMode==='none'?'none':'';
   const tr2=document.getElementById('inv-wh-row');if(tr2)tr2.style.display=d.whOn?'':'none';
 }
@@ -9471,7 +9471,7 @@ function _renderInvoiceEditor(){
     <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
       <table style="font-size:13px;min-width:270px">
         <tr><td id="inv-subtotal-lbl" style="padding:3px 12px;text-align:right;color:#444">小計</td><td id="inv-subtotal" style="padding:3px 0;text-align:right;font-weight:600;width:120px">¥0</td></tr>
-        <tr id="inv-tax-row"><td id="inv-tax-lbl" style="padding:3px 12px;text-align:right;color:#444">消費税（10%）</td><td id="inv-tax" style="padding:3px 0;text-align:right">¥0</td></tr>
+        <tr id="inv-tax-row"><td id="inv-tax-lbl" style="padding:3px 12px;text-align:right;color:#444">うち消費税（10%）</td><td id="inv-tax" style="padding:3px 0;text-align:right">¥0</td></tr>
         <tr id="inv-wh-row"><td style="padding:3px 12px;text-align:right;color:#444">源泉徴収税（10.21%）</td><td id="inv-wh" style="padding:3px 0;text-align:right;color:#c00">¥0</td></tr>
         <tr style="border-top:2px solid #111"><td style="padding:6px 12px;text-align:right;font-weight:800">合計</td><td id="inv-total" style="padding:6px 0;text-align:right;font-weight:800;font-size:16px">¥0</td></tr>
       </table>
@@ -9479,9 +9479,8 @@ function _renderInvoiceEditor(){
     <div class="inv-noprint" style="display:flex;gap:18px;margin-bottom:16px;font-size:12px;background:#f5f5f5;padding:9px 14px;border-radius:6px;flex-wrap:wrap">
       <label style="display:flex;gap:6px;align-items:center">消費税
         <select id="inv-taxmode" onchange="_invRecalc()" style="padding:2px 4px">
-          <option value="ex" ${d.taxMode==='ex'?'selected':''}>外税（税抜＋10%）</option>
-          <option value="in" ${d.taxMode==='in'?'selected':''}>内税（税込・10%内包）</option>
-          <option value="none" ${d.taxMode==='none'?'selected':''}>なし</option>
+          <option value="in" ${d.taxMode!=='none'?'selected':''}>内税（税込・10%内包）</option>
+          <option value="none" ${d.taxMode==='none'?'selected':''}>なし（税額を出さない・金額はそのまま）</option>
         </select>
       </label>
       <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="inv-wh-on" ${d.whOn?'checked':''} onchange="_invRecalc()">源泉徴収を差し引く（個人・10.21%）</label>
@@ -9510,14 +9509,15 @@ function genInvoiceText(cid,m){
   const js=_invoiceJobs(cid,m);
   const name=cid?(S.clients.find(c=>c.id===cid)?.name||'クライアント'):'クライアント';
   const i=_issuer();
+  // 会長 2026-12-25：単価の合計＝税込。税は足さず「うち消費税」を内訳で出す（内税固定）。
   const sub=js.reduce((s,j)=>s+_invAmt(j,m),0);
-  const tax=i.defaultTax?Math.floor(sub*0.1):0;
-  const wh=i.defaultWithholding?_calcWithholding(sub):0;
-  const total=sub+tax-wh;
+  const preTax=Math.round(sub/1.1),tax=sub-preTax;
+  const wh=i.defaultWithholding?_calcWithholding(preTax):0;
+  const total=sub-wh;
   let t=`請求書\n\n${name} 御中\n\nご請求日：${today()}\n下記の通りご請求申し上げます。\n\n────────────────\n`;
   js.forEach(j=>_invoiceSubtasks(j,m).forEach(({sub,index})=>{t+=`【${_invoiceBusinessLabel(j)}】${_invoiceLineName(j,sub,index)}　¥${Number(sub.unitPrice||0).toLocaleString()}\n`;}));
-  t+=`────────────────\n小計　¥${sub.toLocaleString()}\n`;
-  if(tax)t+=`消費税(10%)　¥${tax.toLocaleString()}\n`;
+  t+=`────────────────\n小計（税込）　¥${sub.toLocaleString()}\n`;
+  if(tax)t+=`うち消費税(10%)　¥${tax.toLocaleString()}\n`;
   if(wh)t+=`源泉徴収税　-¥${wh.toLocaleString()}\n`;
   t+=`合計　¥${total.toLocaleString()}\n\n`;
   if(i.name)t+=`${i.name}${i.person?'（'+i.person+'）':''}\n`;
@@ -9596,7 +9596,7 @@ function openInvoiceInfo(){
 <div style="font-size:12px;font-weight:700;color:var(--t2);margin:12px 0 4px">⚙️ 既定値</div>
 <div class="fg"><div class="fl">お支払期限（文言）</div><input id="ii-terms" value="${esc(i.paymentTerms)}" placeholder="発行日の翌月末"></div>
 <div style="display:flex;gap:16px;margin:6px 0;flex-wrap:wrap">
-  <label style="font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="ii-deftax" ${i.defaultTax?'checked':''}>消費税10%を初期ON</label>
+  <span style="font-size:13px;color:var(--t2)">消費税：内税（税込）に固定</span>
   <label style="font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="ii-defwh" ${i.defaultWithholding?'checked':''}>源泉徴収を初期ON</label>
 </div>
 <div class="fg"><div class="fl">備考の既定文</div><textarea id="ii-notes" rows="2">${esc(i.notesDefault)}</textarea></div>
@@ -9617,7 +9617,7 @@ async function saveInvoiceInfo(){
     bankName:g('ii-bank').value.trim(),branchName:g('ii-branch').value.trim(),
     accountType:g('ii-acctype').value,accountNo:g('ii-accno').value.trim(),accountHolder:g('ii-accholder').value.trim(),
     paymentTerms:g('ii-terms').value.trim()||'発行日の翌月末',
-    defaultTax:g('ii-deftax').checked,defaultWithholding:g('ii-defwh').checked,
+    defaultWithholding:g('ii-defwh').checked,
     notesDefault:g('ii-notes').value
   };
   const uid=FB_USER.uid;
@@ -20362,7 +20362,7 @@ slMigrateFoodToShift();
 slMigrateAssignee();
 slMigrateDirectivesToWomen();
 // ===VERSION CHECK & AUTO-UPDATE===
-const APP_VERSION='20261220-02';
+const APP_VERSION='20261225-01';
 
 render();
 try{const _h=location.hash||'';const _m=_h.match(/^#igkey=(.+)$/);if(_m){try{localStorage.setItem('mc_ig_viewkey',decodeURIComponent(_m[1]));}catch(_){}history.replaceState(null,'',location.pathname+location.search);}}catch(_){}  // IGアカウント閲覧キーの受け渡し(会長のみ・1回開けば保存)
@@ -20441,11 +20441,11 @@ checkServerVersion();                                                           
 <script>window.EDITOR_PUSH_CONFIG=Object.freeze({enabled:true,endpoint:'https://editflow-editor-push.mono-create-group.workers.dev',vapidPublicKey:'BFk-LdogMDmkmzKgEMN4Hb8xY32co5OQ3OXDCfGrswUNnxpgITXhiNsGpWpJS1gAzybVqcHaLJvyl_4faEBM-L8'});</script>
 <script src="./editor-push.js?v=20261021-01"></script>
 <script src="./bulletin.js?v=20261021-01"></script>
-<script src="./direct-messages.js?v=20261220-02"></script>
+<script src="./direct-messages.js?v=20261225-01"></script>
 <script>
   try{if(V==='directmessages')render();else renderNav();}catch(error){console.warn('owner dm init',error);}
 </script>
-<script src="./manager-features.js?v=20261220-02"></script>
-<script src="./sales-video-leads.js?v=20261220-02"></script>
+<script src="./manager-features.js?v=20261225-01"></script>
+<script src="./sales-video-leads.js?v=20261225-01"></script>
 </body>
 </html>
