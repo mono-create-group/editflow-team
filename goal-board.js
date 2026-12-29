@@ -115,6 +115,10 @@
     return isRamp(n) && dayNum(n.start) != null && dayNum(n.end) != null ? planAt(n, monthEnd(day)) : t;
   }
   const sortedLogs = n => (n.logs || []).map(l => ({ d: dayNum(l.d), v: num(l.v), n: text(l.n) })).filter(l => l.d != null && l.v != null).sort((a, b) => a.d - b.d);
+  function recordState(n, today) {
+    const last = sortedLogs(n).filter(l => l.d <= today).pop() || null;
+    return { last, due: !last || today - last.d >= 7 || (n.measure === 'month' && monthStart(last.d) !== monthStart(today)) };
+  }
   // 見る日：期間の外なら、期間の端に寄せる（始まる前の月も、先に入っている予定が見えるように）
   function refDay(n, today) { const s = dayNum(n.start), e = dayNum(n.end); return clamp(today, s == null ? -Infinity : s, e == null ? Infinity : e); }
 
@@ -277,7 +281,7 @@
     { id: 'gb_sales_deliv', kind: 'kpi', parentId: 'gb_sales', title: '納品本数（月）', unit: '本', measure: 'month', source: 'delivered', biz: 'all', target: null, start: '2026-12-01', end: '2027-12-31', order: 1 },
   ];
 
-  const logic = { dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
+  const logic = { dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, recordState, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
 
   /* ───────── アプリとのつなぎ ───────── */
   const nodes = () => { if (!Array.isArray(S.goalNodes)) S.goalNodes = []; return S.goalNodes; };
@@ -329,7 +333,7 @@
     return { ctx, ix, evs, roots, scope };
   }
   const isManual = n => n.kind !== 'action' && !AUTO.has(n.source) && !CALC.has(n.source);
-  const dueRecords = f => f.ix.live.filter(n => isManual(n) && f.scope.has(n.id) && num(n.target) != null && !(dayNum(n.start) > f.ctx.today)).filter(n => { const l = sortedLogs(n).pop(); return !l || f.ctx.today - l.d >= 7; });
+  const dueRecords = f => f.ix.live.filter(n => isManual(n) && f.scope.has(n.id) && num(n.target) != null && !(dayNum(n.start) > f.ctx.today)).filter(n => recordState(n, f.ctx.today).due);
 
   function renderPage() {
     if (typeof _isOwner === 'function' && !_isOwner()) return '<div class="empty"><div class="empty-title">オーナー専用ページです</div></div>';
@@ -542,9 +546,11 @@
     else nodes().push({ id: `gb${uid()}`, createdAt: today(), logs: [], ...data });
     closeModal(); commit('保存しました');
   }
+  // まだの物だけを空欄で出す。記録済みの物は入れた数字のまま下に畳む（会長 2026-12-29「何度0って打っても…未記入として出てくる」）
   function openCheckin() {
-    const f = frame(), list = f.ix.live.filter(n => isManual(n) && f.scope.has(n.id) && !(dayNum(n.start) > f.ctx.today));
-    openModalLg(`${mhead('数字を記録')}<div class="gb-modal">${list.length ? `<div class="gb-ci">${list.map(n => { const l = sortedLogs(n).pop(); return `<label><span>${esc(n.title)}<small>${l ? `${md(l.d)}：${fmt(l.v, n.unit)}` : '記録なし'}</small></span><input inputmode="decimal" data-gb-ci="${n.id}" placeholder="${n.measure === 'month' ? '今月の合計' : '今の値'}" aria-label="${esc(n.title)}"></label>`; }).join('')}</div><p class="gb-err" id="gb-e-err" role="alert" hidden></p><div class="gb-mfoot"><button class="btn btn-p" data-gb="saveCheckin">今日の記録として保存</button></div>` : '<p class="gb-none">手で記録する KPI はありません</p>'}</div>`);
+    const f = frame(), t = f.ctx.today, list = f.ix.live.filter(n => isManual(n) && f.scope.has(n.id) && !(dayNum(n.start) > t)).map(n => ({ n, ...recordState(n, t) })), todo = list.filter(x => x.due), ok = list.filter(x => !x.due);
+    const row = ({ n, last, due }) => { const was = last ? fmt(last.v, '') : ''; return `<div class="gb-cr"><label for="gb-ci-${n.id}">${esc(n.title)}<small>${last ? `${due ? '前回 ' : '✓ '}${md(last.d)}：${fmt(last.v, n.unit)}` : '記録なし'}</small></label>${due && last ? `<button type="button" class="gb-link" data-gb="same" data-id="${n.id}" data-v="${esc(was)}">前と同じ</button>` : ''}<input id="gb-ci-${n.id}" inputmode="decimal" data-gb-ci="${n.id}" ${due ? `placeholder="${n.measure === 'month' ? '今月の合計' : '今の値'}"` : `value="${esc(was)}" data-was="${last.v}"`}></div>`; };
+    openModalLg(`${mhead('数字を記録')}<div class="gb-modal">${list.length ? `${todo.length ? `<div class="gb-ci">${todo.map(row).join('')}</div>` : '<p class="gb-none">今週の記録は全部済んでいます</p>'}${ok.length ? `<details class="gb-ok" ${todo.length ? '' : 'open'}><summary>記録済み ${ok.length}件（変わった時だけ直す）</summary><div class="gb-ci">${ok.map(row).join('')}</div></details>` : ''}<p class="gb-err" id="gb-e-err" role="alert" hidden></p><div class="gb-mfoot"><button class="btn btn-p" data-gb="saveCheckin">今日の記録として保存</button></div>` : '<p class="gb-none">手で記録する KPI はありません</p>'}</div>`);
   }
   // 同じ日は上書き（1日1件）
   function putLog(n, d, v) { n.logs = [...(n.logs || []).filter(l => l.d !== d), { d, v }].sort((a, b) => a.d.localeCompare(b.d)); }
@@ -577,7 +583,8 @@
     undo: () => { const u = ui.undo, n = u && find(u.id); ui.undo = null; if (n) Object.assign(n, { start: u.start, end: u.end }); commit('元に戻しました'); },
     log: d => { const n = find(d.id), v = parseNum(val('gb-l-v')), day = val('gb-l-d'); if (!n) return; if (v == null || Number.isNaN(v)) return toast('数字を入れてください', 'warn'); if (dayNum(day) == null || dayNum(day) > todayNum()) return toast('今日までの日付を入れてください', 'warn'); putLog(n, day, v); commit('記録しました'); openDetail(n.id); },
     delLog: d => { const n = find(d.id); if (!n) return; n.logs = (n.logs || []).filter(l => l.d !== d.v); commit('消しました'); openDetail(n.id); },
-    saveCheckin: () => { const rows = [...document.querySelectorAll('[data-gb-ci]')].map(el => ({ n: find(el.dataset.gbCi), v: parseNum(el.value) })), bad = rows.find(r => Number.isNaN(r.v)), use = rows.filter(r => r.n && r.v != null); if (bad) { const el = document.getElementById('gb-e-err'); el.textContent = `「${bad.n?.title || ''}」は数字で入れてください`; el.hidden = false; return; } if (!use.length) return toast('数字を1つ以上入れてください', 'warn'); use.forEach(r => putLog(r.n, today(), r.v)); closeModal(); commit(`${use.length}件 記録しました`); },
+    same: d => { const el = document.getElementById(`gb-ci-${d.id}`); if (el) { el.value = d.v; el.focus(); } },
+    saveCheckin: () => { const rows = [...document.querySelectorAll('[data-gb-ci]')].map(el => ({ n: find(el.dataset.gbCi), v: parseNum(el.value), was: el.dataset.was == null ? null : Number(el.dataset.was) })), bad = rows.find(r => Number.isNaN(r.v)), use = rows.filter(r => r.n && r.v != null && (r.was == null || r.v !== r.was)); if (bad) { const el = document.getElementById('gb-e-err'); el.textContent = `「${bad.n?.title || ''}」は数字で入れてください`; el.hidden = false; return; } if (!use.length) return toast(rows.some(r => r.was != null) ? '変わった数字がありません' : '数字を1つ以上入れてください', 'warn'); use.forEach(r => putLog(r.n, today(), r.v)); closeModal(); commit(`${use.length}件 記録しました`); },
     del: d => { const n = find(d.id); if (!n) return; const below = buildIndex(nodes()).descendants(n.id); if (!global.confirm(`「${n.title}」を削除しますか？${below.length ? `\n下の ${below.length}件も一緒に消えます。` : ''}`)) return; const ids = new Set(below.map(x => x.id)); [n, ...below].forEach(x => { x.deleted = true; }); nodes().forEach(x => { if (x && ids.has(x.dependsOn)) x.dependsOn = ''; if (x && x.dependsOn === n.id) x.dependsOn = ''; }); closeModal(); commit('削除しました'); },
   };
 

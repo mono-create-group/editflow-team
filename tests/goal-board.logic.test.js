@@ -122,6 +122,15 @@ test('画面：オーナー以外と読み込み前は中身を出さず、名�
   nodes[0].unit='<b>';b.ui.tab='map';assert.doesNotMatch(b.renderPage(),/<b><\/b>|万<b>|[0-9]<b>/,'単位の記号も画面を壊さない');
 });
 
+test('記録の要る物：0も記録として数え、7日たつか月が替わるまで出さない',()=>{
+  const st=(n,t)=>L.recordState(n,day(t)),n={measure:'level',logs:[]};
+  assert.equal(st(n,'2026-12-29').due,true);
+  n.logs=[{d:'2026-12-29',v:0}];
+  assert.equal(st(n,'2026-12-29').due,false,'0を入れたら記録済み');assert.equal(st(n,'2026-12-29').last.v,0);
+  assert.equal(st(n,'2027-01-04').due,false);assert.equal(st(n,'2027-01-05').due,true);
+  assert.equal(st({...n,measure:'month'},'2027-01-02').due,true,'毎月の合計は、月が替わったら新しい月の分を聞く');
+});
+
 test('目標の並び：次の期限が近い順。毎月の目標はその月の末日で比べる。手動はその順を守る',()=>{
   const g=(id,o)=>({id,kind:'kgi',title:id,measure:'level',source:'',unit:'件',target:5,start:'2026-12-29',...o});
   const nodes=[g('far',{end:'2028-06-30'}),g('b',{end:'2028-02-29',start:'2028-01-01'}),g('a',{end:'2028-02-29'}),g('month',{measure:'month',start:'2027-01-01',end:'2028-12-31'}),g('gate',{end:'2029-01-01',checkpoints:[{d:'2027-06-01',v:2}]}),g('nodate',{end:''}),{id:'act',kind:'action',title:'act',end:'2026-12-30'}];
