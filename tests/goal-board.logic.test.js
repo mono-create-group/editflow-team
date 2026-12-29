@@ -122,6 +122,16 @@ test('画面：オーナー以外と読み込み前は中身を出さず、名�
   nodes[0].unit='<b>';b.ui.tab='map';assert.doesNotMatch(b.renderPage(),/<b><\/b>|万<b>|[0-9]<b>/,'単位の記号も画面を壊さない');
 });
 
+test('目標の並び：次の期限が近い順。毎月の目標はその月の末日で比べる。手動はその順を守る',()=>{
+  const g=(id,o)=>({id,kind:'kgi',title:id,measure:'level',source:'',unit:'件',target:5,start:'2026-12-29',...o});
+  const nodes=[g('far',{end:'2028-06-30'}),g('b',{end:'2028-02-29',start:'2028-01-01'}),g('a',{end:'2028-02-29'}),g('month',{measure:'month',start:'2027-01-01',end:'2028-12-31'}),g('gate',{end:'2029-01-01',checkpoints:[{d:'2027-06-01',v:2}]}),g('nodate',{end:''}),{id:'act',kind:'action',title:'act',end:'2026-12-30'}];
+  const order=()=>{const ix=L.buildIndex(nodes),c=ctx('2026-12-29');return Array.from(L.sortRoots(ix.roots,new Map(ix.live.map(n=>[n.id,L.evaluate(n,ix,c)]))),n=>n.id);};
+  assert.deepEqual(order(),['month','gate','a','b','far','nodate','act']);
+  ['far','a','month','b','gate'].forEach((id,i)=>{const n=nodes.find(x=>x.id===id);n.byHand=true;n.pos=i+1;});
+  assert.deepEqual(order(),['far','a','month','b','gate','nodate','act'],'後から足した目標は最後に付く');
+  nodes.forEach(n=>{n.byHand=false;});assert.deepEqual(order(),['month','gate','a','b','far','nodate','act'],'日付順に戻る');
+});
+
 test('アプリへの登録',()=>{
   assert.match(html,/\{id:'goalboard',label:'目標管理'/);assert.match(html,/id:'mgmt',label:'経営',views:\['goalboard','bizboard'\]/);assert.match(html,/goalboard:\(\)=>window\.EditflowGoalBoard/);
   assert.match(html,/v==='bizboard'\|\|v==='goalboard'\)return false/,'オーナー以外は開けない');
