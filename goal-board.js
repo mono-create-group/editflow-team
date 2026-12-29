@@ -47,7 +47,7 @@
 
   // 「1,000」「５００万」「1.2億」「¥3,000」を数にする。読めない時は NaN、空は null。
   function parseNum(v) {
-    let s = text(v).normalize('NFKC').replace(/[,\s¥円人回本件%]/g, ''); if (!s) return null;
+    let s = text(v).normalize('NFKC').replace(/[,\s¥円人回本件社%]/g, ''); if (!s) return null;
     let k = 1; if (/億$/.test(s)) { k = 1e8; s = s.slice(0, -1); } else if (/万$/.test(s)) { k = 1e4; s = s.slice(0, -1); }
     return /^-?\d+(\.\d+)?$/.test(s) ? Math.round(Number(s) * k * 1e6) / 1e6 : NaN;
   }
@@ -239,6 +239,15 @@
     return out.sort((a, b) => b.w - a.w);
   }
 
+  // 目標の並び（会長 2026-12-29）。日付順＝カードに出る次の期限が近い順（毎月の目標は その月の末日・途中の目標があれば次の関門）。
+  // 手動＝会長が置いた順（pos）。byHand が付いている間は手動。日付順に戻しても pos は残すので、手動に戻すと前の並びが出る。
+  const isByHand = roots => roots.some(n => n.byHand);
+  function sortRoots(roots, evs) {
+    const due = n => { const ev = evs.get(n.id); return ev?.next?.d ?? ev?.end ?? Infinity; }, num2 = (a, b) => a === b ? 0 : a < b ? -1 : 1, hand = isByHand(roots);
+    const date = (a, b) => num2(due(a), due(b)) || num2(evs.get(a.id)?.end ?? Infinity, evs.get(b.id)?.end ?? Infinity) || text(a.start || '9').localeCompare(text(b.start || '9')) || text(a.createdAt).localeCompare(text(b.createdAt));
+    return roots.slice().sort((a, b) => (a.kind === 'action') - (b.kind === 'action') || (hand ? num2(num(a.pos) ?? Infinity, num(b.pos) ?? Infinity) : 0) || date(a, b));
+  }
+
   // KPIマップの配置。葉から順に縦へ積み、親は子の真ん中に置く
   const SIZE = { kgi: [240, 116], kpi: [224, 108], action: [224, 56] };
   function layoutMap(roots, childrenOf, collapsed) {
@@ -268,7 +277,7 @@
     { id: 'gb_sales_deliv', kind: 'kpi', parentId: 'gb_sales', title: '納品本数（月）', unit: '本', measure: 'month', source: 'delivered', biz: 'all', target: null, start: '2026-12-01', end: '2027-12-31', order: 1 },
   ];
 
-  const logic = { dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, current, evaluate, breakdownGap, bottleneck, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
+  const logic = { dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
 
   /* ───────── アプリとのつなぎ ───────── */
   const nodes = () => { if (!Array.isArray(S.goalNodes)) S.goalNodes = []; return S.goalNodes; };
@@ -313,6 +322,7 @@
 
   function frame() {
     const ctx = makeCtx(), ix = buildIndex(nodes()), evs = new Map(ix.live.map(n => [n.id, evaluate(n, ix, ctx)]));
+    ix.roots = sortRoots(ix.roots, evs);
     if (ui.focus !== 'all' && !ix.roots.some(r => r.id === ui.focus)) ui.focus = 'all';
     const roots = ui.focus === 'all' ? ix.roots : ix.roots.filter(r => r.id === ui.focus);
     const scope = new Set(roots.flatMap(r => [r.id, ...ix.descendants(r.id).map(n => n.id)]));
@@ -329,9 +339,10 @@
     const nav = `<nav class="ref-global-tabs" aria-label="目標管理ページ"><div class="ref-primary-tabs">${TABS.map(([k, l, d]) => `<button type="button" aria-label="${l}" ${ui.tab === k ? 'aria-current="page"' : ''} data-gb="tab" data-v="${k}">${icon(d)}<span class="ref-tab-label" aria-hidden="true">${l}</span></button>`).join('')}</div></nav>`;
     const empty = !f.ix.live.length;
     const focus = f.ix.roots.length > 1 ? `<div class="gb-focus" role="group" aria-label="見る目標">${[['all', 'すべて'], ...f.ix.roots.map(r => [r.id, r.title])].map(([k, l]) => `<button type="button" aria-pressed="${ui.focus === k}" data-gb="focus" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : '';
+    const hand = isByHand(f.ix.roots), sorter = ui.tab === 'today' && ui.focus === 'all' && f.ix.roots.filter(r => r.kind !== 'action').length > 1 ? `<div class="gb-seg gb-sort" role="group" aria-label="並び">${[['date', '日付順'], ['hand', '手動']].map(([k, l]) => `<button type="button" aria-pressed="${(k === 'hand') === hand}" data-gb="sort" data-v="${k}">${l}</button>`).join('')}</div>` : '';
     const body = empty ? emptyView() : ui.tab === 'map' ? mapView(f) : ui.tab === 'gantt' ? ganttView(f) : ui.tab === 'review' ? reviewView(f) : todayView(f);
     if (typeof queueMicrotask === 'function') queueMicrotask(afterRender);
-    return `<div id="goal-board" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="目標管理">${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>経営 › 目標管理</small><h2>${tab[1]}</h2></div><div class="ref-renderer-actions">${empty ? '' : `<button class="btn btn-g" data-gb="checkin">数字を記録${due ? `<b class="gb-count">${due}</b>` : ''}</button><button class="btn btn-p" data-gb="add">＋ 追加</button>`}</div></div>${empty ? '' : focus}${body}</main></section></div>`;
+    return `<div id="goal-board" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="目標管理">${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>経営 › 目標管理</small><h2>${tab[1]}</h2></div><div class="ref-renderer-actions">${empty ? '' : `<button class="btn btn-g" data-gb="checkin">数字を記録${due ? `<b class="gb-count">${due}</b>` : ''}</button><button class="btn btn-p" data-gb="add">＋ 追加</button>`}</div></div>${empty ? '' : sorter ? `<div class="gb-top">${focus}${sorter}</div>` : focus}${body}</main></section></div>`;
   }
 
   function emptyView() {
@@ -344,9 +355,9 @@
     const ev = f.evs.get(n.id), bn = bottleneck(n, f.ix, f.evs), nx = ev.next, u = n.unit, facts = [];
     if (nx && nx.d != null) facts.push([n.measure === 'month' ? `${new Date(nx.d * DAY).getUTCMonth() + 1}月の${nx.est ? '目安' : '目標'}` : nx.final ? `最終 ${mdy(nx.d, f.ctx.today)}` : `次の関門 ${mdy(nx.d, f.ctx.today)}`, fmt(nx.v, u, true)]);
     if (ev.forecast != null && ev.status !== 'done' && !BOOKED.has(n.source)) facts.push(['このままだと', fmt(Math.round(ev.forecast), u, true)]);
-    if (ev.need) { const p = ev.need.perDay; facts.push(p == null ? ['あと', fmt(ev.need.gap, u, true)] : p >= 1 || u === '円' ? ['1日に必要', `+${fmt(Math.ceil(p), u, true)}`] : ['1週間に必要', `+${fmt(Math.ceil(p * 7), u, true)}`]); }
+    if (ev.need) { const p = ev.need.perDay; facts.push(p == null ? ['あと', fmt(ev.need.gap, u, true)] : p >= 1 || u === '円' ? ['1日に必要', `+${fmt(Math.ceil(p), u, true)}`] : p * 7 >= 1 ? ['1週間に必要', `+${fmt(Math.ceil(p * 7), u, true)}`] : ['あと', fmt(ev.need.gap, u, true)]); }
     if (nx && !nx.final) facts.push([`最終 ${mdy(ev.end, f.ctx.today)}`, fmt(ev.target, u, true)]);
-    return `<article class="gb-kgi"><header><button type="button" data-gb="open" data-id="${n.id}">${esc(n.title)}</button>${chip(ev.status)}</header>
+    return `<article class="gb-kgi" data-gb-card="${n.id}"><header>${f.grab ? `<span class="gb-grab" role="button" tabindex="0" data-gb-grab="${n.id}" aria-label="${esc(n.title)}を並び替える（矢印キーでも動く）" title="つまんで動かす"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M3 3h.01M9 3h.01M3 9h.01M9 9h.01M3 15h.01M9 15h.01"></path></svg></span>` : ''}<button type="button" data-gb="open" data-id="${n.id}">${esc(n.title)}</button>${chip(ev.status)}</header>
       <div class="gb-now"><strong>${fmt(ev.value, u)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, u, true)}</span>` : ''}</div>
       ${ev.target == null ? `<button type="button" class="gb-link" data-gb="edit" data-id="${n.id}">目標の数字を決める</button>` : bar(ev)}
       ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
@@ -355,6 +366,7 @@
   function todayView(f) {
     const kgis = f.roots.filter(n => n.kind !== 'action'), moves = nextMoves(f.ix, f.evs, f.ctx, f.scope), al = alerts(f.ix, f.evs, f.scope), top = moves.slice(0, 3);
     const done = f.ix.live.filter(n => n.kind === 'action' && n.done && f.scope.has(n.id) && dayNum(n.doneAt) >= weekStart(f.ctx.today)).length;
+    f.grab = kgis.length > 1 && ui.focus === 'all' && isByHand(f.ix.roots);
     return `<div class="gb-kgis">${kgis.map(n => kgiCard(n, f)).join('')}</div>
       <div class="gb-two"><section class="gb-panel"><header><h3>今週の一手</h3>${done ? `<span>今週 ${done}件 完了</span>` : ''}<button type="button" class="gb-help" aria-label="選び方" title="遅れている KPI に効く・効果が大きい・手間が小さい・期限が近い順に3つ。星を付けると先頭に固定。">？</button></header>
         ${top.length ? `<ol class="gb-moves">${top.map(({ node: n, ev, why }) => `<li><button type="button" class="gb-check" data-gb="done" data-id="${n.id}" aria-label="${esc(n.title)}を完了にする"></button><button type="button" class="gb-move" data-gb="edit" data-id="${n.id}"><b>${esc(n.title)}</b><span>${esc([why, n.whenWhere].filter(Boolean).join('・'))}</span></button>${ev.end != null ? `<time class="${ev.daysLeft < 0 ? 'late' : ''}">${md(ev.end)}</time>` : ''}<button type="button" class="gb-star" aria-pressed="${!!n.pinned}" aria-label="先頭に固定" data-gb="pin" data-id="${n.id}">${n.pinned ? '★' : '☆'}</button></li>`).join('')}</ol>${moves.length > 3 ? `<button type="button" class="gb-link" data-gb="tab" data-v="gantt">ほか ${moves.length - 3}件をガントで見る</button>` : ''}` : `<p class="gb-none">今週動く施策がありません</p><button class="btn btn-g btn-sm" data-gb="add" data-kind="action">＋ 施策を足す</button>`}</section>
@@ -551,7 +563,11 @@
   }
 
   /* ───────── 操作 ───────── */
+  // 今の見た目の順を、手動の並びとして残す
+  function keepOrder(ids) { const pos = new Map(ids.map((id, i) => [id, i + 1])); buildIndex(nodes()).roots.forEach(n => { n.byHand = true; if (pos.has(n.id)) n.pos = pos.get(n.id); }); }
+  const cardIds = () => [...document.querySelectorAll('[data-gb-card]')].map(el => el.dataset.gbCard);
   const A = {
+    sort: d => { const roots = buildIndex(nodes()).roots; if ((d.v === 'hand') === isByHand(roots)) return; if (d.v === 'date') { roots.forEach(n => { n.byHand = false; }); return commit('日付順にしました'); } if (roots.every(n => num(n.pos) == null)) keepOrder(cardIds()); else roots.forEach(n => { n.byHand = true; }); commit('左上の点をつまんで動かせます'); },
     tab: d => { ui.tab = d.v; ui.ganttX = null; keep(); render(); }, focus: d => { ui.focus = d.v; ui.ganttX = null; ui.mapX = ui.mapY = 0; keep(); render(); }, zoom: d => { ui.zoom = d.v; ui.ganttX = null; keep(); render(); },
     fold: d => { ui.collapsed.has(d.id) ? ui.collapsed.delete(d.id) : ui.collapsed.add(d.id); keep(); render(); }, gotoday: () => { ui.ganttX = null; afterRender(); },
     open: d => openDetail(d.id), edit: d => openEdit(d.id), add: d => openEdit('', { kind: d.kind, parentId: d.parent }), checkin: openCheckin, writeReview: openReview, saveNode, saveReview, template: insertTemplate,
@@ -571,21 +587,34 @@
     if (m) { m.scrollLeft = ui.mapX; m.scrollTop = ui.mapY; }
   }
 
+  // カードの並び替え：つまんだカードは動かさず、まわりのカードを入れ替える（指で動かしても途切れない）
+  let card = null;
+  function shiftCard(el, to) {
+    const box = el.parentNode, list = [...box.children], a = list.indexOf(el), b = list.indexOf(to); if (a < 0 || b < 0 || a === b) return false;
+    if (a < b) list.slice(a + 1, b + 1).forEach(x => box.insertBefore(x, el)); else { const after = el.nextSibling; list.slice(b, a).forEach(x => box.insertBefore(x, after)); }
+    return true;
+  }
+  function cardDown(ev) { const g = ev.target.closest?.('[data-gb-grab]'); if (!g || ev.button !== 0) return false; const el = g.closest('[data-gb-card]'); card = { id: el.dataset.gbCard, before: cardIds().join() }; el.classList.add('drag'); ev.preventDefault(); return true; }
+  function cardMove(ev) { const el = document.querySelector(`[data-gb-card="${card.id}"]`), to = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('[data-gb-card]'); if (el && to && to !== el && to.parentNode === el.parentNode) shiftCard(el, to); }
+  function cardUp(save) { const c = card; card = null; const ids = cardIds(); document.querySelectorAll('.gb-kgi.drag').forEach(x => x.classList.remove('drag')); if (!save) return render(); if (ids.join() !== c.before) { keepOrder(ids); commit('並びを保存しました'); } }
+
   // ガントの帯：つかんで移動・端で伸び縮み（施策だけ。目標の期限は編集の窓から）
   let drag = null, dragged = false;
   function dragDates(o, delta) { let s = o.s, e = o.e; if (o.edge === 'l') s = Math.min(e, s + delta); else if (o.edge === 'r') e = Math.max(s, e + delta); else { s += delta; e += delta; } return { s, e }; }
   function onDown(ev) {
-    dragged = false;
+    dragged = false; if (cardDown(ev)) return;
     const el = ev.target.closest?.('[data-gb-bar]'); if (!el || ev.button !== 0 || ev.pointerType === 'touch') return; const n = find(el.dataset.gbBar), wrap = el.closest('[data-gb-scroll]'); if (!n) return;
     drag = { id: n.id, s: dayNum(n.start), e: dayNum(n.end), x: ev.clientX, sx: wrap.scrollLeft, px: Number(wrap.dataset.px), from: Number(wrap.dataset.from), edge: ev.target.dataset.edge || '', moved: false, delta: 0 }; ev.preventDefault();
   }
   function onMove(ev) {
+    if (card) return cardMove(ev);
     const c = ev.target.closest?.('[data-gb-chart]'); if (c) tip(c, ev); else document.querySelectorAll('.gb-tip:not([hidden])').forEach(t => { t.hidden = true; t.parentNode.classList.remove('on'); });
     if (!drag) return; const el = document.querySelector(`[data-gb-bar="${drag.id}"]`), wrap = document.querySelector('[data-gb-scroll="gantt"]'); if (!el || !wrap) return;
     const dx = ev.clientX - drag.x + wrap.scrollLeft - drag.sx; if (Math.abs(dx) > 4) drag.moved = true; if (!drag.moved) return;
     drag.delta = Math.round(dx / drag.px); const { s, e } = dragDates(drag, drag.delta); el.classList.add('drag'); el.style.left = `${(s - drag.from) * drag.px}px`; el.style.width = `${(e - s + 1) * drag.px}px`; el.dataset.tip = `${md(s)}〜${md(e)}`;
   }
   function onUp() {
+    if (card) return cardUp(true);
     if (!drag) return; const o = drag; drag = null; if (!o.moved) return; dragged = true; const n = find(o.id); if (!n || !o.delta) return render();
     const { s, e } = dragDates(o, o.delta); ui.undo = { id: n.id, start: n.start, end: n.end }; n.start = dayStr(s); n.end = dayStr(e); commit(`${md(s)}〜${md(e)} に変更しました`);
   }
@@ -597,8 +626,9 @@
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', e => { const el = e.target.closest?.('[data-gb]'); if (el && !el.disabled && A[el.dataset.gb]) { e.preventDefault(); A[el.dataset.gb](el.dataset); } });
     document.addEventListener('change', e => { if (e.target.id === 'gb-e-source') syncForm(); });
+    document.addEventListener('keydown', e => { const g = e.target.closest?.('[data-gb-grab]'), step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!g || !step) return; e.preventDefault(); const ids = cardIds(), i = ids.indexOf(g.dataset.gbGrab), j = i + step; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; const id = g.dataset.gbGrab; keepOrder(ids); commit(); document.querySelector(`[data-gb-grab="${id}"]`)?.focus(); });
     document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-gb-bar]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEdit(el.dataset.gbBar); } });
-    document.addEventListener('pointerdown', onDown); document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', () => { if (drag) { drag = null; render(); } });
+    document.addEventListener('pointerdown', onDown); document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', () => { if (card) return cardUp(false); if (drag) { drag = null; render(); } });
     document.addEventListener('click', e => { const el = e.target.closest?.('[data-gb-bar]'); if (el && !dragged) openEdit(el.dataset.gbBar); });
     document.addEventListener('scroll', e => { const k = e.target.dataset?.gbScroll; if (k === 'gantt') ui.ganttX = e.target.scrollLeft; else if (k === 'map') { ui.mapX = e.target.scrollLeft; ui.mapY = e.target.scrollTop; } }, true);
   }
