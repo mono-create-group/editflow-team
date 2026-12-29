@@ -141,6 +141,42 @@ test('目標の並び：次の期限が近い順。毎月の目標はその月�
   nodes.forEach(n=>{n.byHand=false;});assert.deepEqual(order(),['month','gate','a','b','far','nodate','act'],'日付順に戻る');
 });
 
+const FUTURE={id:'gbf_1',kind:'vision',ym:'2030-04',tod:'asa',createdAt:'2026-12-30T00:00:00Z',a:{where:'見本の家の2階',who:'一人',doing:'窓ぎわで本を読んでいる',see:'朝日が海に光っている',hear:'波の音',smell:'コーヒー',touch:'冷たい',taste:'',feel:'静かな安心\nここまで来た'},say:['毎朝 海を見ている','','私は落ち着いている'],wall:'見本の壁',plan:'見本の対策'};
+test('理想の未来：答えの言葉を変えずに文にし、文になっている答えには何も足さない',()=>{
+  assert.deepEqual([...L.storyLines(FUTURE)],['2030年4月の朝。','私は今 見本の家の2階にいる。','私は一人でいる。','窓ぎわで本を読んでいる。','朝日が海に光っている。','聞こえるのは 波の音。','コーヒーの匂いがする。','冷たい。','静かな安心。','ここまで来た。']);
+  assert.deepEqual([...L.storyLines({...FUTURE,story:'直した文。二つ目'})],['直した文。','二つ目。']);assert.deepEqual([...L.storyLines({a:{}})],[]);
+  for(const x of ['海の近く','家族の笑い','深い安心','コーヒーの匂い'])assert.equal(L.isSentence(x),false,x);
+  assert.equal(L.answered(FUTURE),9);assert.equal(L.parseYm('2030年13月'),'');assert.equal(L.futureLeft(FUTURE,day('2026-12-30')),'あと3年4か月');assert.equal(L.futureLeft(FUTURE,day('2031-01-01')),'');
+});
+test('理想の未来：アファメーションは日付で決まる1本。どの端末でも同じで、消した場面は出さない',()=>{
+  assert.deepEqual([...L.says(FUTURE)],['私は毎朝 海を見ている','私は落ち着いている']);assert.equal(L.isWish('暮らしたい'),true);assert.equal(L.isWish('暮らしている'),false);
+  const d=day('2027-01-01'),a=L.dailySay([FUTURE],d).t,b=L.dailySay([FUTURE],d+1).t;assert.notEqual(a,b);assert.equal(L.dailySay([FUTURE],d+2).t,a);
+  assert.equal(L.dailySay([{...FUTURE,deleted:true}],d),null);assert.equal(L.dailySay([],d),null);
+});
+test('理想の未来：ひたる時間は約2分で、最後まで順に進む',()=>{
+  const p=L.soakPlan(FUTURE),total=L.soakTotal(p);assert.ok(total>=100&&total<=125,String(total));assert.equal(L.soakPlan({a:{}}).length,0);
+  let last=-1;for(let t=0;t<total+1;t+=0.5){const i=L.soakAt(p,t).i;assert.ok(i===last||i===last+1);last=i;}assert.equal(last,p.length);
+});
+test('理想の未来：絵の文は本人と実在の人の顔を描かせない・書いていない問いは出さない',()=>{
+  const t=L.imagePrompt(FUTURE);assert.match(t,/本人の姿と顔は描かない/);assert.match(t,/特定の人に似せない/);assert.doesNotMatch(t,/味は/);assert.doesNotMatch(t,/undefined|null/);
+});
+test('理想の未来：目標の木・ガント・要注意・並びに混ざらない。目標が0件でも「未来」は開く',()=>{
+  const ix=L.buildIndex([sub(),FUTURE]);assert.equal(ix.live.length,1);assert.equal(ix.by.has('gbf_1'),false);
+  const page=(goalNodes,tab)=>{const c=load({S:{goalNodes,jobs:[]},_isOwner:()=>true,_teamCloudLoaded:true,today:()=>'2027-01-20',toast(){},save(){},render(){}});c.EditflowGoalBoard.ui.tab=tab;return c.EditflowGoalBoard.renderPage();};
+  assert.match(page([],'future'),/書きはじめる/);assert.doesNotMatch(page([],'future'),/数字を記録/);
+  const bad=JSON.parse(JSON.stringify(FUTURE));bad.a.where='<img src=x onerror=1>';const h=page([sub(),bad],'future');assert.doesNotMatch(h,/<img src=x/);assert.match(h,/&lt;img src=x/);
+  assert.match(page([sub(),FUTURE],'today'),/class="gb-say"/);assert.match(page([FUTURE],'today'),/目標がまだありません/);
+  for(const tab of ['map','gantt','review'])assert.doesNotMatch(page([sub(),FUTURE],tab),/見本の家/,tab);
+});
+test('理想の未来：壁と対策は一手として1つだけ入り、消した一手は押すまで戻さない',()=>{
+  const v=JSON.parse(JSON.stringify({...FUTURE,goalId:'gb_mp_sub'})),S={goalNodes:[sub(),v],jobs:[]};let n=0;
+  const c=load({S,today:()=>'2027-01-20',uid:()=>`u${n+=1}`,toast(){},save(){},render(){}}),acts=()=>S.goalNodes.filter(x=>x.kind==='action'&&!x.deleted),A=c.EditflowGoalBoard.actions;
+  A.pushMove({id:v.id});A.pushMove({id:v.id});assert.equal(acts().length,1);assert.equal(acts()[0].parentId,'gb_mp_sub');assert.equal(acts()[0].title,'見本の対策');assert.equal(acts()[0].end,'2027-01-26');
+  acts()[0].done=true;A.pushMove({id:v.id});assert.equal(acts().length,2);assert.equal(acts().filter(x=>!x.done).length,1);
+});
+test('理想の未来：絵の中身は共有の台帳に入れず、場面ごとの別の文書に置く',()=>{
+  assert.match(source,/collection\('shared'\)\.doc\(`goal_vision_\$\{id\}`\)/);assert.match(source,/now\.img = \{ at \};/);assert.match(source,/IMG_MAX = 700000/);
+});
 test('アプリへの登録',()=>{
   assert.match(html,/\{id:'goalboard',label:'目標管理'/);assert.match(html,/id:'mgmt',label:'経営',views:\['goalboard','bizboard'\]/);assert.match(html,/goalboard:\(\)=>window\.EditflowGoalBoard/);
   assert.match(html,/v==='bizboard'\|\|v==='goalboard'\)return false/,'オーナー以外は開けない');
