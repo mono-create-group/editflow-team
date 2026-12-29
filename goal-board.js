@@ -2,6 +2,7 @@
  *
  * 目標・KPI・施策を1本の木（S.goalNodes＝shared/mcapp で共有）で持ち、
  * 「今日」「KPIマップ」「ガント」「振り返り」は同じ木の見せ方を変えたもの。
+ * 「未来」は理想の未来の場面（kind:'vision'）。木には入れず、壁と対策だけを施策として木につなぐ。
  * 売上・入金・利益・納品本数の実績は、描く時に既存の台帳から計算する。金額の実績はここには保存しない。
  * オーナー専用（isViewAllowed）。
  */
@@ -72,7 +73,7 @@
   }
 
   function buildIndex(nodes) {
-    const live = (nodes || []).filter(n => n && n.id && !n.deleted && n.kind !== 'review');
+    const live = (nodes || []).filter(n => n && n.id && !n.deleted && n.kind !== 'review' && n.kind !== 'vision');
     const by = new Map(live.map(n => [n.id, n])), kids = new Map(), roots = [];
     const sort = list => list.sort((a, b) => (a.kind === 'action') - (b.kind === 'action') || (a.order || 0) - (b.order || 0) || text(a.end || '9').localeCompare(text(b.end || '9')) || text(a.createdAt).localeCompare(text(b.createdAt)));
     live.forEach(n => {
@@ -281,7 +282,67 @@
     { id: 'gb_sales_deliv', kind: 'kpi', parentId: 'gb_sales', title: '納品本数（月）', unit: '本', measure: 'month', source: 'delivered', biz: 'all', target: null, start: '2026-12-01', end: '2027-12-31', order: 1 },
   ];
 
-  const logic = { dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, recordState, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
+  /* ───────── 理想の未来（会長 2026-12-29「理想の未来を記入できるところを作成して」） ───────── */
+  // 未来の1場面＝{kind:'vision', ym:'2030-04', tod, a:{where…feel}, say:[…3], goalId, wall, plan, actId, story, img:{at}}
+  // 答えの言葉は変えない。名詞で終わる答えにだけ前後の言葉を足し、文になっている答えはそのまま出す。
+  const TOD = { asa: '朝', hiru: '昼', yugata: '夕方', yoru: '夜' };
+  const SENSES = [
+    { k: 'where', l: '場所', q: 'あなたは今 どこにいますか', ph: '例：海が見える家の2階' },
+    { k: 'who', l: '一緒にいる人', q: '誰と一緒にいますか', ph: '例：家族（一人なら「一人」）' },
+    { k: 'doing', l: 'していること', q: '今 何をしていますか', ph: '例：窓ぎわでコーヒーを飲んでいる' },
+    { k: 'see', l: '見える物', q: '目の前に 何が見えますか', ph: '例：朝日で光る海と白いカーテン' },
+    { k: 'hear', l: '音', q: '何が聞こえますか', ph: '例：波の音と子どもの笑い声' },
+    { k: 'smell', l: '匂い', q: 'どんな匂いがしますか', ph: '例：いれたてのコーヒー' },
+    { k: 'touch', l: '手ざわり', q: '手や肌に 何を感じますか', ph: '例：あたたかいカップ' },
+    { k: 'taste', l: '味', q: '口の中は どんな味ですか', ph: '例：少し苦いコーヒー' },
+    { k: 'feel', l: '気持ち', q: '心は どんな気持ちですか', ph: '例：静かな安心' },
+  ];
+  const noStop = s => text(s).replace(/[。．\s]+$/, '');
+  function isSentence(s) {
+    s = noStop(s); if (/[。！？!?\n]/.test(s)) return true; if (/(近く|遠く|多く|奥)$/.test(s)) return false;
+    return /る$|[一-龠][うくすむぶぐつ]$|[ぁ-ん][ただ]$|(です|ます)$|(しい|たい|ない|かい|よい|いい|ごい)$|[青赤白黒甘辛苦寒暑熱高低広近遠良深強弱軽重柔]い$/.test(s);
+  }
+  const splitLines = s => (text(s).match(/[^。！？!?\n]+[。！？!?]*/g) || []).map(x => x.trim()).filter(Boolean).map(x => /[。！？!?]$/.test(x) ? x : `${x}。`);
+  const WRAP = {
+    where: x => `私は今 ${x}にいる。`, who: x => /^(一人|ひとり|1人|自分だけ|自分一人)$/.test(x.normalize('NFKC')) ? '私は一人でいる。' : `一緒にいるのは ${x}。`, doing: x => `${x}。`,
+    see: x => `目の前に見えるのは ${x}。`, hear: x => `聞こえるのは ${x}。`, smell: x => `${x}${/(匂い|におい|臭い|香り|かおり)$/.test(x) ? '' : 'の匂い'}がする。`,
+    touch: x => `肌に感じるのは ${x}。`, taste: x => `口の中には ${x}${/味$/.test(x) ? '' : 'の味'}。`, feel: x => `今の気持ちは ${x}。`,
+  };
+  function parseYm(v) { const m = /^(\d{4})[-/.年](\d{1,2})/.exec(text(v).normalize('NFKC')); return m && +m[2] >= 1 && +m[2] <= 12 ? `${m[1]}-${m[2].padStart(2, '0')}` : ''; }
+  function futureWhen(v) { const ym = parseYm(v.ym), tod = TOD[v.tod] || ''; return ym ? `${+ym.slice(0, 4)}年${+ym.slice(5)}月${tod ? `の${tod}` : ''}` : tod; }
+  function futureLeft(v, day) {
+    const ym = parseYm(v.ym); if (!ym) return ''; const d = new Date(day * DAY), n = (+ym.slice(0, 4) - d.getUTCFullYear()) * 12 + (+ym.slice(5) - 1 - d.getUTCMonth());
+    return n < 0 ? '' : n === 0 ? '今月' : `あと${n >= 12 ? `${Math.floor(n / 12)}年` : ''}${n % 12 ? `${n % 12}か月` : ''}`;
+  }
+  // 答えから作る文（1文ずつの配列）
+  function autoLines(v) {
+    const w = futureWhen(v), out = w ? [`${w}。`] : [];
+    SENSES.forEach(({ k }) => { const x = text(v.a?.[k]); if (x) out.push(...(isSentence(x) ? splitLines(x) : [WRAP[k](noStop(x))])); });
+    return out;
+  }
+  const storyLines = v => text(v.story) ? splitLines(v.story) : autoLines(v);
+  const says = v => (v.say || []).map(noStop).filter(Boolean).map(x => /^(私|わたし|僕|ぼく|俺|おれ|自分)/.test(x) ? x : `私は${x}`);
+  const isWish = s => /(たい|たいです|つもり|予定|ように|だろう|はず)$/.test(noStop(s));
+  const answered = v => (futureWhen(v) ? 1 : 0) + SENSES.filter(s => text(v.a?.[s.k])).length;
+  const visionsOf = list => (list || []).filter(n => n && n.id && !n.deleted && n.kind === 'vision').sort((a, b) => text(a.createdAt).localeCompare(text(b.createdAt)) || text(a.id).localeCompare(text(b.id)));
+  // 日付だけで決まる今日の1本（どの端末でも同じ・記録は残さない）
+  function dailySay(list, day) { const all = visionsOf(list).flatMap(v => says(v).map(t => ({ id: v.id, t }))); return all.length ? all[((day % all.length) + all.length) % all.length] : null; }
+  // ChatGPT に貼る文。本人の目から見た景色にして、本人や実在の人の顔は描かせない
+  function imagePrompt(v) {
+    const a = v.a || {}, row = (l, x) => text(x) ? `${l}：${noStop(x).replace(/\s*\n\s*/g, ' ')}` : '', air = [['音', a.hear], ['匂い', a.smell], ['手ざわり', a.touch], ['味', a.taste]].filter(x => text(x[1])).map(([l, x]) => `${l}は${noStop(x).replace(/\s*\n\s*/g, ' ')}`).join(' / ');
+    const rows = [row('いつ', futureWhen(v)), row('場所', a.where), row('一緒にいる人', a.who), row('していること', a.doing), row('見える物', a.see), air ? `空気感：${air}（絵の中の物と光で感じさせる）` : '', row('気持ち', a.feel) && `${row('気持ち', a.feel)}（光と色で表す）`].filter(Boolean);
+    return ['次の場面を1枚の絵にしてください。', '', ...(rows.length > 1 || !text(v.story) ? rows : storyLines(v)), '', '・その場にいる本人の目から見た景色にする（本人の姿と顔は描かない）', '・ほかの人は後ろ姿か遠くに小さく（特定の人に似せない）', '・本物の写真のような質感で 横長 16:9', '・文字 ロゴ 透かしは入れない'].join('\n');
+  }
+  // ひたる時間：1文ずつの台本。全体で約2分になるように1文の長さを決める
+  function soakPlan(v) {
+    const body = [...storyLines(v).map(t => ({ t, k: 'line' })), ...says(v).map(t => ({ t: `${t}。`, k: 'say' }))]; if (!body.length) return [];
+    const sec = clamp(90 / body.length, 6, 14);
+    return [{ t: 'ゆっくり息を3回', sub: '文が消える間に その場を思い描きます', k: 'in', s: 14 }, ...body.map(x => ({ ...x, s: sec })), { t: 'この場所に 今いる', k: 'out', s: 16 }];
+  }
+  const soakTotal = plan => plan.reduce((a, x) => a + x.s, 0);
+  function soakAt(plan, sec) { let t = 0; for (let i = 0; i < plan.length; i += 1) { if (sec < t + plan[i].s) return { i, on: sec - t < plan[i].s * 0.68, from: t }; t += plan[i].s; } return { i: plan.length, on: false, from: t }; }
+
+  const logic = { isSentence, autoLines, storyLines, says, isWish, answered, visionsOf, dailySay, imagePrompt, soakPlan, soakTotal, soakAt, parseYm, futureWhen, futureLeft, dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, recordState, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
 
   /* ───────── アプリとのつなぎ ───────── */
   const nodes = () => { if (!Array.isArray(S.goalNodes)) S.goalNodes = []; return S.goalNodes; };
@@ -315,11 +376,11 @@
 
   /* ───────── 画面の状態（端末ごと） ───────── */
   const LS = 'ef_goal_board';
-  const ui = { tab: 'today', focus: 'all', zoom: 'month', collapsed: new Set(), ganttX: null, mapX: 0, mapY: 0, undo: null, chartAll: false, week: null };
+  const ui = { tab: 'today', focus: 'all', zoom: 'month', collapsed: new Set(), ganttX: null, mapX: 0, mapY: 0, undo: null, chartAll: false, week: null, vision: null };
   try { const o = JSON.parse(global.localStorage?.getItem(LS) || 'null'); if (o) { ui.tab = o.tab || ui.tab; ui.focus = o.focus || ui.focus; ui.zoom = o.zoom || ui.zoom; ui.collapsed = new Set(o.collapsed || []); } } catch (_) {}
   const keep = () => { try { global.localStorage?.setItem(LS, JSON.stringify({ tab: ui.tab, focus: ui.focus, zoom: ui.zoom, collapsed: [...ui.collapsed] })); } catch (_) {} };
 
-  const TABS = [['today', '今日', '<path d="M4 13l4 4L20 5"></path><path d="M20 12v7H4V5h9"></path>'], ['map', 'KPIマップ', '<rect x="3" y="9" width="6" height="6" rx="1"></rect><rect x="15" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 12h3M12 6h3M12 18h3M12 6v12"></path>'], ['gantt', 'ガント', '<path d="M4 4v16h16"></path><path d="M8 7h7M10 12h8M8 17h5"></path>'], ['review', '振り返り', '<path d="M5 4h14v16H5z"></path><path d="M8 9h8M8 13h8M8 17h4"></path>']];
+  const TABS = [['future', '未来', '<path d="M3 17h18"></path><path d="M7 17a5 5 0 0 1 10 0"></path><path d="M12 5v3M5.5 8.5l2 2M18.5 8.5l-2 2M7 20.5h10"></path>'], ['today', '今日', '<path d="M4 13l4 4L20 5"></path><path d="M20 12v7H4V5h9"></path>'], ['map', 'KPIマップ', '<rect x="3" y="9" width="6" height="6" rx="1"></rect><rect x="15" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 12h3M12 6h3M12 18h3M12 6v12"></path>'], ['gantt', 'ガント', '<path d="M4 4v16h16"></path><path d="M8 7h7M10 12h8M8 17h5"></path>'], ['review', '振り返り', '<path d="M5 4h14v16H5z"></path><path d="M8 9h8M8 13h8M8 17h4"></path>']];
   const icon = d => `<svg class="ref-tab-icon" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const chip = s => `<span class="gb-chip gb-s-${s}"><i aria-hidden="true">${STATUS[s].g}</i>${STATUS[s].l}</span>`;
   const bar = (ev, s) => `<span class="gb-bar gb-s-${s || ev.status}"><span style="width:${ev.kind === 'action' ? ev.pct : ev.barPct}%"></span>${ev.tickPct != null ? `<i style="left:${ev.tickPct}%" title="今日の計画の位置"></i>` : ''}</span>`;
@@ -341,12 +402,12 @@
     if (!TABS.some(t => t[0] === ui.tab)) ui.tab = 'today';
     const f = frame(), tab = TABS.find(t => t[0] === ui.tab), due = dueRecords(f).length;
     const nav = `<nav class="ref-global-tabs" aria-label="目標管理ページ"><div class="ref-primary-tabs">${TABS.map(([k, l, d]) => `<button type="button" aria-label="${l}" ${ui.tab === k ? 'aria-current="page"' : ''} data-gb="tab" data-v="${k}">${icon(d)}<span class="ref-tab-label" aria-hidden="true">${l}</span></button>`).join('')}</div></nav>`;
-    const empty = !f.ix.live.length;
-    const focus = f.ix.roots.length > 1 ? `<div class="gb-focus" role="group" aria-label="見る目標">${[['all', 'すべて'], ...f.ix.roots.map(r => [r.id, r.title])].map(([k, l]) => `<button type="button" aria-pressed="${ui.focus === k}" data-gb="focus" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : '';
+    const future = ui.tab === 'future', empty = !f.ix.live.length;
+    const focus = !future && f.ix.roots.length > 1 ? `<div class="gb-focus" role="group" aria-label="見る目標">${[['all', 'すべて'], ...f.ix.roots.map(r => [r.id, r.title])].map(([k, l]) => `<button type="button" aria-pressed="${ui.focus === k}" data-gb="focus" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>` : '';
     const hand = isByHand(f.ix.roots), sorter = ui.tab === 'today' && ui.focus === 'all' && f.ix.roots.filter(r => r.kind !== 'action').length > 1 ? `<div class="gb-seg gb-sort" role="group" aria-label="並び">${[['date', '日付順'], ['hand', '手動']].map(([k, l]) => `<button type="button" aria-pressed="${(k === 'hand') === hand}" data-gb="sort" data-v="${k}">${l}</button>`).join('')}</div>` : '';
-    const body = empty ? emptyView() : ui.tab === 'map' ? mapView(f) : ui.tab === 'gantt' ? ganttView(f) : ui.tab === 'review' ? reviewView(f) : todayView(f);
+    const body = future ? futureView(f) : empty ? `${ui.tab === 'today' ? sayBand(f) : ''}${emptyView()}` : ui.tab === 'map' ? mapView(f) : ui.tab === 'gantt' ? ganttView(f) : ui.tab === 'review' ? reviewView(f) : todayView(f);
     if (typeof queueMicrotask === 'function') queueMicrotask(afterRender);
-    return `<div id="goal-board" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="目標管理">${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>経営 › 目標管理</small><h2>${tab[1]}</h2></div><div class="ref-renderer-actions">${empty ? '' : `<button class="btn btn-g" data-gb="checkin">数字を記録${due ? `<b class="gb-count">${due}</b>` : ''}</button><button class="btn btn-p" data-gb="add">＋ 追加</button>`}</div></div>${empty ? '' : sorter ? `<div class="gb-top">${focus}${sorter}</div>` : focus}${body}</main></section></div>`;
+    return `<div id="goal-board" class="ref-owner-page"><section class="ref-workspace ref-renderer-workspace" aria-label="目標管理">${nav}<main class="ref-renderer-main"><div class="ref-renderer-heading"><div><small>経営 › 目標管理</small><h2>${future ? '理想の未来' : tab[1]}</h2></div><div class="ref-renderer-actions">${future ? (visions().length ? '<button class="btn btn-g" data-gb="write">＋ 別の場面</button>' : '') : empty ? '' : `<button class="btn btn-g" data-gb="checkin">数字を記録${due ? `<b class="gb-count">${due}</b>` : ''}</button><button class="btn btn-p" data-gb="add">＋ 追加</button>`}</div></div>${empty || future ? '' : sorter ? `<div class="gb-top">${focus}${sorter}</div>` : focus}${body}</main></section></div>`;
   }
 
   function emptyView() {
@@ -371,11 +432,44 @@
     const kgis = f.roots.filter(n => n.kind !== 'action'), moves = nextMoves(f.ix, f.evs, f.ctx, f.scope), al = alerts(f.ix, f.evs, f.scope), top = moves.slice(0, 3);
     const done = f.ix.live.filter(n => n.kind === 'action' && n.done && f.scope.has(n.id) && dayNum(n.doneAt) >= weekStart(f.ctx.today)).length;
     f.grab = kgis.length > 1 && ui.focus === 'all' && isByHand(f.ix.roots);
-    return `<div class="gb-kgis">${kgis.map(n => kgiCard(n, f)).join('')}</div>
+    return `${sayBand(f)}<div class="gb-kgis">${kgis.map(n => kgiCard(n, f)).join('')}</div>
       <div class="gb-two"><section class="gb-panel"><header><h3>今週の一手</h3>${done ? `<span>今週 ${done}件 完了</span>` : ''}<button type="button" class="gb-help" aria-label="選び方" title="遅れている KPI に効く・効果が大きい・手間が小さい・期限が近い順に3つ。星を付けると先頭に固定。">？</button></header>
         ${top.length ? `<ol class="gb-moves">${top.map(({ node: n, ev, why }) => `<li><button type="button" class="gb-check" data-gb="done" data-id="${n.id}" aria-label="${esc(n.title)}を完了にする"></button><button type="button" class="gb-move" data-gb="edit" data-id="${n.id}"><b>${esc(n.title)}</b><span>${esc([why, n.whenWhere].filter(Boolean).join('・'))}</span></button>${ev.end != null ? `<time class="${ev.daysLeft < 0 ? 'late' : ''}">${md(ev.end)}</time>` : ''}<button type="button" class="gb-star" aria-pressed="${!!n.pinned}" aria-label="先頭に固定" data-gb="pin" data-id="${n.id}">${n.pinned ? '★' : '☆'}</button></li>`).join('')}</ol>${moves.length > 3 ? `<button type="button" class="gb-link" data-gb="tab" data-v="gantt">ほか ${moves.length - 3}件をガントで見る</button>` : ''}` : `<p class="gb-none">今週動く施策がありません</p><button class="btn btn-g btn-sm" data-gb="add" data-kind="action">＋ 施策を足す</button>`}</section>
       <section class="gb-panel"><header><h3>要注意</h3></header>${al.length ? `<ul class="gb-alerts">${al.slice(0, 5).map(a => `<li><button type="button" data-gb="open" data-id="${a.id}"><b>${esc(a.t)}</b><span>${esc(a.why)}</span></button>${a.act === 'addAction' ? `<button type="button" class="btn btn-g btn-sm" data-gb="add" data-kind="action" data-parent="${a.id}">＋ 施策</button>` : ''}</li>`).join('')}</ul>${al.length > 5 ? `<p class="gb-none">ほか ${al.length - 5}件</p>` : ''}` : '<p class="gb-none">今はありません</p>'}</section></div>`;
   }
+
+  /* ── 理想の未来 ── */
+  const visions = () => visionsOf(nodes());
+  const curVision = () => { const list = visions(), v = list.find(x => x.id === ui.vision) || list[0] || null; ui.vision = v ? v.id : null; return v; };
+  const planMin = plan => `約${Math.max(1, Math.round(soakTotal(plan) / 60))}分`;
+  const goalsOf = ix => ix.live.filter(n => n.kind !== 'action');
+  function sayBand(f) {
+    const s = dailySay(nodes(), f.ctx.today); if (!s) return '';
+    return `<section class="gb-say" aria-label="今日のアファメーション"><p>${esc(s.t)}</p><button type="button" class="btn btn-g btn-sm" data-gb="soak" data-id="${s.id}">ひたる</button></section>`;
+  }
+  function linkPanel(v, f) {
+    const g = v.goalId ? f.ix.by.get(v.goalId) : null, a = v.actId ? f.ix.by.get(v.actId) : null, wall = text(v.wall), plan = text(v.plan), ev = g && f.evs.get(g.id);
+    const state = !plan ? '' : a && !a.done ? `<p class="gb-linked"><i aria-hidden="true">✓</i>今週の一手に入っています<button type="button" class="gb-link" data-gb="tab" data-v="today">今日で見る</button></p>`
+      : `<p class="gb-linked">${a ? `<i aria-hidden="true">✓</i>${a.doneAt ? `${md(dayNum(a.doneAt))} に` : ''}完了` : 'まだ今週の一手に入っていません'}<button type="button" class="btn btn-g btn-sm" data-gb="pushMove" data-id="${v.id}">${a ? 'もう一度 入れる' : '今週の一手に入れる'}</button></p>`;
+    return `<section class="gb-panel"><header><h3>今の自分とつなぐ</h3><button type="button" class="gb-link gb-end" data-gb="write" data-id="${v.id}" data-step="link">${g || wall || plan ? '直す' : '書く'}</button></header>
+      ${g || wall || plan ? `<dl class="gb-chain">${g ? `<div><dt>つながる目標</dt><dd><button type="button" class="gb-link" data-gb="open" data-id="${g.id}">${esc(g.title)}</button> ${chip(ev.status)}</dd></div>` : ''}${wall ? `<div><dt>一番の壁</dt><dd>${esc(wall)}</dd></div>` : ''}${plan ? `<div><dt>壁が出たら</dt><dd>${esc(plan)}</dd></div>` : ''}</dl>${state}` : '<p class="gb-none">一番の壁と 壁が出た時にやる事を決めます</p>'}</section>`;
+  }
+  function futureView(f) {
+    const list = visions(), v = curVision();
+    if (!v) return `<div class="gb-fstart"><h3>その未来に 今いるつもりで書く</h3><p>場所 音 匂い 気持ちを 1問ずつ聞きます。<br>途中で止めても残ります。</p><button class="btn btn-p" data-gb="write">書きはじめる</button></div>`;
+    const lines = storyLines(v), plan = soakPlan(v), left = futureLeft(v, f.ctx.today), total = SENSES.length + 1, n = answered(v), blank = [...(futureWhen(v) ? [] : [{ k: 'when', l: 'いつ' }]), ...SENSES.filter(s => !text(v.a?.[s.k]))], sayList = says(v);
+    const stale = text(v.story) && v.storyBase != null && v.storyBase !== autoLines(v).join('\n');
+    if (v.img && typeof queueMicrotask === 'function') queueMicrotask(() => loadImg(v));
+    return `${list.length > 1 ? `<div class="gb-focus" role="group" aria-label="見る場面">${list.map(x => `<button type="button" aria-pressed="${x.id === v.id}" data-gb="vision" data-id="${x.id}">${esc(visionName(x))}</button>`).join('')}</div>` : ''}
+      <article class="gb-story ${v.img ? 'has-img' : ''}">${v.img ? `<div class="gb-pic" data-gb-pic="${v.id}">${picHtml(v)}</div>` : ''}
+        <div class="gb-tale">${left ? `<small>${left}</small>` : ''}${lines.length ? `<div class="gb-lines">${lines.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : '<p class="gb-none">まだ1問も答えていません</p>'}
+        ${stale ? `<p class="gb-stale">文を直した後に 答えが変わりました<button type="button" class="gb-link" data-gb="autoStory" data-id="${v.id}">答えから作り直す</button></p>` : ''}
+        <div class="gb-acts">${plan.length ? `<button type="button" class="btn btn-p" data-gb="soak" data-id="${v.id}">ひたる（${planMin(plan)}）</button>` : ''}${lines.length ? `<button type="button" class="btn btn-g" data-gb="picture" data-id="${v.id}">${v.img ? '絵を替える' : '絵にする'}</button><button type="button" class="btn btn-g" data-gb="editStory" data-id="${v.id}">文を直す</button>` : ''}<button type="button" class="btn ${lines.length ? 'btn-g' : 'btn-p'}" data-gb="write" data-id="${v.id}">${n < total ? `続きを書く（${n}/${total}）` : '答えを直す'}</button></div>
+        ${blank.length && n ? `<div class="gb-blank"><span>まだの問い</span>${blank.map(s => `<button type="button" data-gb="write" data-id="${v.id}" data-step="${s.k}">${s.l}</button>`).join('')}</div>` : ''}</div></article>
+      <div class="gb-two gb-even"><section class="gb-panel"><header><h3>アファメーション</h3><button type="button" class="gb-link gb-end" data-gb="write" data-id="${v.id}" data-step="say">${sayList.length ? '直す' : '書く'}</button></header>${sayList.length ? `<ul class="gb-says">${sayList.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="gb-none">「私は〜している」と言い切る言葉を3本まで。毎日1本 「今日」の一番上に出ます</p>'}</section>${linkPanel(v, f)}</div>
+      <button type="button" class="gb-link gb-fdel" data-gb="delVision" data-id="${v.id}">この場面を削除</button>`;
+  }
+  const visionName = v => { const y = parseYm(v.ym), w = noStop(v.a?.where).split('\n')[0]; return [y ? `${+y.slice(0, 4)}年` : '', w.length > 14 ? `${w.slice(0, 14)}…` : w].filter(Boolean).join(' ') || '書きかけの場面'; };
 
   /* ── KPIマップ ── */
   function mapCard(n, f, hot) {
@@ -563,6 +657,124 @@
     if (next && !r.nextId && document.getElementById('gb-r-act')?.checked) { const s = Math.max(ui.week + 7, f.ctx.today), id = `gb${uid()}`; nodes().push({ id, kind: 'action', title: next, parentId, start: dayStr(s), end: dayStr(weekStart(s) + 6), impact: 3, effort: 2, owner: '会長', progress: 0, pinned: true, createdAt: today() }); r.nextId = id; }
     closeModal(); commit('振り返りを保存しました');
   }
+  /* ───────── 理想の未来：書く窓 ───────── */
+  // 入力は窓（body の上）の中だけで持つ。画面の描き直しが来ても、打っている文字は消えない。
+  const STEPS = [{ k: 'when', q: 'その未来は いつですか' }, ...SENSES, { k: 'say', q: 'その未来の自分を 言い切ってください' }, { k: 'link', q: '今の自分とつなぎます' }];
+  let wiz = null, wizWatch = null;
+  function openWrite(id, step) {
+    const old = id ? find(id) : null; if (id && !old) return;
+    const v = old || { id: `gbf_${uid()}`, kind: 'vision', createdAt: new Date().toISOString(), ym: '', tod: '', a: {}, say: [], goalId: '', wall: '', plan: '', actId: '' };
+    let i = STEPS.findIndex(s => s.k === step); if (i < 0) { i = old ? STEPS.findIndex(s => s.k === 'when' ? !futureWhen(v) : s.k === 'say' ? !says(v).length : s.k === 'link' ? !text(v.plan) : !text(v.a?.[s.k])) : 0; if (i < 0) i = 0; }
+    wiz = { id: v.id, fresh: old ? null : v, i, dirty: false, touched: false, link: false };
+    openModalLg(`<div class="mhdr"><div class="mtitle" id="gb-fw-t"></div><button type="button" class="mclose" data-gb="wizEnd" aria-label="保存して閉じる">✕</button></div><div class="gb-modal gb-fw" id="gb-fw"></div>`, 'gb-fw-ov'); drawStep();
+    if (!wizWatch) wizWatch = new MutationObserver(() => { if (wiz && !document.getElementById('gb-fw')) endWiz(); }); wizWatch.observe(document.body, { childList: true });   // 窓の外を押して閉じた時も、✕と同じに終える
+  }
+  function endWiz() { const v = wizNode(), kept = !!(v && wiz.touched), moved = kept && wiz.link && syncMove(v); wiz = null; wizWatch?.disconnect(); if (kept) commit(moved ? '保存しました。今週の一手に入れました' : '保存しました'); }
+  const wizNode = () => wiz && (find(wiz.id) || wiz.fresh);
+  function stepBody(s, v) {
+    if (s.k === 'when') { const y0 = new Date(todayNum() * DAY), ym = n => `${y0.getUTCFullYear() + n}-${String(y0.getUTCMonth() + 1).padStart(2, '0')}`;
+      return `<div class="gb-pick" role="group" aria-label="何年後">${[1, 3, 5, 10].map(n => `<button type="button" aria-pressed="${v.ym === ym(n)}" data-gb="fYear" data-v="${ym(n)}">${n}年後</button>`).join('')}</div><label class="gb-f"><span>年と月</span><input type="month" id="gb-f-ym" data-gb-f="ym" value="${esc(v.ym)}" placeholder="2030-04"></label><div class="gb-pick" role="group" aria-label="時間">${Object.entries(TOD).map(([k, l]) => `<button type="button" aria-pressed="${v.tod === k}" data-gb="fTod" data-v="${k}">${l}</button>`).join('')}</div>`; }
+    if (s.k === 'say') return `${[0, 1, 2].map(i => `<label class="gb-sayin"><span>私は</span><input data-gb-f="say" data-i="${i}" aria-label="アファメーション ${i + 1}" value="${esc(v.say?.[i])}" maxlength="60" placeholder="${['例：毎朝 海を見て暮らしている', '例：大切な人との時間を選べている', '例：仲間に仕事を任せている'][i]}"></label>`).join('')}<p class="gb-hint" id="gb-f-hint" aria-live="polite"></p>`;
+    if (s.k === 'link') { const goals = goalsOf(buildIndex(nodes())); return `${goals.length ? field('fgoal', 'つながる目標', `<select data-gb-f="goalId"><option value="">選んでください</option>${goals.map(g => `<option value="${g.id}" ${g.id === v.goalId ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}</select>`) : ''}${field('fwall', '一番の壁', `<input data-gb-f="wall" value="${esc(v.wall)}" maxlength="40" placeholder="例：忙しい日は後回しにする">`)}${field('fplan', '壁が出たら こうする', `<input data-gb-f="plan" value="${esc(v.plan)}" maxlength="80" placeholder="例：朝いちばんに10分だけ手をつける">`)}<p class="gb-hint" id="gb-f-hint" aria-live="polite"></p>`; }
+    return `<textarea data-gb-f="a" data-k="${s.k}" rows="4" aria-label="${s.q}" placeholder="${s.ph}">${esc(v.a?.[s.k])}</textarea>`;
+  }
+  function drawStep() {
+    const box = document.getElementById('gb-fw'), v = wizNode(); if (!box || !v) return; const s = STEPS[wiz.i], last = wiz.i === STEPS.length - 1;
+    document.getElementById('gb-fw-t').textContent = `${wiz.i + 1} / ${STEPS.length}`;
+    box.innerHTML = `<div class="gb-fbar" aria-hidden="true"><i style="width:${(wiz.i + 1) / STEPS.length * 100}%"></i></div><h3>${s.q}</h3>${stepBody(s, v)}<div class="gb-mfoot">${wiz.i ? '<button type="button" class="btn btn-g gb-back" data-gb="wizMove" data-v="-1">戻る</button>' : ''}<button type="button" class="btn btn-p" data-gb="${last ? 'wizEnd' : 'wizMove'}" data-v="1">${last ? 'できあがり' : '次へ'}</button></div>`;
+    hint(); box.querySelector('textarea,input:not([type=month]),select')?.focus({ preventScroll: true });
+  }
+  function hint() {
+    const el = document.getElementById('gb-f-hint'), v = wizNode(); if (!el || !v) return;
+    el.textContent = STEPS[wiz.i].k === 'say' ? ((v.say || []).some(isWish) ? '「〜したい」ではなく「〜している」と言い切ると 今の事になります' : '') : text(v.plan) && !text(v.goalId) && el.parentNode.querySelector('[data-gb-f="goalId"]') ? '目標を選ぶと「今週の一手」に入ります' : '';
+  }
+  // 打つたびに手元の S へ入れ、保存は 欄を出た時・次へ・閉じた時だけ（変換中に描き直さない・書き込みを増やさない）
+  function wizInput(el) {
+    const v = wizNode(), k = el.dataset.gbF; if (!v) return;
+    if (k === 'a') v.a = { ...(v.a || {}), [el.dataset.k]: el.value }; else if (k === 'say') { const s = [0, 1, 2].map(i => v.say?.[i] || ''); s[Number(el.dataset.i)] = el.value; v.say = s; } else if (k === 'ym') v.ym = parseYm(el.value); else { v[k] = el.value; wiz.link = true; }
+    wizTouch(); hint();
+  }
+  function wizTouch() {
+    if (wiz.fresh && !find(wiz.id)) { nodes().push(wiz.fresh); ui.vision = wiz.id; } wiz.fresh = null; wiz.dirty = wiz.touched = true;
+    setTimeout(() => { _modalDirty = false; }, 0);
+  }
+  function wizSave() { if (!wiz || !wiz.dirty) return; wiz.dirty = false; save(); render(); }
+  // 「壁が出たらこうする」を今週の一手（施策）にする。会長が消した一手は、押すまで作り直さない
+  function syncMove(v, force) {
+    const plan = noStop(v.plan), g = find(v.goalId), a = v.actId ? find(v.actId) : null; if (!plan || (!g && goalsOf(buildIndex(nodes())).length)) return false;
+    const data = { title: plan, parentId: g ? g.id : '', whenWhere: noStop(v.wall) ? `壁：${noStop(v.wall)}` : '' };
+    if (a && !a.done) { Object.assign(a, data); return true; }
+    if (!force && v.actId && !(a && a.title !== plan)) return false;
+    const t = todayNum(), id = `gb${uid()}`; nodes().push({ id, kind: 'action', ...data, start: dayStr(t), end: dayStr(t + 6), impact: 3, effort: 2, owner: '会長', progress: 0, pinned: true, createdAt: today() }); v.actId = id; return true;
+  }
+  function openStory(id) {
+    const v = find(id); if (!v) return;
+    openModalLg(`${mhead('文を直す')}<div class="gb-modal gb-fw"><textarea id="gb-f-story" rows="10" aria-label="物語の文">${esc(storyLines(v).join('\n'))}</textarea><div class="gb-mfoot">${text(v.story) ? `<button type="button" class="btn btn-g gb-back" data-gb="autoStory" data-id="${v.id}">答えから作り直す</button>` : ''}<button type="button" class="btn btn-p" data-gb="saveStory" data-id="${v.id}">保存</button></div></div>`);
+  }
+
+  /* ───────── 理想の未来：絵 ───────── */
+  // 絵の中身は共有の台帳（shared/mcapp・1件1MiBまで）に入れない。場面ごとに別の文書（shared/goal_vision_<id>）へ置く。
+  const pics = new Map(), IMG_MAX = 700000;
+  const picDoc = id => fbDb.collection('shared').doc(`goal_vision_${id}`);
+  const inTime = p => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), 20000); })]).finally(() => clearTimeout(t)); };
+  const picSrc = v => { const p = v.img && pics.get(v.id); return p && p.at === v.img.at && p.src || ''; };
+  function picHtml(v) { const p = pics.get(v.id), src = picSrc(v); return src ? `<img src="${src}" alt="${esc(visionName(v))}の絵">` : `<span>${p && p.at === v.img.at && p.err ? '絵を読み込めませんでした' : '絵を読み込み中'}</span>`; }
+  const okSrc = s => typeof s === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+  async function loadImg(v) {
+    const at = v.img?.at, had = pics.get(v.id); if (!at || (had && had.at === at && !had.err)) return; if (had?.err && Date.now() - had.when < 30000) return;
+    pics.set(v.id, { at });
+    try { const d = await inTime(picDoc(v.id).get()), src = d.exists ? d.data().data : ''; if (!okSrc(src)) throw new Error('no image'); pics.set(v.id, { at, src }); } catch (e) { console.warn('goal vision image:', e?.message || e); pics.set(v.id, { at, err: true, when: Date.now() }); }
+    const el = document.querySelector(`[data-gb-pic="${v.id}"]`); if (el) el.innerHTML = picHtml(v);
+  }
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file); let side = 1400, q = 0.85, out = '';
+    for (let i = 0; i < 8; i += 1) { const k = Math.min(1, side / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length <= IMG_MAX) break; if (q > 0.7) q -= 0.08; else side = Math.round(side * 0.8); }
+    bmp.close?.(); if (out.length > IMG_MAX) throw new Error('too big'); return out;
+  }
+  function openPicture(id) {
+    const v = find(id); if (!v) return;
+    openModalLg(`${mhead('絵にする')}<div class="gb-modal gb-fw" id="gb-fp" data-id="${v.id}"><ol class="gb-psteps"><li><b>文をコピー</b><textarea id="gb-f-prompt" rows="8" aria-label="ChatGPT に貼る文">${esc(imagePrompt(v))}</textarea><div class="gb-acts"><button type="button" class="btn btn-p" data-gb="copyPrompt">コピー</button><a class="btn btn-g" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT を開く</a></div></li><li><b>できた絵を貼る</b><label class="gb-drop" data-gb-drop><input type="file" accept="image/*" id="gb-f-file"><span id="gb-f-drop">ここで貼り付け（⌘V）か 押して選ぶ</span></label></li></ol>${v.img ? `<div class="gb-mfoot"><button type="button" class="btn btn-red" data-gb="delPicture" data-id="${v.id}">絵を外す</button></div>` : ''}</div>`);
+  }
+  let putting = false;
+  async function putPicture(file) {
+    const box = document.getElementById('gb-fp'), v = box && find(box.dataset.id), say = m => { const el = document.getElementById('gb-f-drop'); if (el) el.textContent = m; }; if (!v || putting) return;
+    if (!file || !/^image\//.test(file.type)) return say('絵のファイルではありません');
+    putting = true; say('保存しています');
+    try {
+      let src; try { src = await shrink(file); } catch (_) { return say('この絵は読めませんでした（PNG か JPEG で試してください）'); }
+      const at = Date.now(); await inTime(picDoc(v.id).set({ data: src, at, by: FB_USER?.uid || '' }));
+      const now = find(v.id); if (!now) return; now.img = { at }; pics.set(v.id, { at, src }); if (document.getElementById('gb-fp')) closeModal(); commit('絵を入れました');
+    } catch (e) { console.warn('goal vision image save:', e?.message || e); say('保存できませんでした。もう一度貼ってください'); } finally { putting = false; }
+  }
+  const dropPicture = v => { v.img = null; pics.delete(v.id); inTime(picDoc(v.id).delete()).catch(e => console.warn('goal vision image delete:', e?.message || e)); };
+
+  /* ───────── 理想の未来：ひたる時間 ───────── */
+  let soak = null;
+  function openSoak(id) {
+    const v = find(id), plan = v ? soakPlan(v) : []; if (!plan.length || soak) return; const el = document.createElement('div');
+    el.id = 'gb-soak'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'ひたる時間');
+    el.innerHTML = `<div class="gb-sbg" aria-hidden="true"></div><button type="button" class="gb-sx" data-gb="soakEnd" aria-label="終わる">✕</button><div class="gb-stext" aria-live="polite"><p></p><small></small></div><div class="gb-send" hidden>${text(v.plan) ? `<small>今日の一手</small><p>${esc(noStop(v.plan))}</p>` : '<p>おかえりなさい</p>'}<div><button type="button" data-gb="soakToday">「今日」へ</button><button type="button" data-gb="soakEnd">閉じる</button></div></div><div class="gb-sctl"><button type="button" data-gb="soakStep" data-v="-1" aria-label="前の文">‹</button><button type="button" data-gb="soakPause" id="gb-spause">一時停止</button><button type="button" data-gb="soakStep" data-v="1" aria-label="次の文">›</button></div><div class="gb-sbar" aria-hidden="true"><i></i></div>`;
+    document.body.appendChild(el); document.documentElement.classList.add('gb-soaking');
+    soak = { el, plan, total: soakTotal(plan), sec: 0, last: performance.now(), paused: false, i: -1, back: document.activeElement, timer: setInterval(tick, 100), id: v.id };
+    const bg = () => { const now = find(id), src = now && picSrc(now); if (soak && src) { soak.el.querySelector('.gb-sbg').style.backgroundImage = `url("${src}")`; soak.el.classList.add('has-img'); } }; if (v.img) { bg(); if (!picSrc(v)) loadImg(v).then(bg); }
+    document.addEventListener('keydown', soakKey, true); el.querySelector('#gb-spause').focus({ preventScroll: true }); wake(); tick();
+  }
+  async function wake() { try { const w = await navigator.wakeLock?.request('screen'); if (!soak) w?.release(); else soak.wake = w; } catch (_) { /* 使えない端末ではそのまま */ } }
+  function tick() {
+    if (!soak) return; const now = performance.now(), dt = (now - soak.last) / 1000; soak.last = now; if (!soak.paused && !document.hidden) soak.sec += Math.min(dt, 1);
+    const at = soakAt(soak.plan, soak.sec), box = soak.el.querySelector('.gb-stext'), s = soak.plan[at.i];
+    if (at.i !== soak.i) { soak.i = at.i; soak.el.querySelector('.gb-send').hidden = !!s; soak.el.querySelector('.gb-sctl').hidden = !s; box.hidden = !s; if (s) { box.className = `gb-stext k-${s.k}`; box.querySelector('p').textContent = s.t; box.querySelector('small').textContent = s.sub || ''; void box.offsetWidth; } else { clearInterval(soak.timer); soak.el.querySelector('.gb-send button').focus({ preventScroll: true }); } }
+    box.classList.toggle('on', at.on); soak.el.querySelector('.gb-sbar i').style.width = `${Math.min(100, soak.sec / soak.total * 100)}%`;
+  }
+  function soakStep(d) { if (!soak || soak.i >= soak.plan.length) return; const at = soakAt(soak.plan, soak.sec), i = d < 0 && soak.sec - at.from > 2 ? at.i : clamp(at.i + d, 0, soak.plan.length); soak.sec = soak.plan.slice(0, i).reduce((a, x) => a + x.s, 0); soak.i = -1; tick(); }
+  function soakPause() { if (!soak || soak.i >= soak.plan.length) return; soak.paused = !soak.paused; soak.el.classList.toggle('paused', soak.paused); document.getElementById('gb-spause').textContent = soak.paused ? 'つづける' : '一時停止'; }
+  function endSoak() { if (!soak) return; const o = soak; soak = null; clearInterval(o.timer); document.removeEventListener('keydown', soakKey, true); o.wake?.release?.().catch?.(() => {}); o.el.remove(); document.documentElement.classList.remove('gb-soaking'); if (o.back?.isConnected) o.back.focus({ preventScroll: true }); }
+  function soakKey(e) {
+    if (!soak) return; const on = e.target.closest?.('#gb-soak button');
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endSoak(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); soakStep(e.key === 'ArrowLeft' ? -1 : 1); } else if (e.key === ' ' && !on) { e.preventDefault(); soakPause(); }
+    else if (e.key === 'Tab') { const b = [...soak.el.querySelectorAll('button')].filter(x => x.offsetParent), i = b.indexOf(document.activeElement); if (!b.length) return; e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); }
+  }
+
   function insertTemplate() {
     TEMPLATE.forEach(t => { const n = nodes().find(x => x && x.id === t.id), c = JSON.parse(JSON.stringify(t)); if (n) Object.assign(n, { deleted: false }); else nodes().push({ createdAt: today(), logs: [], ...c }); });
     commit('入れました');
@@ -573,6 +785,17 @@
   function keepOrder(ids) { const pos = new Map(ids.map((id, i) => [id, i + 1])); buildIndex(nodes()).roots.forEach(n => { n.byHand = true; if (pos.has(n.id)) n.pos = pos.get(n.id); }); }
   const cardIds = () => [...document.querySelectorAll('[data-gb-card]')].map(el => el.dataset.gbCard);
   const A = {
+    write: d => openWrite(d.id, d.step), vision: d => { ui.vision = d.id; render(); },
+    wizMove: d => { if (!wiz) return; wizSave(); wiz.i = clamp(wiz.i + Number(d.v), 0, STEPS.length - 1); drawStep(); },
+    wizEnd: () => { closeModal(); endWiz(); },
+    fYear: d => { const v = wizNode(); if (!v) return; v.ym = d.v; wizTouch(); drawStep(); }, fTod: d => { const v = wizNode(); if (!v) return; v.tod = v.tod === d.v ? '' : d.v; wizTouch(); drawStep(); },
+    pushMove: d => { const v = find(d.id); if (!v) return; if (syncMove(v, true)) commit('今週の一手に入れました'); else openWrite(v.id, 'link'); },
+    editStory: d => openStory(d.id), autoStory: d => { const v = find(d.id); if (!v) return; v.story = ''; v.storyBase = null; closeModal(); commit('答えから作り直しました'); },
+    saveStory: d => { const v = find(d.id); if (!v) return; const auto = autoLines(v).join('\n'), s = splitLines(val('gb-f-story')).join('\n'); if (!s || s === auto) { v.story = ''; v.storyBase = null; } else { v.story = s; v.storyBase = auto; } closeModal(); commit('保存しました'); },
+    picture: d => openPicture(d.id), copyPrompt: async () => { const el = document.getElementById('gb-f-prompt'); try { await navigator.clipboard.writeText(el.value); toast('コピーしました'); } catch (_) { el.focus(); el.select(); toast('⌘C でコピーしてください', 'warn'); } },
+    delPicture: d => { const v = find(d.id); if (!v || !global.confirm('この絵を外しますか？元には戻せません。')) return; dropPicture(v); closeModal(); commit('絵を外しました'); },
+    delVision: d => { const v = find(d.id); if (!v || !global.confirm('この場面を削除しますか？\n「今週の一手」に入れた物は残ります。')) return; if (v.img) dropPicture(v); v.deleted = true; ui.vision = null; commit('削除しました'); },
+    soak: d => openSoak(d.id), soakEnd: endSoak, soakPause, soakStep: d => soakStep(Number(d.v)), soakToday: () => { endSoak(); ui.tab = 'today'; keep(); render(); },
     sort: d => { const roots = buildIndex(nodes()).roots; if ((d.v === 'hand') === isByHand(roots)) return; if (d.v === 'date') { roots.forEach(n => { n.byHand = false; }); return commit('日付順にしました'); } if (roots.every(n => num(n.pos) == null)) keepOrder(cardIds()); else roots.forEach(n => { n.byHand = true; }); commit('左上の点をつまんで動かせます'); },
     tab: d => { ui.tab = d.v; ui.ganttX = null; keep(); render(); }, focus: d => { ui.focus = d.v; ui.ganttX = null; ui.mapX = ui.mapY = 0; keep(); render(); }, zoom: d => { ui.zoom = d.v; ui.ganttX = null; keep(); render(); },
     fold: d => { ui.collapsed.has(d.id) ? ui.collapsed.delete(d.id) : ui.collapsed.add(d.id); keep(); render(); }, gotoday: () => { ui.ganttX = null; afterRender(); },
@@ -632,7 +855,11 @@
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', e => { const el = e.target.closest?.('[data-gb]'); if (el && !el.disabled && A[el.dataset.gb]) { e.preventDefault(); A[el.dataset.gb](el.dataset); } });
-    document.addEventListener('change', e => { if (e.target.id === 'gb-e-source') syncForm(); });
+    document.addEventListener('change', e => { if (e.target.id === 'gb-e-source') syncForm(); else if (e.target.id === 'gb-f-file') { putPicture(e.target.files?.[0]); e.target.value = ''; } else if (e.target.closest?.('#gb-fw')) wizSave(); });
+    document.addEventListener('input', e => { if (e.target.dataset?.gbF && e.target.closest('#gb-fw')) wizInput(e.target); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) wizSave(); });   // 書いている途中でアプリを切り替えても残す
+    document.addEventListener('paste', e => { if (!document.getElementById('gb-fp')) return; const it = [...(e.clipboardData?.items || [])].find(x => x.kind === 'file' && /^image\//.test(x.type)); if (it) { e.preventDefault(); putPicture(it.getAsFile()); } });
+    ['dragover', 'drop'].forEach(t => document.addEventListener(t, e => { if (!e.target.closest?.('[data-gb-drop]')) return; e.preventDefault(); if (t === 'drop') putPicture(e.dataTransfer?.files?.[0]); }));
     document.addEventListener('keydown', e => { const g = e.target.closest?.('[data-gb-grab]'), step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!g || !step) return; e.preventDefault(); const ids = cardIds(), i = ids.indexOf(g.dataset.gbGrab), j = i + step; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; const id = g.dataset.gbGrab; keepOrder(ids); commit(); document.querySelector(`[data-gb-grab="${id}"]`)?.focus(); });
     document.addEventListener('keydown', e => { const el = e.target.closest?.('[data-gb-bar]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEdit(el.dataset.gbBar); } });
     document.addEventListener('pointerdown', onDown); document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp); document.addEventListener('pointercancel', () => { if (card) return cardUp(false); if (drag) { drag = null; render(); } });
