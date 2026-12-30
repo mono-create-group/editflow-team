@@ -135,6 +135,16 @@
     return dayStr((list || []).filter(n => n.kind !== 'action' && n.measure !== 'month' && MONEY.has(n.source)).map(n => dayNum(n.end)).filter(d => d != null && d < e && d >= monthStart(e)).reduce((a, d) => Math.max(a, d + 1), monthStart(e)));
   }
 
+  // 繰り越し（会長 2026-12-30「6万円必要なところ10万円入ったとしたら…1/20までのやつに繰り越せる？」）：
+  // 同じ月の1つ前の期限で余った分を足す。不足は送らない。月末の目標は1か月ぜんぶを数えているので、もう一度は足さない（前の期限が数え始めより後になる）。
+  function carryIn(n, ix, ctx) {
+    const from = payStart(n); if (from == null) return { v: 0 };
+    const before = ix.live.filter(x => x.id !== n.id && x.kind !== 'action' && payStart(x) != null && x.source === n.source && (x.biz || 'all') === (n.biz || 'all') && num(x.target) != null && dayNum(x.end) < from && dayNum(x.end) >= monthStart(from));
+    if (!before.length) return { v: 0 };
+    const end = Math.max(...before.map(x => dayNum(x.end))), last = before.filter(x => dayNum(x.end) === end), got = last.map(x => current(x, ix, ctx).v);
+    return got.some(v => v == null) ? { v: 0 } : { v: Math.max(0, Math.max(...got) - last.reduce((a, x) => a + num(x.target), 0)), end };
+  }
+
   // 今の値。{v, d(記録日), loading}
   function current(n, ix, ctx, guard) {
     const day = refDay(n, ctx.today);
@@ -147,7 +157,8 @@
     if (AUTO.has(n.source)) {
       const [s, e] = countSpan(n, day); if (s == null || e == null) return { v: null };
       const v = ctx.auto(n.source, n.biz || 'all', s, e);
-      return v == null ? { v: null, loading: true } : { v, d: ctx.today };
+      if (v == null) return { v: null, loading: true };
+      const c = carryIn(n, ix, ctx); return { v: v + c.v, d: ctx.today, carry: c.v, carryEnd: c.end };
     }
     const logs = sortedLogs(n).filter(l => l.d <= ctx.today && (n.measure !== 'month' || monthStart(l.d) === monthStart(day)));
     const last = logs[logs.length - 1]; return last ? { v: last.v, d: last.d } : { v: null };
@@ -168,7 +179,7 @@
   function evaluate(n, ix, ctx) {
     if (n.kind === 'action') return evalAction(n, ix, ctx);
     const today = ctx.today, s = dayNum(n.start), e = dayNum(n.end), target = num(n.target), month = n.measure === 'month', pay = payStart(n) != null, cur = current(n, ix, ctx);
-    const out = { value: cur.v, target, start: s, end: e, daysLeft: e == null ? null : e - today, logDay: cur.d, expected: null, ratio: null, pct: 0, barPct: 0, tickPct: null, next: null, forecast: null, need: null, status: 'on', pay };
+    const out = { value: cur.v, target, start: s, end: e, daysLeft: e == null ? null : e - today, logDay: cur.d, expected: null, ratio: null, pct: 0, barPct: 0, tickPct: null, next: null, forecast: null, need: null, status: 'on', pay, carry: cur.carry || 0, carryEnd: cur.carryEnd };
     if (cur.loading) { out.status = 'loading'; return out; }
     if (target == null) { out.status = 'notarget'; return out; }
     const manual = !AUTO.has(n.source) && !CALC.has(n.source), booked = BOOKED.has(n.source), day = refDay(n, today), base = month ? 0 : (num(n.startValue) || 0);
@@ -450,10 +461,10 @@
   }
   function kgiCard(n, f) {
     const ev = f.evs.get(n.id), bn = bottleneck(n, f.ix, f.evs), nx = ev.next, u = n.unit, facts = [];
-    if (ev.pay) facts.push(['数える入金日', spanText(countSpan(n), f.ctx.today)]);
+    if (ev.pay) { facts.push(['数える入金日', spanText(countSpan(n), f.ctx.today)]); if (ev.carry) facts.push([`${near(ev.carryEnd, f.ctx.today)}からの余り`, `+${fmt(ev.carry, u)}`]); if (ev.status === 'done' && ev.value > ev.target) facts.push(['余り', fmt(ev.value - ev.target, u)]); }
     else if (nx && nx.d != null) facts.push([n.measure === 'month' ? `${new Date(nx.d * DAY).getUTCMonth() + 1}月の${nx.est ? '目安' : '目標'}` : nx.final ? `最終 ${mdy(nx.d, f.ctx.today)}` : `次の関門 ${mdy(nx.d, f.ctx.today)}`, fmt(nx.v, u, true)]);
     if (ev.forecast != null && ev.status !== 'done' && !BOOKED.has(n.source) && !ev.pay) facts.push(['このままだと', fmt(Math.round(ev.forecast), u, true)]);
-    if (ev.need) { const p = ev.need.perDay; facts.push(p == null ? ['あと', fmt(ev.need.gap, u, true)] : p >= 1 || u === '円' ? ['1日に必要', `+${fmt(Math.ceil(p), u, true)}`] : p * 7 >= 1 ? ['1週間に必要', `+${fmt(Math.ceil(p * 7), u, true)}`] : ['あと', fmt(ev.need.gap, u, true)]); }
+    if (ev.need) { const p = ev.need.perDay; facts.push(p == null ? ['あと', fmt(ev.need.gap, u, !ev.pay)] : p >= 1 || u === '円' ? ['1日に必要', `+${fmt(Math.ceil(p), u, true)}`] : p * 7 >= 1 ? ['1週間に必要', `+${fmt(Math.ceil(p * 7), u, true)}`] : ['あと', fmt(ev.need.gap, u, true)]); }
     if (nx && !nx.final) facts.push([`最終 ${mdy(ev.end, f.ctx.today)}`, fmt(ev.target, u, true)]);
     return `<article class="gb-kgi" data-gb-card="${n.id}"><header>${f.grab ? `<span class="gb-grab" role="button" tabindex="0" data-gb-grab="${n.id}" aria-label="${esc(n.title)}を並び替える（矢印キーでも動く）" title="つまんで動かす"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M3 3h.01M9 3h.01M3 9h.01M9 9h.01M3 15h.01M9 15h.01"></path></svg></span>` : ''}<button type="button" data-gb="open" data-id="${n.id}">${esc(n.title)}</button>${chip(ev.status, ev.label)}</header>
       <div class="gb-now"><strong>${fmt(ev.value, u)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, u, true)}</span>` : ''}</div>
@@ -615,7 +626,7 @@
   function openDetail(id) {
     const n = find(id); if (!n) return; if (n.kind === 'action') return openEdit(id);
     const f = frame(), ev = f.evs.get(id) || evaluate(n, f.ix, f.ctx), logs = sortedLogs(n).reverse(), nx = ev.next;
-    openModalLg(`${mhead(esc(n.title))}<div class="gb-modal"><div class="gb-now"><strong>${fmt(ev.value, n.unit)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, n.unit)}${nx.d != null ? `（${mdy(nx.d, f.ctx.today)}まで）` : ''}</span>` : ''}${chip(ev.status, ev.label)}</div>${ev.pay ? '' : chart(n, f)}${countedView(n, f)}
+    openModalLg(`${mhead(esc(n.title))}<div class="gb-modal"><div class="gb-now"><strong>${fmt(ev.value, n.unit)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, n.unit)}${nx.d != null ? `（${mdy(nx.d, f.ctx.today)}まで）` : ''}</span>` : ''}${chip(ev.status, ev.label)}</div>${ev.pay ? '' : chart(n, f)}${countedView(n, f)}${ev.carry ? `<p class="gb-src">${near(ev.carryEnd, f.ctx.today)} までの余り ${fmt(ev.carry, n.unit)} を足しています</p>` : ''}
       ${isManual(n) ? `<div class="gb-rec"><label class="gb-f"><span>${n.measure === 'month' ? '今月の合計' : '今の値'}</span><input id="gb-l-v" inputmode="decimal" placeholder="${ev.value == null ? '例：120' : fmt(ev.value, '')}"></label><label class="gb-f"><span>日付</span><input type="date" id="gb-l-d" value="${dayStr(f.ctx.today)}" max="${dayStr(f.ctx.today)}"></label><button class="btn btn-p" data-gb="log" data-id="${n.id}">記録</button></div>${logs.length ? `<details class="gb-logs"><summary>記録 ${logs.length}件</summary><table><tbody>${logs.map(l => `<tr><td>${dayStr(l.d)}</td><td>${fmt(l.v, n.unit)}</td><td><button type="button" class="gb-link" data-gb="delLog" data-id="${n.id}" data-v="${dayStr(l.d)}">消す</button></td></tr>`).join('')}</tbody></table></details>` : ''}` : `<p class="gb-src">${esc(SOURCES[n.source] || '')}${AUTO.has(n.source) ? `・${BIZ[n.biz || 'all']}から自動で計算` : ''}</p>`}
       ${ev.target != null && isRamp(n) && !(n.checkpoints || []).length ? '<p class="gb-src">途中の目標が無いので、目安は直線で引いています</p>' : ''}
       ${n.memo ? `<p class="gb-memo">${esc(n.memo)}</p>` : ''}
