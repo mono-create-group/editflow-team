@@ -197,10 +197,23 @@ test('入金の目標：数え始めの初期値は月の1日か、同じ月の�
   assert.equal(L.payFrom('2027-01-20',[g('2027-01-15',{source:''}),g('2027-01-16',{measure:'month'})]),'2027-01-01','入金と関係ない目標は見ない');assert.equal(L.payFrom('',[]),'');
   assert.equal(L.payFrom('2027-01-31',[g('2027-01-15'),g('2027-01-20')]),'2027-01-01','月末の目標は1か月ぜんぶ');assert.equal(L.payFrom('2027-02-28',[g('2027-02-15')]),'2027-02-01');
 });
+test('入金の目標：余りだけを同じ月の次の期限へ繰り越す。不足は送らず、二重にも足さない',()=>{
+  const g=(id,target,countFrom,end,o)=>({id,kind:'kgi',title:id,unit:'円',measure:'level',source:'sales',biz:'all',start:'2026-12-30',target,countFrom,end,...o}),at=(list,id)=>evalOf(list,id,'2026-12-30',payAuto);
+  const a=g('a',1000,'2027-01-01','2027-01-15'),b=g('b',5000,'2027-01-16','2027-01-20'),c=g('c',7000,'2027-01-21','2027-01-25'),all=[a,b,c];
+  assert.equal(at(all,'a').value,3000);assert.deepEqual([at(all,'b').value,at(all,'b').carry,at(all,'b').need.gap],[2400,2000,2600],'400円の入金と余り2000円');
+  assert.equal(at(all,'c').value,0,'足りなかった期限からは何も来ない');
+  assert.equal(at([a,{...b,target:900},c],'c').value,1500,'余りは順に次へ送る');
+  assert.equal(at([{...a,target:6000},b],'b').value,400,'前の期限が不足でも 次から引かない');
+  assert.equal(at([a,g('d',500,'2027-01-01','2027-01-15'),b],'b').carry,1500,'同じ期限が2つあれば 両方の必要額を引く');
+  const m=g('m',20000,'2027-01-01','2027-01-31');assert.deepEqual([at([a,b,m],'m').value,at([a,b,m],'m').carry],[10400,0],'月末の目標には二重に足さない');
+  assert.equal(at([g('dec',100,'2026-12-01','2026-12-31'),a],'a').carry,0,'月をまたいでは送らない');
+  assert.equal(at([a,{...b,biz:'edit'}],'b').carry,0,'事業が違えば送らない');assert.equal(at([{...a,countFrom:''},b],'b').carry,0);
+});
 test('入金の目標：カードと詳細に、何を数えたかが出る',()=>{
   const jobs=PAYDAYS.map(([paymentDate,unitPrice],i)=>({id:`j${i}`,status:'進行中',unitPrice,paymentDate})),nodes=[{id:'p1',kind:'kgi',title:'見本',unit:'円',measure:'level',source:'sales',biz:'all',target:6000,start:'2026-12-30',end:'2027-01-15',countFrom:'2027-01-01'},{id:'p2',kind:'kgi',title:'見本2',unit:'円',measure:'level',source:'sales',biz:'all',target:500,start:'2026-12-30',end:'2027-01-25',countFrom:'2027-01-20'}];let modal='';
   const c=load({S:{goalNodes:nodes,jobs},LEGACY_FINANCE_CORRECTION_WARNINGS:[],_isOwner:()=>true,_teamCloudLoaded:true,_ownerFinanceLedgersReady:()=>true,_withOwnerJobFinance:j=>j,jobMainIn:j=>j.unitPrice,jobBiz:()=>'edit',isJobPaid:()=>false,_profitSubcaseRows:j=>[{index:-1,inAmount:j.unitPrice,outAmount:0,paymentDate:j.paymentDate}],today:()=>'2026-12-30',openModalLg:h=>{modal=h;},toast(){},save(){},render(){}}),b=c.EditflowGoalBoard;
   b.ui.tab='today';const h=b.renderPage();assert.match(h,/数える入金日<\/dt><dd>1\/1〜1\/15/);assert.match(h,/¥3,000/);assert.doesNotMatch(h,/¥12,000/);
+  nodes[0].target=22704;assert.match(b.renderPage(),/<dt>あと<\/dt><dd>¥19,704</,'足りない額は丸めない');nodes[0].target=6000;
   b.actions.open({id:'p1'});assert.match(modal,/入金予定 2件/);assert.match(modal,/<td>1\/7<\/td><td>1件<\/td><td>¥1,000/);
   b.actions.open({id:'p2'});assert.match(modal,/入金予定は まだありません（次は 1\/31 の ¥7,000）/);
 });
