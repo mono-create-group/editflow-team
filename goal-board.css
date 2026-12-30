@@ -88,6 +88,7 @@
 .gb-modal{display:grid;gap:14px}.gb-f{display:block;min-width:0;margin:0}.gb-f>span{display:block;margin-bottom:4px;color:var(--t2);font-size:12px;font-weight:700}
 .gb-f2,.gb-f3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gb-f3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gb-only-action,.gb-only-goal:not(.gb-f2):not(.gb-f3){display:grid;gap:14px}#gb-form[data-kind=action] .gb-only-goal,#gb-form:not([data-kind=action]) .gb-only-action{display:none}
+#gb-form[data-kind=pay] .gb-f2.gb-only-goal{display:none}#gb-form[data-kind=pay] .gb-f3{grid-template-columns:minmax(0,1fr)}
 .gb-ck{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13px;font-weight:700}.gb-ck input{width:18px;height:18px;padding:0}
 .gb-modal summary{min-height:36px;cursor:pointer;font-size:13px;font-weight:700}.gb-kind{justify-self:start}
 .gb-mfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.gb-mfoot .btn-red{margin-right:auto}
