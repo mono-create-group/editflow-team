@@ -23,6 +23,7 @@
   const CALC = new Set(['sum', 'mul']);
   // 入金予定日で数える物は、月の途中でも先の予定まで入っている。日割りのペースでは見ない。
   const BOOKED = new Set(['sales', 'profit']);
+  const MONEY = new Set(['sales', 'paid', 'profit']);
   const BIZ = { all: '全事業', edit: '編集代行', haken: '編集者派遣', hp: 'HP制作', consult: 'AI顧問', tool: '自動化ツール' };
   const LEVEL3 = { 3: '大', 2: '中', 1: '小' };
   const STALE_DAYS = 10;
@@ -123,6 +124,17 @@
   // 見る日：期間の外なら、期間の端に寄せる（始まる前の月も、先に入っている予定が見えるように）
   function refDay(n, today) { const s = dayNum(n.start), e = dayNum(n.end); return clamp(today, s == null ? -Infinity : s, e == null ? Infinity : e); }
 
+  // 入金の目標（会長 2026-12-30）：入金日が countFrom〜期限 の物だけを数える。空なら今までどおり 始める日〜期限。
+  // 始める日は「動き始める日」なので、月末の入金が次の支払いの目標に混ざらないように分ける。
+  const payStart = n => n.measure !== 'month' && MONEY.has(n.source) ? dayNum(n.countFrom) : null;
+  const countSpan = (n, day) => n.measure === 'month' ? [monthStart(day), monthEnd(day)] : [payStart(n) ?? dayNum(n.start), dayNum(n.end)];
+  // 数え始めの初期値：同じ月に先の期限の入金の目標があれば その翌日・なければ その月の1日（二重に数えない）。
+  // 期限が月末の目標は 1か月ぜんぶを数える（会長 2026-12-30「今月末に設定しているやつは1か月含めてでいい」）
+  function payFrom(end, list) {
+    const e = dayNum(end); if (e == null) return ''; if (e === monthEnd(e)) return dayStr(monthStart(e));
+    return dayStr((list || []).filter(n => n.kind !== 'action' && n.measure !== 'month' && MONEY.has(n.source)).map(n => dayNum(n.end)).filter(d => d != null && d < e && d >= monthStart(e)).reduce((a, d) => Math.max(a, d + 1), monthStart(e)));
+  }
+
   // 今の値。{v, d(記録日), loading}
   function current(n, ix, ctx, guard) {
     const day = refDay(n, ctx.today);
@@ -133,9 +145,8 @@
       return { v: rows.reduce((a, r) => n.source === 'mul' ? a * r.v : a + r.v, n.source === 'mul' ? 1 : 0), d: Math.min(...rows.map(r => r.d == null ? ctx.today : r.d)) };
     }
     if (AUTO.has(n.source)) {
-      const s = dayNum(n.start), e = dayNum(n.end), month = n.measure === 'month';
-      if (!month && (s == null || e == null)) return { v: null };
-      const v = ctx.auto(n.source, n.biz || 'all', month ? monthStart(day) : s, month ? monthEnd(day) : e);
+      const [s, e] = countSpan(n, day); if (s == null || e == null) return { v: null };
+      const v = ctx.auto(n.source, n.biz || 'all', s, e);
       return v == null ? { v: null, loading: true } : { v, d: ctx.today };
     }
     const logs = sortedLogs(n).filter(l => l.d <= ctx.today && (n.measure !== 'month' || monthStart(l.d) === monthStart(day)));
@@ -156,8 +167,8 @@
 
   function evaluate(n, ix, ctx) {
     if (n.kind === 'action') return evalAction(n, ix, ctx);
-    const today = ctx.today, s = dayNum(n.start), e = dayNum(n.end), target = num(n.target), month = n.measure === 'month', cur = current(n, ix, ctx);
-    const out = { value: cur.v, target, start: s, end: e, daysLeft: e == null ? null : e - today, logDay: cur.d, expected: null, ratio: null, pct: 0, barPct: 0, tickPct: null, next: null, forecast: null, need: null, status: 'on' };
+    const today = ctx.today, s = dayNum(n.start), e = dayNum(n.end), target = num(n.target), month = n.measure === 'month', pay = payStart(n) != null, cur = current(n, ix, ctx);
+    const out = { value: cur.v, target, start: s, end: e, daysLeft: e == null ? null : e - today, logDay: cur.d, expected: null, ratio: null, pct: 0, barPct: 0, tickPct: null, next: null, forecast: null, need: null, status: 'on', pay };
     if (cur.loading) { out.status = 'loading'; return out; }
     if (target == null) { out.status = 'notarget'; return out; }
     const manual = !AUTO.has(n.source) && !CALC.has(n.source), booked = BOOKED.has(n.source), day = refDay(n, today), base = month ? 0 : (num(n.startValue) || 0);
@@ -171,18 +182,19 @@
       out.pct = target === base ? 100 : clamp((cur.v - base) / (target - base) * 100, 0, 100);
       out.barPct = !span ? 100 : clamp((cur.v - base) / span * 100, 0, 100);
     }
-    if (s != null && today < s) { out.status = 'future'; return out; }
+    if (s != null && today < s && !pay) { out.status = 'future'; return out; }
     if (cur.v == null) { out.status = 'norecord'; return out; }
     // 手の記録は、記録した日の計画と比べる（1週間前の数字を今日の計画と比べて「遅れ」にしない）
     const at = manual ? cur.d : day;
     const dim = monthEnd(day) - monthStart(day) + 1, dom = clamp(at, monthStart(day), monthEnd(day)) - monthStart(day) + 1;
-    if (month) out.expected = booked ? goal : goal * dom / dim;
+    if (pay) out.expected = goal;   // 決まった日にまとめて入る物なので、日割りの計画とは比べない
+    else if (month) out.expected = booked ? goal : goal * dom / dim;
     else out.expected = s != null && e != null ? planAt(n, at) : null;
-    if (out.expected != null && span && !(month && booked)) out.tickPct = clamp((out.expected - base) / span * 100, 0, 100);
+    if (out.expected != null && span && !pay && !(month && booked)) out.tickPct = clamp((out.expected - base) / span * 100, 0, 100);
     const reached = month ? cur.v >= goal : (target >= base ? cur.v >= target : cur.v <= target);
     out.ratio = out.expected == null ? null : (out.expected === base ? (cur.v >= base === target >= base || cur.v === base ? 1 : 0) : (cur.v - base) / (out.expected - base));
     // 着地の予測（次の関門の日の値）
-    if (reached) out.forecast = cur.v;
+    if (reached || pay) out.forecast = cur.v;
     else if (month) out.forecast = booked ? cur.v : dom >= 5 ? cur.v / dom * dim : null;
     else if (AUTO.has(n.source)) out.forecast = booked ? cur.v : s != null && today - s >= 6 ? cur.v + cur.v / (today - s + 1) * Math.max(0, out.next.d - today) : null;
     else if (manual && out.next.d != null) {
@@ -190,12 +202,13 @@
       if (first && last.d - first.d >= 6) out.forecast = last.v + (last.v - first.v) / (last.d - first.d) * Math.max(0, out.next.d - last.d);
     }
     const left = out.next.d == null ? null : out.next.d - today;
-    if (!reached) out.need = { gap: goal - cur.v, days: left, perDay: left > 0 && !booked ? (goal - cur.v) / left : null };
+    if (!reached) out.need = { gap: goal - cur.v, days: left, perDay: left > 0 && !booked && !pay ? (goal - cur.v) / left : null };
     if (reached) out.status = 'done';
     else if (manual && today - cur.d > STALE_DAYS && !(e != null && today > e)) out.status = 'stale';
     else if (e != null && today > e) out.status = 'late';
     else if (out.ratio == null) out.status = 'on';
-    else out.status = out.ratio >= 0.95 ? 'on' : out.ratio >= 0.7 ? 'watch' : 'late';
+    else out.status = out.ratio >= 0.95 && !pay ? 'on' : out.ratio >= 0.7 ? 'watch' : 'late';
+    if (pay && !(today > e)) out.label = reached ? '足りる' : '足りない';   // 予定の段階で「達成」と言わない
     return out;
   }
 
@@ -224,7 +237,7 @@
       const gap = pe && pe.ratio != null ? clamp(1 - pe.ratio, 0, 1) : 0.3;
       const due = ev.daysLeft == null ? 0 : ev.daysLeft < 0 ? 1.2 : ev.daysLeft <= 7 ? 0.6 : 0;
       const score = (n.pinned ? 100 : 0) + (0.2 + gap) * (num(n.impact) || 2) / (num(n.effort) || 2) + due;
-      const why = [ev.daysLeft != null && ev.daysLeft < 0 ? `${-ev.daysLeft}日超過` : '', bad ? `${p.title}が${STATUS[pe.status].l}` : p ? p.title : ''].filter(Boolean).join('・');
+      const why = [ev.daysLeft != null && ev.daysLeft < 0 ? `${-ev.daysLeft}日超過` : '', bad ? `${p.title}が${pe.label || STATUS[pe.status].l}` : p ? p.title : ''].filter(Boolean).join('・');
       return { node: n, ev, score, why };
     }).filter(Boolean).sort((a, b) => b.score - a.score || text(a.node.end || '9').localeCompare(text(b.node.end || '9')));
   }
@@ -239,7 +252,7 @@
         return;
       }
       const g = breakdownGap(n, ix); if (g && g.diff > 0) out.push({ id: n.id, w: 3, act: 'open', t: n.title, why: `内訳を全部達成しても ${fmt(g.diff, n.unit, true)} 足りない` });
-      if (['late', 'watch'].includes(ev.status) && !ix.descendants(n.id).some(c => c.kind === 'action' && !c.done) && !ix.descendants(n.id).some(c => c.kind !== 'action' && ['late', 'watch'].includes(evs.get(c.id).status))) out.push({ id: n.id, w: ev.status === 'late' ? 4 : 1, act: 'addAction', t: n.title, why: `${STATUS[ev.status].l}・施策がない` });
+      if (['late', 'watch'].includes(ev.status) && !ix.descendants(n.id).some(c => c.kind === 'action' && !c.done) && !ix.descendants(n.id).some(c => c.kind !== 'action' && ['late', 'watch'].includes(evs.get(c.id).status))) out.push({ id: n.id, w: ev.status === 'late' ? 4 : 1, act: 'addAction', t: n.title, why: `${ev.label || STATUS[ev.status].l}・施策がない` });
     });
     return out.sort((a, b) => b.w - a.w);
   }
@@ -342,7 +355,7 @@
   const soakTotal = plan => plan.reduce((a, x) => a + x.s, 0);
   function soakAt(plan, sec) { let t = 0; for (let i = 0; i < plan.length; i += 1) { if (sec < t + plan[i].s) return { i, on: sec - t < plan[i].s * 0.68, from: t }; t += plan[i].s; } return { i: plan.length, on: false, from: t }; }
 
-  const logic = { isSentence, autoLines, storyLines, says, isWish, answered, visionsOf, dailySay, imagePrompt, soakPlan, soakTotal, soakAt, parseYm, futureWhen, futureLeft, dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, recordState, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
+  const logic = { isSentence, autoLines, storyLines, says, isWish, answered, visionsOf, dailySay, imagePrompt, soakPlan, soakTotal, soakAt, parseYm, futureWhen, futureLeft, dayNum, dayStr, monthStart, monthEnd, weekStart, parseNum, fmt, parseCheckpoints, buildIndex, planAt, planDay, monthTarget, recordState, payFrom, current, evaluate, breakdownGap, bottleneck, sortRoots, nextMoves, alerts, layoutMap, esc, TEMPLATE, STATUS };
 
   /* ───────── アプリとのつなぎ ───────── */
   const nodes = () => { if (!Array.isArray(S.goalNodes)) S.goalNodes = []; return S.goalNodes; };
@@ -359,17 +372,25 @@
       const rows = _profitSubcaseRows(j), use = j.status === '完了' || rows.some(r => r.paymentDate), biz = jobBiz(j);
       return use ? rows.map(r => ({ biz, in: r.inAmount, out: r.outAmount, d: dayNum(r.paymentDate), paid: dayNum(r.index >= 0 ? j.subtasks[r.index]?.paidAt : isJobPaid(j) ? (j.paidAt || (j.subtasks || []).map(x => x.paidAt).filter(Boolean).sort().pop()) : '') })) : [];
     }); return sales; };
+    const pick = (source, biz, from, to) => salesRows().map(r => ({ d: source === 'paid' ? r.paid : r.d, v: source === 'profit' ? r.in - r.out : r.in, biz: r.biz })).filter(r => (biz === 'all' || r.biz === biz) && r.d != null && r.d >= from && r.d <= to);
     const unitRows = () => units || (units = global.EditflowOwnerPerformance.logic.completedWorkUnits(global.EditflowOwnerPerformance.logic.normalizeWorkUnits(PORTAL_JOBS, S.jobs, SELF_WID)).map(u => ({ biz: u.category === 'dispatch' ? 'haken' : 'edit', d: dayNum(u.completedDeliveryDate) })));
     return {
       today: todayNum(),
       auto(source, biz, from, to) {
         const key = `${source}|${biz}|${from}|${to}`; if (cache.has(key)) return cache.get(key);
-        let v = null; const inside = d => d != null && d >= from && d <= to, mine = r => biz === 'all' || r.biz === biz;
+        let v = null;
         try {
-          if (source === 'delivered') { if (_teamCloudLoaded && _ownerPerformanceSourcesReady()) v = unitRows().filter(r => mine(r) && inside(r.d)).length; }
-          else if (ready() && salesRows() && !LEGACY_FINANCE_CORRECTION_WARNINGS.length) v = salesRows().filter(r => mine(r) && inside(source === 'paid' ? r.paid : r.d)).reduce((a, r) => a + (source === 'profit' ? r.in - r.out : r.in), 0);
+          if (source === 'delivered') { if (_teamCloudLoaded && _ownerPerformanceSourcesReady()) v = unitRows().filter(r => (biz === 'all' || r.biz === biz) && r.d != null && r.d >= from && r.d <= to).length; }
+          else if (ready() && salesRows() && !LEGACY_FINANCE_CORRECTION_WARNINGS.length) v = pick(source, biz, from, to).reduce((a, r) => a + r.v, 0);
         } catch (e) { console.error('goal board auto value:', e); v = null; }
         cache.set(key, v); return v;
+      },
+      // 数えた入金を日ごとにまとめる。next＝その後の最初の入金日（台帳の読み込み前は null）
+      list(source, biz, from, to) {
+        if (!MONEY.has(source) || this.auto(source, biz, from, to) == null) return null;
+        const byDay = rows => { const m = new Map(); rows.forEach(r => { const o = m.get(r.d) || { d: r.d, n: 0, v: 0 }; o.n += 1; o.v += r.v; m.set(r.d, o); }); return [...m.values()].sort((a, b) => a.d - b.d); };
+        const days = byDay(pick(source, biz, from, to));
+        return { days, n: days.reduce((a, r) => a + r.n, 0), v: days.reduce((a, r) => a + r.v, 0), next: byDay(pick(source, biz, to + 1, Infinity))[0] || null };
       },
     };
   }
@@ -382,7 +403,7 @@
 
   const TABS = [['future', '未来', '<path d="M3 17h18"></path><path d="M7 17a5 5 0 0 1 10 0"></path><path d="M12 5v3M5.5 8.5l2 2M18.5 8.5l-2 2M7 20.5h10"></path>'], ['today', '今日', '<path d="M4 13l4 4L20 5"></path><path d="M20 12v7H4V5h9"></path>'], ['map', 'KPIマップ', '<rect x="3" y="9" width="6" height="6" rx="1"></rect><rect x="15" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 12h3M12 6h3M12 18h3M12 6v12"></path>'], ['gantt', 'ガント', '<path d="M4 4v16h16"></path><path d="M8 7h7M10 12h8M8 17h5"></path>'], ['review', '振り返り', '<path d="M5 4h14v16H5z"></path><path d="M8 9h8M8 13h8M8 17h4"></path>']];
   const icon = d => `<svg class="ref-tab-icon" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const chip = s => `<span class="gb-chip gb-s-${s}"><i aria-hidden="true">${STATUS[s].g}</i>${STATUS[s].l}</span>`;
+  const chip = (s, l) => `<span class="gb-chip gb-s-${s}"><i aria-hidden="true">${STATUS[s].g}</i>${l || STATUS[s].l}</span>`;
   const bar = (ev, s) => `<span class="gb-bar gb-s-${s || ev.status}"><span style="width:${ev.kind === 'action' ? ev.pct : ev.barPct}%"></span>${ev.tickPct != null ? `<i style="left:${ev.tickPct}%" title="今日の計画の位置"></i>` : ''}</span>`;
 
   function frame() {
@@ -416,13 +437,25 @@
   }
 
   /* ── 今日 ── */
+  // 近い日付は年を省く（カードの幅に収める）
+  const near = (d, ref) => Math.abs(d - ref) < 300 ? md(d) : mdy(d, ref);
+  const spanText = ([s, e], ref) => s === e ? near(s, ref) : `${near(s, ref)}〜${near(e, ref)}`;
+  // 何を数えた数字かを、日ごとに見せる
+  function countedView(n, f) {
+    if (!MONEY.has(n.source)) return ''; const [s, e] = countSpan(n, refDay(n, f.ctx.today)); if (s == null || e == null) return '';
+    const r = f.ctx.list(n.source, n.biz || 'all', s, e); if (!r) return '';
+    const what = n.source === 'paid' ? '入金済み' : '入金予定', span = spanText([s, e], f.ctx.today);
+    if (!r.n) return `<p class="gb-src">${span} の${what}は まだありません${r.next ? `（次は ${near(r.next.d, f.ctx.today)} の ${fmt(r.next.v, n.unit)}）` : ''}</p>`;
+    return `<details class="gb-logs" ${r.days.length <= 6 ? 'open' : ''}><summary>${span} の${what} ${r.n}件</summary><table><tbody>${r.days.map(x => `<tr><td>${near(x.d, f.ctx.today)}</td><td>${x.n}件</td><td>${fmt(x.v, n.unit)}</td></tr>`).join('')}</tbody></table></details>`;
+  }
   function kgiCard(n, f) {
     const ev = f.evs.get(n.id), bn = bottleneck(n, f.ix, f.evs), nx = ev.next, u = n.unit, facts = [];
-    if (nx && nx.d != null) facts.push([n.measure === 'month' ? `${new Date(nx.d * DAY).getUTCMonth() + 1}月の${nx.est ? '目安' : '目標'}` : nx.final ? `最終 ${mdy(nx.d, f.ctx.today)}` : `次の関門 ${mdy(nx.d, f.ctx.today)}`, fmt(nx.v, u, true)]);
-    if (ev.forecast != null && ev.status !== 'done' && !BOOKED.has(n.source)) facts.push(['このままだと', fmt(Math.round(ev.forecast), u, true)]);
+    if (ev.pay) facts.push(['数える入金日', spanText(countSpan(n), f.ctx.today)]);
+    else if (nx && nx.d != null) facts.push([n.measure === 'month' ? `${new Date(nx.d * DAY).getUTCMonth() + 1}月の${nx.est ? '目安' : '目標'}` : nx.final ? `最終 ${mdy(nx.d, f.ctx.today)}` : `次の関門 ${mdy(nx.d, f.ctx.today)}`, fmt(nx.v, u, true)]);
+    if (ev.forecast != null && ev.status !== 'done' && !BOOKED.has(n.source) && !ev.pay) facts.push(['このままだと', fmt(Math.round(ev.forecast), u, true)]);
     if (ev.need) { const p = ev.need.perDay; facts.push(p == null ? ['あと', fmt(ev.need.gap, u, true)] : p >= 1 || u === '円' ? ['1日に必要', `+${fmt(Math.ceil(p), u, true)}`] : p * 7 >= 1 ? ['1週間に必要', `+${fmt(Math.ceil(p * 7), u, true)}`] : ['あと', fmt(ev.need.gap, u, true)]); }
     if (nx && !nx.final) facts.push([`最終 ${mdy(ev.end, f.ctx.today)}`, fmt(ev.target, u, true)]);
-    return `<article class="gb-kgi" data-gb-card="${n.id}"><header>${f.grab ? `<span class="gb-grab" role="button" tabindex="0" data-gb-grab="${n.id}" aria-label="${esc(n.title)}を並び替える（矢印キーでも動く）" title="つまんで動かす"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M3 3h.01M9 3h.01M3 9h.01M9 9h.01M3 15h.01M9 15h.01"></path></svg></span>` : ''}<button type="button" data-gb="open" data-id="${n.id}">${esc(n.title)}</button>${chip(ev.status)}</header>
+    return `<article class="gb-kgi" data-gb-card="${n.id}"><header>${f.grab ? `<span class="gb-grab" role="button" tabindex="0" data-gb-grab="${n.id}" aria-label="${esc(n.title)}を並び替える（矢印キーでも動く）" title="つまんで動かす"><svg viewBox="0 0 12 18" aria-hidden="true"><path d="M3 3h.01M9 3h.01M3 9h.01M9 9h.01M3 15h.01M9 15h.01"></path></svg></span>` : ''}<button type="button" data-gb="open" data-id="${n.id}">${esc(n.title)}</button>${chip(ev.status, ev.label)}</header>
       <div class="gb-now"><strong>${fmt(ev.value, u)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, u, true)}</span>` : ''}</div>
       ${ev.target == null ? `<button type="button" class="gb-link" data-gb="edit" data-id="${n.id}">目標の数字を決める</button>` : bar(ev)}
       ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
@@ -511,7 +544,7 @@
       const ev = f.evs.get(n.id), s = dayNum(n.start), e = dayNum(n.end);
       if (s == null || e == null) return `<button type="button" class="gb-nodate" data-gb="edit" data-id="${n.id}" style="left:${X(f.ctx.today) + 8}px">日付を入れる</button>`;
       const l = X(Math.max(s, R.from)), w = Math.max(px, (Math.min(e, R.to) - Math.max(s, R.from) + 1) * px), span = `${md(s)}〜${md(e)}`;
-      const pd = n.kind !== 'action' && n.measure !== 'month' && ev.value != null ? planDay(n, ev.value) : null, gt = `${esc(n.title)} ${span}${pd != null ? `（計画の ${md(Math.floor(pd))} の位置）` : ''}`;
+      const pd = n.kind !== 'action' && n.measure !== 'month' && !ev.pay && ev.value != null ? planDay(n, ev.value) : null, gt = `${esc(n.title)} ${span}${pd != null ? `（計画の ${md(Math.floor(pd))} の位置）` : ''}`;
       if (n.kind !== 'action') return `<button type="button" class="gb-g gb-g-${n.kind} gb-s-${ev.status}" data-gb="open" data-id="${n.id}" style="left:${l}px;width:${w}px" title="${gt}" aria-label="${gt}">${pd != null ? `<span style="width:${clamp(X(pd) - l, 0, w)}px"></span>` : ''}</button>${(n.checkpoints || []).map(c => ({ d: dayNum(c.d), v: c.v })).filter(c => c.d != null && c.d >= R.from && c.d <= R.to).map(c => `<i class="gb-dia${ev.value != null && ev.value >= c.v ? ' ok' : ''}" style="left:${X(c.d) + px / 2}px" title="${md(c.d)}：${fmt(c.v, n.unit, true)}"></i>`).join('')}<i class="gb-dia end" style="left:${X(Math.min(e, R.to)) + px}px" title="${md(e)}：${fmt(num(n.target), n.unit, true)}"></i>`;
       const over = ev.status === 'late' ? `<i class="gb-over" style="left:${X(e + 1)}px;width:${Math.max(0, f.ctx.today - e) * px}px"></i>` : '';
       return `${over}<div class="gb-g gb-g-action gb-s-${ev.status}" role="button" tabindex="0" data-gb-bar="${n.id}" style="left:${l}px;width:${w}px" title="${esc(n.title)} ${span}" aria-label="${esc(n.title)} ${span} 進み${ev.pct}%"><span style="width:${ev.pct}%"></span>${w >= [...n.title].length * 11.5 + 18 ? `<em>${esc(n.title)}</em>` : ''}<b data-edge="l"></b><b data-edge="r"></b></div>`;
@@ -521,7 +554,7 @@
     const none = !rows.some(r => r.n.kind === 'action');
     return `<div class="gb-gtool"><div class="gb-seg" role="group" aria-label="表示の幅">${Object.entries(ZOOM).map(([k, [l]]) => `<button type="button" aria-pressed="${ui.zoom === k}" data-gb="zoom" data-v="${k}">${l}</button>`).join('')}</div><button type="button" class="btn btn-g btn-sm" data-gb="gotoday">今日へ</button>${ui.undo ? '<button type="button" class="btn btn-g btn-sm" data-gb="undo">元に戻す</button>' : ''}<span>${none ? '施策を足すと、ここに帯が並びます' : '帯をつかむと日付を動かせます'}</span></div>
       <div class="gb-gantt" data-gb-scroll="gantt" data-from="${R.from}" data-px="${px}" data-today="${X(f.ctx.today)}"><div class="gb-ginner" style="--w:${W}px"><div class="gb-ghead"><div class="gb-gl">目標・施策</div><div class="gb-gt">${months.join('')}${weeks.join('')}</div></div>
-      <div class="gb-gbody">${rows.map(({ n, depth }) => { const ev = f.evs.get(n.id), kids = f.ix.children(n.id).length; return `<div class="gb-grow gb-k-${n.kind}"><div class="gb-gl" style="--d:${Math.min(depth, 4)}">${kids ? `<button type="button" class="gb-tw" data-gb="fold" data-id="${n.id}" aria-expanded="${!ui.collapsed.has(n.id)}" aria-label="${ui.collapsed.has(n.id) ? '開く' : 'たたむ'}">${ui.collapsed.has(n.id) ? '▸' : '▾'}</button>` : '<span class="gb-tw"></span>'}<button type="button" class="gb-gn" data-gb="${n.kind === 'action' ? 'edit' : 'open'}" data-id="${n.id}">${esc(n.title)}</button><i class="gb-dot gb-s-${ev.status}" title="${STATUS[ev.status].l}">${STATUS[ev.status].g}</i></div><div class="gb-gt">${barOf(n)}</div></div>`; }).join('')}
+      <div class="gb-gbody">${rows.map(({ n, depth }) => { const ev = f.evs.get(n.id), kids = f.ix.children(n.id).length; return `<div class="gb-grow gb-k-${n.kind}"><div class="gb-gl" style="--d:${Math.min(depth, 4)}">${kids ? `<button type="button" class="gb-tw" data-gb="fold" data-id="${n.id}" aria-expanded="${!ui.collapsed.has(n.id)}" aria-label="${ui.collapsed.has(n.id) ? '開く' : 'たたむ'}">${ui.collapsed.has(n.id) ? '▸' : '▾'}</button>` : '<span class="gb-tw"></span>'}<button type="button" class="gb-gn" data-gb="${n.kind === 'action' ? 'edit' : 'open'}" data-id="${n.id}">${esc(n.title)}</button><i class="gb-dot gb-s-${ev.status}" title="${ev.label || STATUS[ev.status].l}">${STATUS[ev.status].g}</i></div><div class="gb-gt">${barOf(n)}</div></div>`; }).join('')}
       <div class="gb-under"><div class="gb-lines">${lines.join('')}</div><i class="gb-today" style="left:${X(f.ctx.today) + px / 2}px"><b>今日</b></i><svg width="${W}" height="${rows.length * ROW}" aria-hidden="true"><defs><marker id="gb-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 6 3 0 6z"></path></marker><marker id="gb-arrow-bad" class="bad" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 6 3 0 6z"></path></marker></defs>${deps}</svg></div></div></div></div>`;
   }
 
@@ -582,7 +615,7 @@
   function openDetail(id) {
     const n = find(id); if (!n) return; if (n.kind === 'action') return openEdit(id);
     const f = frame(), ev = f.evs.get(id) || evaluate(n, f.ix, f.ctx), logs = sortedLogs(n).reverse(), nx = ev.next;
-    openModalLg(`${mhead(esc(n.title))}<div class="gb-modal"><div class="gb-now"><strong>${fmt(ev.value, n.unit)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, n.unit)}${nx.d != null ? `（${mdy(nx.d, f.ctx.today)}まで）` : ''}</span>` : ''}${chip(ev.status)}</div>${chart(n, f)}
+    openModalLg(`${mhead(esc(n.title))}<div class="gb-modal"><div class="gb-now"><strong>${fmt(ev.value, n.unit)}</strong>${nx && nx.v != null ? `<span>／ ${nx.est ? '目安 ' : ''}${fmt(nx.v, n.unit)}${nx.d != null ? `（${mdy(nx.d, f.ctx.today)}まで）` : ''}</span>` : ''}${chip(ev.status, ev.label)}</div>${ev.pay ? '' : chart(n, f)}${countedView(n, f)}
       ${isManual(n) ? `<div class="gb-rec"><label class="gb-f"><span>${n.measure === 'month' ? '今月の合計' : '今の値'}</span><input id="gb-l-v" inputmode="decimal" placeholder="${ev.value == null ? '例：120' : fmt(ev.value, '')}"></label><label class="gb-f"><span>日付</span><input type="date" id="gb-l-d" value="${dayStr(f.ctx.today)}" max="${dayStr(f.ctx.today)}"></label><button class="btn btn-p" data-gb="log" data-id="${n.id}">記録</button></div>${logs.length ? `<details class="gb-logs"><summary>記録 ${logs.length}件</summary><table><tbody>${logs.map(l => `<tr><td>${dayStr(l.d)}</td><td>${fmt(l.v, n.unit)}</td><td><button type="button" class="gb-link" data-gb="delLog" data-id="${n.id}" data-v="${dayStr(l.d)}">消す</button></td></tr>`).join('')}</tbody></table></details>` : ''}` : `<p class="gb-src">${esc(SOURCES[n.source] || '')}${AUTO.has(n.source) ? `・${BIZ[n.biz || 'all']}から自動で計算` : ''}</p>`}
       ${ev.target != null && isRamp(n) && !(n.checkpoints || []).length ? '<p class="gb-src">途中の目標が無いので、目安は直線で引いています</p>' : ''}
       ${n.memo ? `<p class="gb-memo">${esc(n.memo)}</p>` : ''}
@@ -596,15 +629,16 @@
     const ix = buildIndex(nodes()), t = todayNum(), parent = ix.by.get(n ? n.parentId : preset.parentId), kind = n?.kind || preset.kind || (parent ? 'kpi' : ix.roots.length ? 'kpi' : 'kgi');
     const bad = n ? new Set([n.id, ...ix.descendants(n.id).map(x => x.id)]) : new Set(), v = { start: parent?.start && kind !== 'action' ? parent.start : dayStr(t), end: kind === 'action' ? dayStr(t + 6) : parent?.end || `${new Date(t * DAY).getUTCFullYear() + (new Date(t * DAY).getUTCMonth() > 8 ? 1 : 0)}-12-31`, unit: parent?.unit || '円', source: '', measure: 'level', biz: 'all', impact: 2, effort: 2, owner: '会長', ...(n || {}) };
     const parents = ix.live.filter(x => x.kind !== 'action' && !bad.has(x.id)), actions = ix.live.filter(x => x.kind === 'action' && !bad.has(x.id));
-    const kinds = { kgi: '目標', kpi: 'KPI', action: '施策' };
-    openModalLg(`${mhead(n ? `${kinds[kind]}を編集` : '追加')}<div class="gb-modal" id="gb-form" data-id="${n ? n.id : ''}" data-kind="${kind}">
+    const kinds = { kgi: '目標', pay: '入金', kpi: 'KPI', action: '施策' };
+    openModalLg(`${mhead(n ? `${kinds[kind]}を編集` : '追加')}<div class="gb-modal" id="gb-form" data-id="${n ? n.id : ''}" data-kind="${kind}" data-end="${esc(v.end)}">
       ${n ? '' : `<div class="gb-seg gb-kind" role="group" aria-label="種類">${Object.entries(kinds).map(([k, l]) => `<button type="button" aria-pressed="${k === kind}" data-gb="kind" data-v="${k}">${l}</button>`).join('')}</div>`}
       ${field('title', '名前', `<input id="gb-e-title" value="${esc(v.title)}" placeholder="例：登録者 1万人" maxlength="80">`)}
       ${field('parent', 'どれに効く？', `<select id="gb-e-parent"><option value="">なし</option>${parents.map(p => `<option value="${p.id}" ${p.id === (n ? n.parentId : preset.parentId) ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select>`)}
       <div class="gb-f2 gb-only-goal">${field('source', '数字の取り方', `<select id="gb-e-source">${opts(SOURCES, v.source)}</select>`)}${field('biz', '事業', `<select id="gb-e-biz">${opts(BIZ, v.biz)}</select>`)}${field('measure', '測り方', `<select id="gb-e-measure">${opts({ level: '期限までに届く', month: '毎月の合計' }, v.measure)}</select>`)}</div>
       <div class="gb-f3 gb-only-goal">${field('target', '目標', `<input id="gb-e-target" inputmode="decimal" value="${n?.target ?? ''}" placeholder="例：1万">`)}${field('unit', '単位', `<input id="gb-e-unit" value="${esc(v.unit)}" list="gb-units" maxlength="8"><datalist id="gb-units"><option>円</option><option>人</option><option>回</option><option>本</option><option>件</option><option>%</option></datalist>`)}${field('sv', '始めの値', `<input id="gb-e-sv" inputmode="decimal" value="${n?.startValue ?? ''}" placeholder="0">`)}</div>
-      <div class="gb-f2">${field('start', '始める日', `<input type="date" id="gb-e-start" value="${esc(v.start)}">`)}${field('end', '期限', `<input type="date" id="gb-e-end" value="${esc(v.end)}">`)}</div>
-      <div class="gb-only-goal"><details ${(v.checkpoints || []).length ? 'open' : ''}><summary>途中の目標</summary><textarea id="gb-e-cp" rows="4" placeholder="2027-04-01 300&#10;2027-07-01 1000">${esc((v.checkpoints || []).map(c => `${c.d} ${c.v}`).join('\n'))}</textarea></details></div>
+      <div class="gb-f2">${field('start', '始める日', `<input type="date" id="gb-e-start" value="${esc(v.start)}">`)}${field('end', '期限', `<input type="date" id="gb-e-end" value="${esc(v.end)}">`)}${field('cf', '数え始める入金日', `<input type="date" id="gb-e-cf" value="${esc(v.countFrom)}">`)}</div>
+      <p class="gb-src" id="gb-e-count" aria-live="polite" hidden></p>
+      <div class="gb-only-goal" id="gb-w-cp"><details ${(v.checkpoints || []).length ? 'open' : ''}><summary>途中の目標</summary><textarea id="gb-e-cp" rows="4" placeholder="2027-04-01 300&#10;2027-07-01 1000">${esc((v.checkpoints || []).map(c => `${c.d} ${c.v}`).join('\n'))}</textarea></details></div>
       <div class="gb-only-action"><div class="gb-f3">${field('impact', '効果', `<select id="gb-e-impact">${opts(LEVEL3, v.impact)}</select>`)}${field('effort', '手間', `<select id="gb-e-effort">${opts(LEVEL3, v.effort)}</select>`)}${field('owner', '担当', `<input id="gb-e-owner" value="${esc(v.owner)}" list="gb-owners" maxlength="20"><datalist id="gb-owners"><option>会長</option><option>AI</option><option>編集チーム</option></datalist>`)}</div>
       ${field('ww', 'いつ・どこで', `<input id="gb-e-ww" value="${esc(v.whenWhere)}" placeholder="例：毎朝9時・机で" maxlength="60">`)}
       <div class="gb-f2">${field('dep', '先に終える施策', `<select id="gb-e-dep"><option value="">なし</option>${actions.map(a => `<option value="${a.id}" ${a.id === v.dependsOn ? 'selected' : ''}>${esc(a.title)}</option>`).join('')}</select>`)}${field('prog', '進み（%）', `<input type="number" id="gb-e-prog" min="0" max="100" step="5" value="${n ? clamp(num(n.progress) || 0, 0, 100) : 0}">`)}</div>
@@ -617,13 +651,32 @@
   // 種類・取り方に合わせて、要らない欄を隠す
   function syncForm() {
     const form = document.getElementById('gb-form'); if (!form) return; const src = document.getElementById('gb-e-source')?.value || '', show = (id, on) => { const el = document.getElementById(`gb-w-${id}`); if (el) el.hidden = !on; };
-    show('biz', AUTO.has(src)); show('parent', form.dataset.kind !== 'kgi');
-    const ti = document.getElementById('gb-e-title'); if (ti) ti.placeholder = { kgi: '例：登録者 1万人', kpi: '例：週の投稿本数', action: '例：ショートを毎日1本 投稿' }[form.dataset.kind] || '';
+    const kind = form.dataset.kind, pay = kind === 'pay', money = kind !== 'action' && MONEY.has(src) && val('gb-e-measure') !== 'month', name = (id, t) => { const el = document.querySelector(`#gb-w-${id}>span`); if (el) el.textContent = t; };
+    // 入金＝金額と日付だけ。ほかの欄は決まった値のまま隠す（あとから「編集」で全部出る）
+    show('biz', AUTO.has(src) && !pay); show('parent', kind !== 'kgi' && !pay); ['source', 'measure', 'unit', 'sv', 'start', 'cp'].forEach(id => show(id, !pay)); show('cf', money);
+    name('target', pay ? 'いくら必要？' : '目標'); name('end', pay ? 'いつまでに？' : '期限');
+    const ti = document.getElementById('gb-e-title'), s = dayNum(val('gb-e-cf')) ?? dayNum(val('gb-e-start')), e = dayNum(val('gb-e-end')), out = document.getElementById('gb-e-count');
+    if (ti) ti.placeholder = pay ? `空なら「${e == null ? '1/15' : md(e)}までの入金」` : { kgi: '例：登録者 1万人', kpi: '例：週の投稿本数', action: '例：ショートを毎日1本 投稿' }[kind] || '';
+    const r = out && money && s != null && e != null && s <= e ? makeCtx().list(src, val('gb-e-biz') || 'all', s, e) : null;
+    if (out) { out.hidden = !r; out.textContent = r ? `${spanText([s, e], todayNum())} の${src === 'paid' ? '入金済み' : src === 'profit' ? '利益' : '入金予定'}：${fmt(r.v, '円')}（${r.n}件）` : ''; }
+  }
+  function setPay(form, on) {
+    if (on === (form.dataset.pay === '1')) return; form.dataset.pay = on ? '1' : ''; form.dataset.cf = '';
+    const set = (id, x) => { document.getElementById(id).value = x; }; set('gb-e-source', on ? 'sales' : ''); set('gb-e-biz', 'all'); set('gb-e-measure', 'level'); set('gb-e-cf', '');
+    if (on) { set('gb-e-unit', '円'); set('gb-e-sv', ''); set('gb-e-cp', ''); set('gb-e-start', dayStr(todayNum())); set('gb-e-end', ''); } else if (form.dataset.kind !== 'action') set('gb-e-end', form.dataset.end);
+  }
+  // 入金の目標は、期限を選んだら 数え始めの日も入れる（自分で変えた後は触らない）
+  function formChange(el) {
+    const form = document.getElementById('gb-form'), cf = document.getElementById('gb-e-cf'); if (!form) return;
+    if (el === cf) form.dataset.cf = 'hand'; else if (el.id === 'gb-e-end' && form.dataset.kind === 'pay' && form.dataset.cf !== 'hand') cf.value = payFrom(el.value, buildIndex(nodes()).live);
+    syncForm();
   }
   const val = id => document.getElementById(id)?.value ?? '';
   function saveNode() {
-    const form = document.getElementById('gb-form'); if (!form) return; const id = form.dataset.id, kind = form.dataset.kind, err = m => { const el = document.getElementById('gb-e-err'); el.textContent = m; el.hidden = false; };
-    const title = text(val('gb-e-title')), start = val('gb-e-start'), end = val('gb-e-end'); if (!title) return err('名前を入れてください');
+    const form = document.getElementById('gb-form'); if (!form) return; const id = form.dataset.id, pay = form.dataset.kind === 'pay', kind = pay ? 'kgi' : form.dataset.kind, err = m => { const el = document.getElementById('gb-e-err'); el.textContent = m; el.hidden = false; };
+    const end = val('gb-e-end'), start = pay && end && end < val('gb-e-start') ? end : val('gb-e-start');
+    if (pay && (parseNum(val('gb-e-target')) == null || dayNum(end) == null)) return err('いくら・いつまで を入れてください');
+    const title = text(val('gb-e-title')) || (pay ? `${md(dayNum(end))}までの入金` : ''); if (!title) return err('名前を入れてください');
     if (start && end && start > end) return err('期限が始める日より前になっています');
     const data = { kind, title, start, end, parentId: kind === 'kgi' ? '' : val('gb-e-parent'), memo: text(val('gb-e-memo')) };
     if (kind === 'action') Object.assign(data, { impact: num(val('gb-e-impact')) || 2, effort: num(val('gb-e-effort')) || 2, owner: text(val('gb-e-owner')), whenWhere: text(val('gb-e-ww')), dependsOn: val('gb-e-dep'), progress: clamp(num(val('gb-e-prog')) || 0, 0, 100) });
@@ -633,7 +686,8 @@
       if (cp.bad.length) return err(`途中の目標を読めません：${cp.bad[0]}（例：2027-04-01 300）`);
       if (cp.points.some(c => (start && c.d <= start) || (end && c.d >= end))) return err('途中の目標は、始める日と期限の間に入れてください');
       if (!start || !end) return err('始める日と期限を入れてください');
-      Object.assign(data, { source: val('gb-e-source'), biz: val('gb-e-biz') || 'all', measure: val('gb-e-measure') || 'level', target, startValue: sv, unit: text(val('gb-e-unit')), checkpoints: cp.points });
+      const cf = MONEY.has(val('gb-e-source')) && val('gb-e-measure') !== 'month' ? val('gb-e-cf') : ''; if (cf && cf > end) return err('数え始める入金日が期限より後になっています');
+      Object.assign(data, { countFrom: cf, source: val('gb-e-source'), biz: val('gb-e-biz') || 'all', measure: val('gb-e-measure') || 'level', target, startValue: sv, unit: text(val('gb-e-unit')), checkpoints: cp.points });
     }
     const n = id ? find(id) : null; if (id && !n) return err('ほかの端末で削除されています');
     if (n) { const d = document.getElementById('gb-e-done'); if (d && d.checked !== !!n.done) Object.assign(data, { done: d.checked, doneAt: d.checked ? today() : '' }); Object.assign(n, data); }
@@ -800,7 +854,7 @@
     tab: d => { ui.tab = d.v; ui.ganttX = null; keep(); render(); }, focus: d => { ui.focus = d.v; ui.ganttX = null; ui.mapX = ui.mapY = 0; keep(); render(); }, zoom: d => { ui.zoom = d.v; ui.ganttX = null; keep(); render(); },
     fold: d => { ui.collapsed.has(d.id) ? ui.collapsed.delete(d.id) : ui.collapsed.add(d.id); keep(); render(); }, gotoday: () => { ui.ganttX = null; afterRender(); },
     open: d => openDetail(d.id), edit: d => openEdit(d.id), add: d => openEdit('', { kind: d.kind, parentId: d.parent }), checkin: openCheckin, writeReview: openReview, saveNode, saveReview, template: insertTemplate,
-    kind: d => { const form = document.getElementById('gb-form'); form.dataset.kind = d.v; form.querySelectorAll('[data-gb="kind"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === d.v))); const e = document.getElementById('gb-e-end'); if (e && d.v === 'action') { document.getElementById('gb-e-start').value = dayStr(todayNum()); e.value = dayStr(todayNum() + 6); } syncForm(); },
+    kind: d => { const form = document.getElementById('gb-form'); form.dataset.kind = d.v; form.querySelectorAll('[data-gb="kind"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === d.v))); const e = document.getElementById('gb-e-end'); if (e && d.v === 'action') { document.getElementById('gb-e-start').value = dayStr(todayNum()); e.value = dayStr(todayNum() + 6); } setPay(form, d.v === 'pay'); syncForm(); },
     chartAll: d => { ui.chartAll = !ui.chartAll; openDetail(d.id); }, week: d => { ui.week = Math.min(weekStart(todayNum()), ui.week + Number(d.v)); render(); },
     done: d => { const n = find(d.id); if (n) { n.done = !n.done; n.doneAt = n.done ? today() : ''; if (n.done) n.pinned = false; commit(n.done ? '完了にしました' : '未完了に戻しました'); } }, pin: d => { const n = find(d.id); if (n) { n.pinned = !n.pinned; commit(); } },
     undo: () => { const u = ui.undo, n = u && find(u.id); ui.undo = null; if (n) Object.assign(n, { start: u.start, end: u.end }); commit('元に戻しました'); },
@@ -855,7 +909,7 @@
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', e => { const el = e.target.closest?.('[data-gb]'); if (el && !el.disabled && A[el.dataset.gb]) { e.preventDefault(); A[el.dataset.gb](el.dataset); } });
-    document.addEventListener('change', e => { if (e.target.id === 'gb-e-source') syncForm(); else if (e.target.id === 'gb-f-file') { putPicture(e.target.files?.[0]); e.target.value = ''; } else if (e.target.closest?.('#gb-fw')) wizSave(); });
+    document.addEventListener('change', e => { if (e.target.closest?.('#gb-form')) formChange(e.target); else if (e.target.id === 'gb-f-file') { putPicture(e.target.files?.[0]); e.target.value = ''; } else if (e.target.closest?.('#gb-fw')) wizSave(); });
     document.addEventListener('input', e => { if (e.target.dataset?.gbF && e.target.closest('#gb-fw')) wizInput(e.target); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) wizSave(); });   // 書いている途中でアプリを切り替えても残す
     document.addEventListener('paste', e => { if (!document.getElementById('gb-fp')) return; const it = [...(e.clipboardData?.items || [])].find(x => x.kind === 'file' && /^image\//.test(x.type)); if (it) { e.preventDefault(); putPicture(it.getAsFile()); } });

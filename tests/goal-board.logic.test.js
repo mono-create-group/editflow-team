@@ -177,6 +177,33 @@ test('理想の未来：壁と対策は一手として1つだけ入り、消し�
 test('理想の未来：絵の中身は共有の台帳に入れず、場面ごとの別の文書に置く',()=>{
   assert.match(source,/collection\('shared'\)\.doc\(`goal_vision_\$\{id\}`\)/);assert.match(source,/now\.img = \{ at \};/);assert.match(source,/IMG_MAX = 700000/);
 });
+// 見本の入金（実在の案件ではない）
+const PAYDAYS=[['2026-12-31',9000],['2027-01-07',1000],['2027-01-15',2000],['2027-01-18',400],['2027-01-31',7000]];
+const payAuto=(src,biz,from,to)=>PAYDAYS.filter(([d])=>day(d)>=from&&day(d)<=to).reduce((a,[,v])=>a+v,0);
+test('入金の目標：数え始めの日から期限までの入金だけを数え、月末の分と次の期限の分は混ざらない',()=>{
+  const g=(id,o)=>({id,kind:'kgi',title:id,unit:'円',measure:'level',source:'sales',biz:'all',start:'2026-12-30',...o}),first=g('p1',{target:6000,end:'2027-01-15',countFrom:'2027-01-01'}),second=g('p2',{target:300,end:'2027-01-20',countFrom:'2027-01-16'});
+  const ev=evalOf([first,second],'p1','2026-12-30',payAuto);
+  assert.equal(ev.value,3000);assert.equal(ev.status,'late');assert.equal(ev.label,'足りない');assert.deepEqual([ev.need.gap,ev.need.perDay,ev.tickPct],[3000,null,null]);
+  const b=evalOf([first,second],'p2','2026-12-30',payAuto);assert.equal(b.value,400);assert.equal(b.status,'done');assert.equal(b.label,'足りる','入る予定の段階で達成と言わない');
+  assert.equal(evalOf([{...first,target:3100}],'p1','2026-12-30',payAuto).label,'足りない','少しでも足りなければ足りない');
+  assert.equal(evalOf([{...first,start:'2027-01-10'}],'p1','2026-12-30',payAuto).label,'足りない','始める日が先でも 今の不足を出す');
+  assert.equal(evalOf([first],'p1','2027-01-16',payAuto).status,'late');assert.equal(evalOf([first],'p1','2027-01-16',payAuto).label,undefined);
+  assert.equal(evalOf([g('old',{target:6000,end:'2027-01-15'})],'old','2026-12-30',payAuto).value,12000,'数え始めが空の目標は今までどおり');
+  assert.equal(evalOf([{...first,measure:'month'}],'p1','2027-01-02',payAuto).value,10400,'毎月の合計は月ぜんぶを数える');
+});
+test('入金の目標：数え始めの初期値は月の1日か、同じ月の前の期限の翌日',()=>{
+  const g=(end,o)=>({id:end,kind:'kgi',measure:'level',source:'sales',end,...o});
+  assert.equal(L.payFrom('2027-01-15',[g('2026-12-31')]),'2027-01-01');assert.equal(L.payFrom('2027-01-20',[g('2027-01-15'),g('2027-01-31')]),'2027-01-16');
+  assert.equal(L.payFrom('2027-01-20',[g('2027-01-15',{source:''}),g('2027-01-16',{measure:'month'})]),'2027-01-01','入金と関係ない目標は見ない');assert.equal(L.payFrom('',[]),'');
+  assert.equal(L.payFrom('2027-01-31',[g('2027-01-15'),g('2027-01-20')]),'2027-01-01','月末の目標は1か月ぜんぶ');assert.equal(L.payFrom('2027-02-28',[g('2027-02-15')]),'2027-02-01');
+});
+test('入金の目標：カードと詳細に、何を数えたかが出る',()=>{
+  const jobs=PAYDAYS.map(([paymentDate,unitPrice],i)=>({id:`j${i}`,status:'進行中',unitPrice,paymentDate})),nodes=[{id:'p1',kind:'kgi',title:'見本',unit:'円',measure:'level',source:'sales',biz:'all',target:6000,start:'2026-12-30',end:'2027-01-15',countFrom:'2027-01-01'},{id:'p2',kind:'kgi',title:'見本2',unit:'円',measure:'level',source:'sales',biz:'all',target:500,start:'2026-12-30',end:'2027-01-25',countFrom:'2027-01-20'}];let modal='';
+  const c=load({S:{goalNodes:nodes,jobs},LEGACY_FINANCE_CORRECTION_WARNINGS:[],_isOwner:()=>true,_teamCloudLoaded:true,_ownerFinanceLedgersReady:()=>true,_withOwnerJobFinance:j=>j,jobMainIn:j=>j.unitPrice,jobBiz:()=>'edit',isJobPaid:()=>false,_profitSubcaseRows:j=>[{index:-1,inAmount:j.unitPrice,outAmount:0,paymentDate:j.paymentDate}],today:()=>'2026-12-30',openModalLg:h=>{modal=h;},toast(){},save(){},render(){}}),b=c.EditflowGoalBoard;
+  b.ui.tab='today';const h=b.renderPage();assert.match(h,/数える入金日<\/dt><dd>1\/1〜1\/15/);assert.match(h,/¥3,000/);assert.doesNotMatch(h,/¥12,000/);
+  b.actions.open({id:'p1'});assert.match(modal,/入金予定 2件/);assert.match(modal,/<td>1\/7<\/td><td>1件<\/td><td>¥1,000/);
+  b.actions.open({id:'p2'});assert.match(modal,/入金予定は まだありません（次は 1\/31 の ¥7,000）/);
+});
 test('アプリへの登録',()=>{
   assert.match(html,/\{id:'goalboard',label:'目標管理'/);assert.match(html,/id:'mgmt',label:'経営',views:\['goalboard','bizboard'\]/);assert.match(html,/goalboard:\(\)=>window\.EditflowGoalBoard/);
   assert.match(html,/v==='bizboard'\|\|v==='goalboard'\)return false/,'オーナー以外は開けない');
